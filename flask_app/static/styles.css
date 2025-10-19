@@ -1,22 +1,25 @@
 /* ============================================
    Portal Cercargo - Estilos Principais
-   Identidade Visual: Azul corporativo #003366
+   Identidade Visual: Verde corporativo Cercargo
    ============================================ */
 
 :root {
-    --primary-color: #003366;
-    --primary-light: #0066cc;
-    --primary-dark: #001f3f;
-    --secondary-color: #666666;
-    --accent-color: #0066cc;
-    --success-color: #059669;
-    --error-color: #DC2626;
-    --warning-color: #F59E0B;
-    --background-color: #FFFFFF;
-    --surface-color: #F9FAFB;
-    --border-color: #E5E7EB;
-    --text-primary: #1F2937;
-    --text-secondary: #6B7280;
+    /* Cores Primárias - VERDE CERCARGO */
+    --primary-green-dark: #006B3F;      /* Verde escuro - botões e CTAs */
+    --primary-green: #00945F;           /* Verde médio - hover e ícones */
+    --primary-green-light: #00A86B;     /* Verde claro - variações */
+    
+    /* Neutros */
+    --text-primary: #3C3C3C;            /* Cinza escuro - texto principal */
+    --text-secondary: #666666;          /* Cinza médio - texto descritivo */
+    --text-light: #999999;              /* Cinza claro */
+    --background-color: #FFFFFF;        /* Branco */
+    --surface-color: #F5F5F5;           /* Fundo off-white */
+    --border-color: #E0E0E0;            /* Cinza bordas */
+    
+    /* Cores Funcionais */
+    --success-color: #059669;           /* Verde */
+    --error-color: #DC2626;             /* Vermelho */
 }
 
 * {
@@ -31,7 +34,7 @@ html {
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
-    background: linear-gradient(135deg, #003366 0%, #004d99 100%);
+    background: linear-gradient(135deg, #006B3F 0%, #00945F 100%);
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -77,13 +80,13 @@ body {
 .logo-icon {
     width: 80px;
     height: 80px;
-    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+    background: linear-gradient(135deg, var(--primary-green-dark) 0%, var(--primary-green) 100%);
     border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 24px;
-    box-shadow: 0 10px 30px rgba(0, 51, 102, 0.3);
+    box-shadow: 0 10px 30px rgba(0, 107, 63, 0.3);
     font-size: 40px;
     color: white;
     transition: transform 0.3s ease;
@@ -96,21 +99,21 @@ body {
 .login-header h1 {
     font-size: 32px;
     font-weight: 700;
-    color: var(--primary-color);
+    color: var(--primary-green-dark);
     margin-bottom: 8px;
     letter-spacing: -0.5px;
 }
 
 .login-header p {
     font-size: 14px;
-    color: var(--secondary-color);
+    color: var(--text-secondary);
     font-weight: 500;
     margin-top: 4px;
 }
 
 .tagline {
     font-size: 12px;
-    color: var(--primary-light);
+    color: var(--primary-green);
     font-weight: 600;
     margin-top: 8px;
     letter-spacing: 0.5px;
@@ -145,9 +148,9 @@ body {
 
 .form-group input:focus {
     outline: none;
-    border-color: var(--primary-color);
+    border-color: var(--primary-green-dark);
     background: var(--background-color);
-    box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.1);
+    box-shadow: 0 0 0 3px rgba(0, 107, 63, 0.1);
 }
 
 .form-group input::placeholder {
@@ -175,7 +178,7 @@ body {
     width: 18px;
     height: 18px;
     cursor: pointer;
-    accent-color: var(--primary-color);
+    accent-color: var(--primary-green-dark);
 }
 
 .checkbox-wrapper label {
@@ -188,14 +191,14 @@ body {
 
 .forgot-password {
     font-size: 14px;
-    color: var(--primary-light);
+    color: var(--primary-green);
     text-decoration: none;
     font-weight: 600;
     transition: color 0.3s ease;
 }
 
 .forgot-password:hover {
-    color: var(--primary-color);
+    color: var(--primary-green-dark);
     text-decoration: underline;
 }
 
@@ -206,7 +209,7 @@ body {
 .btn-login {
     width: 100%;
     padding: 14px 32px;
-    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+    background: linear-gradient(135deg, var(--primary-green-dark) 0%, var(--primary-green) 100%);
     color: var(--background-color);
     border: none;
     border-radius: 8px;
@@ -214,7 +217,7 @@ body {
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 8px 16px rgba(0, 51, 102, 0.2);
+    box-shadow: 0 8px 16px rgba(0, 107, 63, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -223,7 +226,7 @@ body {
 
 .btn-login:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 24px rgba(0, 51, 102, 0.3);
+    box-shadow: 0 12px 24px rgba(0, 107, 63, 0.3);
 }
 
 .btn-login:active {
@@ -277,14 +280,14 @@ body {
 }
 
 .signup-footer a {
-    color: var(--primary-light);
+    color: var(--primary-green);
     text-decoration: none;
     font-weight: 600;
     transition: color 0.3s ease;
 }
 
 .signup-footer a:hover {
-    color: var(--primary-color);
+    color: var(--primary-green-dark);
     text-decoration: underline;
 }
 
