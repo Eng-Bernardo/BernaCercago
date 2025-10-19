@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal OnSet - Login</title>
+    <title>Portal Cercargo - Login</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -14,7 +14,7 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #1E40AF 0%, #1E3A8A 100%);
+            background: linear-gradient(135deg, #003366 0%, #004d99 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -24,8 +24,8 @@
 
         .login-container {
             background: #FFFFFF;
-            border-radius: 12px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
             width: 100%;
             max-width: 480px;
             padding: 60px 48px;
@@ -49,30 +49,41 @@
         }
 
         .logo-icon {
-            width: 64px;
-            height: 64px;
-            background: linear-gradient(135deg, #1E40AF 0%, #F59E0B 100%);
-            border-radius: 12px;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 0 auto 24px;
-            box-shadow: 0 8px 24px rgba(30, 64, 175, 0.2);
-            font-size: 32px;
+            box-shadow: 0 10px 30px rgba(0, 51, 102, 0.3);
+            font-size: 40px;
             color: white;
         }
 
         .login-header h1 {
-            font-size: 36px;
+            font-size: 32px;
             font-weight: 700;
-            color: #1F2937;
+            color: #003366;
             margin-bottom: 8px;
+            letter-spacing: -0.5px;
         }
 
         .login-header p {
-            font-size: 16px;
-            color: #6B7280;
-            font-weight: 400;
+            font-size: 14px;
+            color: #666666;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .tagline {
+            font-size: 12px;
+            color: #0066cc;
+            font-weight: 600;
+            margin-top: 8px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
         }
 
         .form-group {
@@ -99,9 +110,9 @@
 
         .form-group input:focus {
             outline: none;
-            border-color: #1E40AF;
+            border-color: #003366;
             background: #FFFFFF;
-            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+            box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.1);
         }
 
         .form-group input::placeholder {
@@ -138,21 +149,21 @@
 
         .forgot-password {
             font-size: 14px;
-            color: #1E40AF;
+            color: #0066cc;
             text-decoration: none;
             font-weight: 600;
             transition: color 0.3s ease;
         }
 
         .forgot-password:hover {
-            color: #1E3A8A;
+            color: #003366;
             text-decoration: underline;
         }
 
         .btn-login {
             width: 100%;
             padding: 14px 32px;
-            background: linear-gradient(135deg, #1E40AF 0%, #1E3A8A 100%);
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
             color: #FFFFFF;
             border: none;
             border-radius: 8px;
@@ -160,7 +171,7 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 8px 16px rgba(30, 64, 175, 0.2);
+            box-shadow: 0 8px 16px rgba(0, 51, 102, 0.2);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -169,7 +180,7 @@
 
         .btn-login:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 24px rgba(30, 64, 175, 0.3);
+            box-shadow: 0 12px 24px rgba(0, 51, 102, 0.3);
         }
 
         .btn-login:active {
@@ -210,14 +221,14 @@
         }
 
         .signup-footer a {
-            color: #1E40AF;
+            color: #0066cc;
             text-decoration: none;
             font-weight: 600;
             transition: color 0.3s ease;
         }
 
         .signup-footer a:hover {
-            color: #1E3A8A;
+            color: #003366;
             text-decoration: underline;
         }
 
@@ -292,10 +303,11 @@
         <!-- Header -->
         <div class="login-header">
             <div class="logo-icon">
-                <i class="fas fa-lock"></i>
+                <i class="fas fa-truck"></i>
             </div>
-            <h1>Portal OnSet</h1>
+            <h1>Portal Cercargo</h1>
             <p>Acesse sua conta</p>
+            <p class="tagline">Movendo o Sul com Agilidade, Segurança e Tecnologia</p>
         </div>
 
         <!-- Alert Messages -->

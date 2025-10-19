@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Portal Cercargo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        body {
+            background: #F3F4F6;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .navbar-brand i {
+            font-size: 28px;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .welcome-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .welcome-section h1 {
+            color: #003366;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-section p {
+            color: #6B7280;
+            margin-bottom: 1.5rem;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            background: rgba(0, 102, 204, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #0066cc;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1F2937;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #003366;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-label {
+            font-size: 14px;
+            color: #6B7280;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: #ECFDF5;
+            color: #059669;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 640px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <i class="fas fa-truck"></i>
+            <span>Portal Cercargo</span>
+        </div>
+        <div class="navbar-right">
+            <div class="user-profile">
+                <span>Bem-vindo!</span>
+                <div class="avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <a href="/" style="color: white; text-decoration: none;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1>Bem-vindo ao Portal Cercargo!</h1>
+            <p>Sistema de gestão de logística e transporte</p>
+            <a href="#" class="btn-login" style="display: inline-block; text-decoration: none;">
+                <i class="fas fa-plus"></i> Nova Solicitação
+            </a>
+        </div>
+
+        <!-- Dashboard Cards -->
+        <div class="cards-grid">
+            <!-- Card 1 -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Transportes Ativos</div>
+                        <div class="card-value">12</div>
+                        <div class="card-label">Em andamento</div>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                </div>
+                <div class="badge">
+                    <i class="fas fa-arrow-up"></i> +3 hoje
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Entregas Concluídas</div>
+                        <div class="card-value">256</div>
+                        <div class="card-label">Este mês</div>
+                    </div>
+                    <div class="card-icon" style="background: rgba(5, 150, 105, 0.1); color: #059669;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+                <div class="badge">
+                    <i class="fas fa-arrow-up"></i> +15 vs. mês anterior
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Containers em Estoque</div>
+                        <div class="card-value">48</div>
+                        <div class="card-label">Disponíveis</div>
+                    </div>
+                    <div class="card-icon" style="background: rgba(245, 158, 11, 0.1); color: #F59E0B;">
+                        <i class="fas fa-box"></i>
+                    </div>
+                </div>
+                <div class="badge" style="background: #FEF3C7; color: #D97706;">
+                    <i class="fas fa-exclamation"></i> 5 em manutenção
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Taxa de Sucesso</div>
+                        <div class="card-value">98.5%</div>
+                        <div class="card-label">Entregas bem-sucedidas</div>
+                    </div>
+                    <div class="card-icon" style="background: rgba(59, 130, 246, 0.1); color: #3B82F6;">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                </div>
+                <div class="badge" style="background: #DBEAFE; color: #1E40AF;">
+                    <i class="fas fa-arrow-up"></i> Excelente
+                </div>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Faturamento</div>
+                        <div class="card-value">R$ 125K</div>
+                        <div class="card-label">Este mês</div>
+                    </div>
+                    <div class="card-icon" style="background: rgba(34, 197, 94, 0.1); color: #22C55E;">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                </div>
+                <div class="badge" style="background: #F0FDF4; color: #16A34A;">
+                    <i class="fas fa-arrow-up"></i> +8.2% crescimento
+                </div>
+            </div>
+
+            <!-- Card 6 -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Clientes Ativos</div>
+                        <div class="card-value">89</div>
+                        <div class="card-label">Cadastrados</div>
+                    </div>
+                    <div class="card-icon" style="background: rgba(168, 85, 247, 0.1); color: #A855F7;">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+                <div class="badge" style="background: #F3E8FF; color: #9333EA;">
+                    <i class="fas fa-arrow-up"></i> +5 novos
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Footer -->
+        <div style="text-align: center; padding: 2rem; color: #6B7280; font-size: 14px;">
+            <p>Dashboard em desenvolvimento. Mais funcionalidades em breve.</p>
+            <p style="margin-top: 1rem;">
+                <a href="#" style="color: #0066cc; text-decoration: none;">Ver documentação</a> | 
+                <a href="#" style="color: #0066cc; text-decoration: none;">Suporte</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='login.js') }}"></script>
+</body>
+</html>

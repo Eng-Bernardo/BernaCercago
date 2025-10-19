@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500 - Erro interno | Portal Cercargo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        body {
+            background: linear-gradient(135deg, #003366 0%, #004d99 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .error-container {
+            text-align: center;
+            background: white;
+            border-radius: 16px;
+            padding: 60px 40px;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+        }
+
+        .error-code {
+            font-size: 80px;
+            font-weight: 700;
+            color: #003366;
+            margin-bottom: 16px;
+        }
+
+        .error-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1F2937;
+            margin-bottom: 12px;
+        }
+
+        .error-message {
+            font-size: 16px;
+            color: #6B7280;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .error-icon {
+            font-size: 64px;
+            color: #F59E0B;
+            margin-bottom: 24px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .btn-back {
+            display: inline-block;
+            padding: 12px 32px;
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 16px;
+            margin-right: 12px;
+        }
+
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 51, 102, 0.3);
+        }
+
+        @media (max-width: 640px) {
+            .error-container {
+                margin: 20px;
+                padding: 40px 24px;
+            }
+
+            .error-code {
+                font-size: 60px;
+            }
+
+            .error-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-icon">
+            <i class="fas fa-exclamation-circle"></i>
+        </div>
+        <div class="error-code">500</div>
+        <h1 class="error-title">Erro interno do servidor</h1>
+        <p class="error-message">
+            Desculpe! Ocorreu um erro ao processar sua solicitação. 
+            Nossa equipe foi notificada e está trabalhando para corrigir o problema.
+        </p>
+        <a href="/" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Voltar ao Login
+        </a>
+    </div>
+</body>
+</html>

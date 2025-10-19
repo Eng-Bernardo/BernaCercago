@@ -6,3 +6,5 @@ postgrest==0.16.8
 requests==2.32.3
 python-dateutil==2.9.0
 gunicorn==22.0.0
+pytest==7.4.0
+pytest-cov==4.1.0
