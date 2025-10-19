@@ -202,8 +202,8 @@ services:
 
   # === APP FLASK (DOMÍNIO PRINCIPAL) ===
   portal:
-    image: ghcr.io/systemunique/onsetportal:latest
-    container_name: onsetportal
+    image: ghcr.io/systemunique/cercargoportal:latest
+    container_name: cercargoportal
     restart: unless-stopped
     networks:
       - stack-n8n-net
@@ -239,7 +239,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /root/.docker:/root/.docker:ro
-    command: --interval 300 --cleanup --debug onsetportal
+    command: --interval 300 --cleanup --debug cercargoportal
     # --interval 300 = checa a cada 5 min
     # --cleanup remove imagens antigas após atualizar
     # --debug mostra mais logs

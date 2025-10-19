@@ -35,7 +35,7 @@ else
 fi
 
 # 4. Voltar para o diretório do projeto
-cd /opt/onsetportal || exit 1
+cd /opt/cercargoportal || exit 1
 
 # 5. Parar containers antigos
 echo ""

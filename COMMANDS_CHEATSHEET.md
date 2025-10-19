@@ -45,8 +45,8 @@ curl -I https://seu-dominio.com.br
 ```bash
 # Clonar projeto
 cd /opt
-git clone https://github.com/systemunique/onsetportal.git
-cd onsetportal
+git clone https://github.com/systemunique/cercargoportal.git
+cd cercargoportal
 
 # Atualizar do GitHub
 git pull origin main
@@ -82,13 +82,13 @@ docker compose ps
 docker compose logs -f
 
 # Ver logs de serviço específico
-docker compose logs -f onsetportal
+docker compose logs -f cercargoportal
 docker compose logs -f n8n
 docker compose logs -f watchtower
 docker compose logs -f caddy
 
 # Reiniciar serviço específico
-docker compose restart onsetportal
+docker compose restart cercargoportal
 
 # Forçar rebuild
 docker compose up -d --force-recreate
@@ -145,7 +145,7 @@ docker images
 docker rmi NOME_DA_IMAGEM
 
 # Pull de imagem
-docker pull ghcr.io/systemunique/onsetportal:latest
+docker pull ghcr.io/systemunique/cercargoportal:latest
 
 # Ver histórico da imagem
 docker history NOME_DA_IMAGEM
@@ -343,14 +343,14 @@ tail -f arquivo.txt
 
 ```bash
 # Buscar em logs
-docker logs onsetportal | grep erro
-docker logs onsetportal | grep -i error
+docker logs cercargoportal | grep erro
+docker logs cercargoportal | grep -i error
 
 # Buscar arquivos
-find /opt/onsetportal -name "*.py"
+find /opt/cercargoportal -name "*.py"
 
 # Buscar texto em arquivos
-grep -r "texto" /opt/onsetportal
+grep -r "texto" /opt/cercargoportal
 
 # Contar linhas
 wc -l arquivo.txt
@@ -405,7 +405,7 @@ chmod 600 config.json
 
 # Mudar dono
 chown root:root arquivo.txt
-chown -R root:root /opt/onsetportal
+chown -R root:root /opt/cercargoportal
 
 # Ver usuário atual
 whoami
@@ -463,7 +463,7 @@ Ctrl+E
 
 ```bash
 # Ver workflows no GitHub
-# https://github.com/seu-usuario/onsetportal/actions
+# https://github.com/seu-usuario/cercargoportal/actions
 
 # Forçar trigger de build (qualquer commit)
 echo "# Trigger" >> README.md
@@ -475,11 +475,11 @@ git push
 # https://github.com/seu-usuario?tab=packages
 
 # Forçar pull de nova imagem
-docker compose pull onsetportal
+docker compose pull cercargoportal
 docker compose up -d
 
 # Ver última build
-docker images | grep onsetportal
+docker images | grep cercargoportal
 ```
 
 ---
@@ -542,10 +542,10 @@ echo 'export MINHA_VAR="valor"' >> ~/.bashrc
 source ~/.bashrc
 
 # Ver .env do projeto
-cat /opt/onsetportal/.env
+cat /opt/cercargoportal/.env
 
 # Editar .env
-nano /opt/onsetportal/.env
+nano /opt/cercargoportal/.env
 ```
 
 ---
@@ -555,40 +555,40 @@ nano /opt/onsetportal/.env
 ```bash
 # Setup completo (primeira vez)
 cd /opt
-git clone https://github.com/systemunique/onsetportal.git
-cd onsetportal
+git clone https://github.com/systemunique/cercargoportal.git
+cd cercargoportal
 docker compose up -d
 
 # Atualizar projeto
-cd /opt/onsetportal
+cd /opt/cercargoportal
 git pull origin main
 docker compose down
 docker compose up -d
 
 # Ver status completo
-cd /opt/onsetportal
+cd /opt/cercargoportal
 docker compose ps
-docker logs onsetportal --tail 50
+docker logs cercargoportal --tail 50
 docker logs watchtower --tail 50
 docker logs caddy --tail 50
 
 # Reiniciar tudo
-cd /opt/onsetportal
+cd /opt/cercargoportal
 docker compose restart
 
 # Forçar atualização da imagem
-cd /opt/onsetportal
-docker compose pull onsetportal
+cd /opt/cercargoportal
+docker compose pull cercargoportal
 docker compose up -d
 
 # Ver logs de todos os serviços
-cd /opt/onsetportal
+cd /opt/cercargoportal
 docker compose logs -f
 
 # Backup completo (volumes)
 docker compose down
 tar -czf backup-$(date +%Y%m%d).tar.gz \
-  /var/lib/docker/volumes/onsetportal_*
+  /var/lib/docker/volumes/cercargoportal_*
 docker compose up -d
 ```
 

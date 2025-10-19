@@ -99,8 +99,8 @@ nslookup evo.portalonset.com.br
 ```bash
 # Criar diretório
 cd /opt
-git clone https://github.com/systemunique/onsetportal.git
-cd onsetportal
+git clone https://github.com/systemunique/cercargoportal.git
+cd cercargoportal
 ```
 
 ### 3.2. Configurar Arquivo `.env`
@@ -169,7 +169,7 @@ nano Caddyfile
 ```
 # Portal Flask (Domínio Principal)
 portalonset.com.br {
-    reverse_proxy onsetportal:8000
+    reverse_proxy cercargoportal:8000
 }
 
 # N8N (Automação)
@@ -195,7 +195,7 @@ chat.portalonset.com.br {
 ### 4.1. Iniciar Serviços
 
 ```bash
-cd /opt/onsetportal
+cd /opt/cercargoportal
 
 # Subir stack completa
 docker compose up -d
@@ -211,7 +211,7 @@ docker compose logs -f
 
 ```bash
 # Flask App
-docker logs onsetportal
+docker logs cercargoportal
 
 # N8N
 docker logs n8n
@@ -312,7 +312,7 @@ Edite o `docker-compose.yaml` e configure o Watchtower:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /root/.docker:/root/.docker:ro
-    command: --interval 300 --cleanup --debug onsetportal
+    command: --interval 300 --cleanup --debug cercargoportal
     environment:
       - WATCHTOWER_LOG_LEVEL=debug
       - HOME=/root
@@ -365,7 +365,7 @@ git commit -m "test: trigger ci/cd pipeline"
 git push
 ```
 
-4. Acompanhe a build em: https://github.com/seu_usuario/onsetportal/actions
+4. Acompanhe a build em: https://github.com/seu_usuario/cercargoportal/actions
 
 ### 6.3. Testar Auto-Update com Watchtower
 
@@ -383,7 +383,7 @@ Após a build do GitHub Actions completar (~2-3 min), o Watchtower irá:
 
 Você verá logs como:
 ```
-time="..." level=info msg="Updating container /onsetportal"
+time="..." level=info msg="Updating container /cercargoportal"
 time="..." level=info msg="Session done" Updated=1
 ```
 
@@ -408,12 +408,12 @@ docker compose ps
 docker compose logs -f
 
 # Ver logs de um serviço específico
-docker logs -f onsetportal
+docker logs -f cercargoportal
 docker logs -f n8n
 docker logs -f watchtower
 
 # Reiniciar um serviço específico
-docker compose restart onsetportal
+docker compose restart cercargoportal
 
 # Parar tudo
 docker compose down
@@ -429,7 +429,7 @@ docker compose up -d --force-recreate
 ### Atualizar Projeto do GitHub
 
 ```bash
-cd /opt/onsetportal
+cd /opt/cercargoportal
 git pull origin main
 docker compose down
 docker compose up -d
@@ -481,7 +481,7 @@ docker compose restart caddy
 docker exec watchtower ls -la /root/.docker/
 
 # Forçar pull manual
-docker compose pull onsetportal
+docker compose pull cercargoportal
 docker compose up -d
 
 # Ver logs do Watchtower
@@ -535,8 +535,8 @@ apt install -y docker-compose-plugin git
 
 # 3. Clonar projeto
 cd /opt
-git clone https://github.com/seu_usuario/onsetportal.git
-cd onsetportal
+git clone https://github.com/seu_usuario/cercargoportal.git
+cd cercargoportal
 
 # 4. Ajustar .env e Caddyfile com NOVOS DOMÍNIOS
 
@@ -587,7 +587,7 @@ Use este checklist para validar que tudo está funcionando:
 - [ ] DNS propagado (nslookup funciona)
 
 ### ✅ Projeto
-- [ ] Repositório clonado em `/opt/onsetportal`
+- [ ] Repositório clonado em `/opt/cercargoportal`
 - [ ] Arquivo `.env` configurado
 - [ ] Caddyfile com domínios corretos
 
@@ -642,7 +642,7 @@ Após completar o deploy:
 
 ## 📞 Contato e Suporte
 
-- **Repositório:** https://github.com/systemunique/onsetportal
+- **Repositório:** https://github.com/systemunique/cercargoportal
 - **Documentação Extra:** Ver pasta `/mds` no projeto
 
 ---

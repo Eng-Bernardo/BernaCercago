@@ -55,8 +55,8 @@ nslookup seu-dominio.com.br
 ```bash
 # Clonar
 cd /opt
-git clone https://github.com/systemunique/onsetportal.git
-cd onsetportal
+git clone https://github.com/systemunique/cercargoportal.git
+cd cercargoportal
 
 # Editar .env (ajustar domínios e senhas)
 nano .env
@@ -83,7 +83,7 @@ openssl rand -hex 64  # Para SECRET_KEY_BASE
 **Principais ajustes no `Caddyfile`:**
 ```
 seu-dominio.com.br {
-    reverse_proxy onsetportal:8000
+    reverse_proxy cercargoportal:8000
 }
 
 n8n.seu-dominio.com.br {
@@ -140,7 +140,7 @@ docker compose logs -f
 
 # Ou logs individuais
 docker logs -f caddy        # SSL
-docker logs -f onsetportal  # Flask
+docker logs -f cercargoportal  # Flask
 docker logs -f watchtower   # Auto-update
 ```
 
@@ -180,7 +180,7 @@ git push
 docker logs -f watchtower
 
 # Deve aparecer:
-# "Updating container /onsetportal"
+# "Updating container /cercargoportal"
 # "Session done Updated=1"
 ```
 
@@ -213,7 +213,7 @@ docker compose down && docker compose up -d
 docker compose logs | grep -i error
 
 # Forçar pull de nova imagem
-docker compose pull onsetportal
+docker compose pull cercargoportal
 docker compose up -d
 
 # Limpar tudo e recomeçar
@@ -242,7 +242,7 @@ docker compose up -d
 
 ### GitHub Actions não roda
 - Workflow deve estar em `.github/workflows/build.yml` (raiz do repo)
-- Verifique: https://github.com/seu-usuario/onsetportal/actions
+- Verifique: https://github.com/seu-usuario/cercargoportal/actions
 
 ---
 

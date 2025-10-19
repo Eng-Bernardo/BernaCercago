@@ -73,8 +73,8 @@ apt install -y docker-compose-plugin git
 ### 2️⃣ Configurar e Subir
 ```bash
 cd /opt
-git clone https://github.com/systemunique/onsetportal.git
-cd onsetportal
+git clone https://github.com/systemunique/cercargoportal.git
+cd cercargoportal
 
 # Editar domínios
 nano .env         # Ajustar SERVER_URL, N8N_HOST, etc
@@ -138,7 +138,7 @@ git push origin main
 ## 📁 Arquivos Importantes
 
 ```
-onsetportal/
+cercargoportal/
 ├── docker-compose.yaml       ← Configuração de serviços
 ├── Caddyfile                 ← Configuração de reverse proxy
 ├── .env                      ← Variáveis de ambiente
@@ -197,15 +197,15 @@ docker stats
 - `setup-deploy.sh` - Script de automatização
 
 **Links úteis:**
-- GitHub Repo: https://github.com/systemunique/onsetportal
-- Container Registry: https://github.com/systemunique/onsetportal/pkgs/container/onsetportal
+- GitHub Repo: https://github.com/systemunique/cercargoportal
+- Container Registry: https://github.com/systemunique/cercargoportal/pkgs/container/cercargoportal
 - Domain: portalonset.com.br
 
 ## ✨ Status Final
 
 ```
 ╔══════════════════════════════════════════╗
-║     ONSETPORTAL - PRODUCTION READY ✅     ║
+║     cercargoportal - PRODUCTION READY ✅     ║
 ╠══════════════════════════════════════════╣
 ║ ✅ Código-fonte pronto                   ║
 ║ ✅ Docker configurado                    ║
