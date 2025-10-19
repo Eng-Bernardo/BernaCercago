@@ -1,0 +1,264 @@
+services:
+  postgres:
+    container_name: postgres
+    image: postgres:15
+    networks:
+      - stack-n8n-net
+    command: ["postgres", "-c", "max_connections=1000", "-c", "listen_addresses=*"]
+    restart: always
+    ports:
+      - 5432:5432
+    environment:
+      - POSTGRES_USER=onset
+      - POSTGRES_PASSWORD=onset
+      - POSTGRES_DB=evolution
+      - POSTGRES_HOST_AUTH_METHOD=trust
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    expose:
+      - 5432
+
+  redis:
+    restart: always
+    image: redis:latest
+    container_name: redis
+    command: redis-server --port 6379 --appendonly yes
+    networks:
+      - stack-n8n-net
+    volumes:
+      - evolution_redis:/data
+    ports:
+      - 6379:6379
+
+  evolution_api:
+    container_name: evolution_api
+    # image: evoapicloud/evolution-api:latest
+    image: atendai/evolution-api:v2.2.3
+    restart: always
+    depends_on:
+      - redis
+      - postgres
+    ports:
+      - 8080:8080
+    volumes:
+      - evolution_instances:/evolution/instances
+    networks:
+      - stack-n8n-net
+    env_file:
+      - .env
+    expose:
+      - 8080
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    restart: always
+    user: "1000:1000"  # ADD ISTO
+    environment:
+      - N8N_HOST=n8n.portalonset.com.br
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - WEBHOOK_URL=https://n8n.portalonset.com.br
+      - N8N_EDITOR_BASE_URL=https://n8n.portalonset.com.br
+      - N8N_TRUSTED_PROXIES=0.0.0.0/0
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=alexandre.choski@gmail.com
+      - N8N_BASIC_AUTH_PASSWORD=onset@*@2025
+      - GENERIC_TIMEZONE=America/Sao_Paulo
+      - TZ=UTC
+      - LANG=pt_BR.UTF-8
+      - LANGUAGE=pt_BR:pt:en
+      - LC_ALL=pt_BR.UTF-8
+      - N8N_SECURE_COOKIE=true
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_RUNNERS_ENABLED=true
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - /etc/localtime:/etc/localtime:ro
+    networks:
+      - stack-n8n-net
+    ports:  # ADD ISTO
+      - 5678:5678
+
+  chatwoot_app:
+    restart: always
+    image: chatwoot/chatwoot:v3.9.0
+    command: bundle exec rails s -p 4000 -b 0.0.0.0
+    entrypoint: docker/entrypoints/rails.sh
+    container_name: chatwoot_app
+    volumes:
+      - chatwoot_data:/app/storage
+    networks:
+      - stack-n8n-net
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      INSTALLATION_NAME: portalonset
+      NODE_ENV: production
+      RAILS_ENV: production
+      INSTALLATION_ENV: docker
+      SECRET_KEY_BASE: K9ErluLVT3zJXqt7tcWY5CSIrOm5n1ri
+      FRONTEND_URL: https://portalonset.com.br
+      DEFAULT_LOCALE: pt_BR
+      FORCE_SSL: "true"
+      ENABLE_ACCOUNT_SIGNUP: "true"
+      REDIS_URL: redis://redis:6379
+      MAILER_SENDER_EMAIL: system@portalonset.com.br
+      SMTP_DOMAIN: gmail.com
+      SMTP_ADDRESS: smtp.gmail.com
+      SMTP_PORT: 587
+      SMTP_USERNAME: system@portalonset.com.br
+      SMTP_PASSWORD: onset@*@2025
+      SMTP_AUTHENTICATION: login
+      SMTP_ENABLE_STARTTLS_AUTO: "true"
+      SMTP_OPENSSL_VERIFY_MODE: peer
+      MAILER_INBOUND_EMAIL_DOMAIN: portalonset.com.br
+      POSTGRES_HOST: postgres
+      POSTGRES_USERNAME: onset
+      POSTGRES_PASSWORD: onset
+      POSTGRES_DATABASE: chatwoot_db
+      ACTIVE_STORAGE_SERVICE: local
+      RAILS_LOG_TO_STDOUT: "true"
+      USE_INBOX_AVATAR_FOR_BOT: "true"
+    ports:
+      - "4000:4000"
+
+  chatwoot_worker:
+    restart: always
+    image: chatwoot/chatwoot:v3.9.0
+    command: bundle exec sidekiq -C config/sidekiq.yml
+    container_name: chatwoot_worker
+    volumes:
+      - chatwoot_data:/app/storage
+    networks:
+      - stack-n8n-net
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      INSTALLATION_NAME: portalonset
+      NODE_ENV: production
+      RAILS_ENV: production
+      INSTALLATION_ENV: docker
+      SECRET_KEY_BASE: K9ErluLVT3zJXqt7tcWY5CSIrOm5n1ri
+      FRONTEND_URL: https://portalonset.com.br
+      DEFAULT_LOCALE: pt_BR
+      FORCE_SSL: "true"
+      ENABLE_ACCOUNT_SIGNUP: "true"
+      REDIS_URL: redis://redis:6379
+      MAILER_SENDER_EMAIL: system@portalonset.com.br
+      SMTP_DOMAIN: gmail.com
+      SMTP_ADDRESS: smtp.gmail.com
+      SMTP_PORT: 587
+      SMTP_USERNAME: system@portalonset.com.br
+      SMTP_PASSWORD: onset@*@2025
+      SMTP_AUTHENTICATION: login
+      SMTP_ENABLE_STARTTLS_AUTO: "true"
+      SMTP_OPENSSL_VERIFY_MODE: peer
+      MAILER_INBOUND_EMAIL_DOMAIN: portalonset.com.br
+      POSTGRES_HOST: postgres
+      POSTGRES_USERNAME: onset
+      POSTGRES_PASSWORD: onset
+      POSTGRES_DATABASE: chatwoot_db
+      ACTIVE_STORAGE_SERVICE: local
+      RAILS_LOG_TO_STDOUT: "true"
+      USE_INBOX_AVATAR_FOR_BOT: "true"
+
+  init_chatwoot:
+    image: postgres:15
+    depends_on:
+      - postgres
+    networks:
+      - stack-n8n-net
+    entrypoint: >
+      sh -c "
+      sleep 5 &&
+      echo 'Verificando se chatwoot_db existe...' &&
+      PGPASSWORD=onset psql -h postgres -U onset -d evolution -tc \"SELECT 1 FROM pg_database WHERE datname = 'chatwoot_db'\" |
+        grep -q 1 ||
+        PGPASSWORD=onset psql -h postgres -U onset -d evolution -c 'CREATE DATABASE chatwoot_db;'"
+
+  chatwoot_migrate:
+    image: chatwoot/chatwoot:v3.9.0
+    depends_on:
+      - chatwoot_app
+    networks:
+      - stack-n8n-net
+    entrypoint: >
+      sh -c "
+      echo 'Aguardando banco de dados...' &&
+      sleep 10 &&
+      echo 'Executando rails db:chatwoot_prepare...' &&
+      bundle exec rails db:chatwoot_prepare"
+    environment:
+      RAILS_ENV: production
+      SECRET_KEY_BASE: K9ErluLVT3zJXqt7tcWY5CSIrOm5n1ri
+      POSTGRES_HOST: postgres
+      POSTGRES_USERNAME: onset
+      POSTGRES_PASSWORD: onset
+      POSTGRES_DATABASE: chatwoot_db
+      REDIS_URL: redis://redis:6379
+
+  # === APP FLASK (DOMÍNIO PRINCIPAL) ===
+  portal:
+    image: ghcr.io/systemunique/onsetportal:latest
+    container_name: onsetportal
+    restart: unless-stopped
+    networks:
+      - stack-n8n-net
+    ports:  # ADD ISTO
+      - 8000:8000
+    env_file:
+      - ./flask_app/.env
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  # PROXY TLS (Caddy)
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - stack-n8n-net
+
+  # === Auto-update do portal via GHCR ===
+  watchtower:
+    image: containrrr/watchtower
+    container_name: watchtower
+    restart: unless-stopped
+    networks:
+      - stack-n8n-net
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /root/.docker:/root/.docker:ro
+    command: --interval 300 --cleanup --debug onsetportal
+    # --interval 300 = checa a cada 5 min
+    # --cleanup remove imagens antigas após atualizar
+    # --debug mostra mais logs
+    environment:
+      - WATCHTOWER_LOG_LEVEL=debug
+      - HOME=/root
+      - REPO_USER=systemunique
+      - REPO_PASS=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
+
+volumes:
+  postgres_data:
+  evolution_redis:
+  evolution_instances:
+  chatwoot_data:
+  n8n_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  stack-n8n-net:
+    name: stack-n8n-net
+    driver: bridge

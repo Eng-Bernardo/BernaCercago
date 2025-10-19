@@ -1,0 +1,28 @@
+portalonset.com.br, www.portalonset.com.br {
+    @www host www.portalonset.com.br
+    redir @www https://portalonset.com.br{uri} 308
+
+    encode zstd gzip
+    reverse_proxy portal:8000
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+}
+
+n8n.portalonset.com.br {
+    reverse_proxy n8n:5678
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    }
+}
+
+evo.portalonset.com.br {
+    reverse_proxy evolution_api:8080
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    }
+}
