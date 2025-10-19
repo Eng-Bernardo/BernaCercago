@@ -199,7 +199,7 @@ docker stats
 **Links úteis:**
 - GitHub Repo: https://github.com/systemunique/cercargoportal
 - Container Registry: https://github.com/systemunique/cercargoportal/pkgs/container/cercargoportal
-- Domain: portalonset.com.br
+- Domain: portalcercargo.com.br
 
 ## ✨ Status Final
 

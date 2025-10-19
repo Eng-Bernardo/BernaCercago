@@ -73,11 +73,11 @@ A       evo                     SEU_IP_AQUI         3600
 A       chat                    SEU_IP_AQUI         3600
 ```
 
-**Exemplo para `portalonset.com.br`:**
-- `portalonset.com.br` → IP do servidor
-- `n8n.portalonset.com.br` → IP do servidor
-- `evo.portalonset.com.br` → IP do servidor
-- `chat.portalonset.com.br` → IP do servidor (Chatwoot, opcional)
+**Exemplo para `portalcercargo.com.br`:**
+- `portalcercargo.com.br` → IP do servidor
+- `n8n.portalcercargo.com.br` → IP do servidor
+- `evo.portalcercargo.com.br` → IP do servidor
+- `chat.portalcercargo.com.br` → IP do servidor (Chatwoot, opcional)
 
 ⏰ **Aguarde 5-15 minutos** para propagação DNS.
 
@@ -85,9 +85,9 @@ A       chat                    SEU_IP_AQUI         3600
 
 ```bash
 # Testar resolução DNS
-nslookup portalonset.com.br
-nslookup n8n.portalonset.com.br
-nslookup evo.portalonset.com.br
+nslookup portalcercargo.com.br
+nslookup n8n.portalcercargo.com.br
+nslookup evo.portalcercargo.com.br
 ```
 
 ---
@@ -119,7 +119,7 @@ POSTGRES_PASSWORD=onset
 POSTGRES_DB=evolution
 
 # === EVOLUTION API (WhatsApp) ===
-SERVER_URL=https://evo.portalonset.com.br
+SERVER_URL=https://evo.portalcercargo.com.br
 DATABASE_ENABLED=true
 DATABASE_PROVIDER=postgresql
 DATABASE_CONNECTION_URI=postgresql://onset:onset@postgres:5432/evolution?schema=public
@@ -137,13 +137,13 @@ AUTHENTICATION_API_KEY=SUA_CHAVE_ALEATORIA_AQUI_123456
 AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES=true
 
 # === N8N (Automação) ===
-N8N_HOST=n8n.portalonset.com.br
+N8N_HOST=n8n.portalcercargo.com.br
 N8N_PROTOCOL=https
 N8N_PORT=5678
-WEBHOOK_URL=https://n8n.portalonset.com.br
+WEBHOOK_URL=https://n8n.portalcercargo.com.br
 
 # === CHATWOOT (Suporte - Opcional) ===
-CHATWOOT_URL=https://chat.portalonset.com.br
+CHATWOOT_URL=https://chat.portalcercargo.com.br
 POSTGRES_PASSWORD_CHATWOOT=chatwoot123
 SECRET_KEY_BASE=SUA_SECRET_KEY_BASE_ALEATORIA_AQUI
 ```
@@ -168,22 +168,22 @@ nano Caddyfile
 
 ```
 # Portal Flask (Domínio Principal)
-portalonset.com.br {
+portalcercargo.com.br {
     reverse_proxy cercargoportal:8000
 }
 
 # N8N (Automação)
-n8n.portalonset.com.br {
+n8n.portalcercargo.com.br {
     reverse_proxy n8n:5678
 }
 
 # Evolution API (WhatsApp)
-evo.portalonset.com.br {
+evo.portalcercargo.com.br {
     reverse_proxy evolution_api:8080
 }
 
 # Chatwoot (Suporte - Opcional)
-chat.portalonset.com.br {
+chat.portalcercargo.com.br {
     reverse_proxy chatwoot_app:3000
 }
 ```
@@ -335,16 +335,16 @@ docker compose up -d
 
 Abra no navegador:
 
-✅ **Portal Principal:** https://portalonset.com.br
+✅ **Portal Principal:** https://portalcercargo.com.br
 - Deve mostrar: "Hello World - Portal OnSet"
 
-✅ **N8N:** https://n8n.portalonset.com.br
+✅ **N8N:** https://n8n.portalcercargo.com.br
 - Interface de automação
 
-✅ **Evolution API:** https://evo.portalonset.com.br
+✅ **Evolution API:** https://evo.portalcercargo.com.br
 - API de WhatsApp
 
-✅ **Chatwoot (opcional):** https://chat.portalonset.com.br
+✅ **Chatwoot (opcional):** https://chat.portalcercargo.com.br
 
 ### 6.2. Testar GitHub Actions Workflow
 

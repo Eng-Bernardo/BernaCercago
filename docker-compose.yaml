@@ -55,11 +55,11 @@ services:
     restart: always
     user: "1000:1000"  # ADD ISTO
     environment:
-      - N8N_HOST=n8n.portalonset.com.br
+      - N8N_HOST=n8n.portalcercargo.com.br
       - N8N_PORT=5678
       - N8N_PROTOCOL=https
-      - WEBHOOK_URL=https://n8n.portalonset.com.br
-      - N8N_EDITOR_BASE_URL=https://n8n.portalonset.com.br
+      - WEBHOOK_URL=https://n8n.portalcercargo.com.br
+      - N8N_EDITOR_BASE_URL=https://n8n.portalcercargo.com.br
       - N8N_TRUSTED_PROXIES=0.0.0.0/0
       - N8N_BASIC_AUTH_ACTIVE=true
       - N8N_BASIC_AUTH_USER=alexandre.choski@gmail.com
@@ -94,26 +94,26 @@ services:
       - postgres
       - redis
     environment:
-      INSTALLATION_NAME: portalonset
+      INSTALLATION_NAME: portalcercargo
       NODE_ENV: production
       RAILS_ENV: production
       INSTALLATION_ENV: docker
       SECRET_KEY_BASE: K9ErluLVT3zJXqt7tcWY5CSIrOm5n1ri
-      FRONTEND_URL: https://portalonset.com.br
+      FRONTEND_URL: https://portalcercargo.com.br
       DEFAULT_LOCALE: pt_BR
       FORCE_SSL: "true"
       ENABLE_ACCOUNT_SIGNUP: "true"
       REDIS_URL: redis://redis:6379
-      MAILER_SENDER_EMAIL: system@portalonset.com.br
+      MAILER_SENDER_EMAIL: system@portalcercargo.com.br
       SMTP_DOMAIN: gmail.com
       SMTP_ADDRESS: smtp.gmail.com
       SMTP_PORT: 587
-      SMTP_USERNAME: system@portalonset.com.br
+      SMTP_USERNAME: system@portalcercargo.com.br
       SMTP_PASSWORD: onset@*@2025
       SMTP_AUTHENTICATION: login
       SMTP_ENABLE_STARTTLS_AUTO: "true"
       SMTP_OPENSSL_VERIFY_MODE: peer
-      MAILER_INBOUND_EMAIL_DOMAIN: portalonset.com.br
+      MAILER_INBOUND_EMAIL_DOMAIN: portalcercargo.com.br
       POSTGRES_HOST: postgres
       POSTGRES_USERNAME: onset
       POSTGRES_PASSWORD: onset
@@ -137,26 +137,26 @@ services:
       - postgres
       - redis
     environment:
-      INSTALLATION_NAME: portalonset
+      INSTALLATION_NAME: portalcercargo
       NODE_ENV: production
       RAILS_ENV: production
       INSTALLATION_ENV: docker
       SECRET_KEY_BASE: K9ErluLVT3zJXqt7tcWY5CSIrOm5n1ri
-      FRONTEND_URL: https://portalonset.com.br
+      FRONTEND_URL: https://portalcercargo.com.br
       DEFAULT_LOCALE: pt_BR
       FORCE_SSL: "true"
       ENABLE_ACCOUNT_SIGNUP: "true"
       REDIS_URL: redis://redis:6379
-      MAILER_SENDER_EMAIL: system@portalonset.com.br
+      MAILER_SENDER_EMAIL: system@portalcercargo.com.br
       SMTP_DOMAIN: gmail.com
       SMTP_ADDRESS: smtp.gmail.com
       SMTP_PORT: 587
-      SMTP_USERNAME: system@portalonset.com.br
+      SMTP_USERNAME: system@portalcercargo.com.br
       SMTP_PASSWORD: onset@*@2025
       SMTP_AUTHENTICATION: login
       SMTP_ENABLE_STARTTLS_AUTO: "true"
       SMTP_OPENSSL_VERIFY_MODE: peer
-      MAILER_INBOUND_EMAIL_DOMAIN: portalonset.com.br
+      MAILER_INBOUND_EMAIL_DOMAIN: portalcercargo.com.br
       POSTGRES_HOST: postgres
       POSTGRES_USERNAME: onset
       POSTGRES_PASSWORD: onset
