@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Portal Cercargo{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/portal_modules.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <i class="fas fa-truck"></i>
+            <span>Portal Cercargo</span>
+        </div>
+
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <ul class="navbar-menu" id="navbarMenu">
+            <li class="menu-item {% if module == 'dashboard' %}active{% endif %}">
+                <a href="{{ url_for('dashboard') }}" class="menu-link {% if module == 'dashboard' %}is-active{% endif %}">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <li class="menu-item {% if module == 'financeiro' %}active{% endif %}">
+                <a href="#" class="menu-link menu-toggle-link">
+                    <i class="fas fa-wallet"></i>
+                    <span>Financeiro</span>
+                    <i class="fas fa-chevron-down"></i>
+                </a>
+                <ul class="submenu">
+                    <li><a href="{{ url_for('financeiro.dre') }}" class="{% if active_page == 'dre' %}is-active{% endif %}"><i class="fas fa-chart-waterfall"></i> DRE</a></li>
+                    <li><a href="{{ url_for('financeiro.fluxo_caixa') }}" class="{% if active_page == 'fluxo_caixa' %}is-active{% endif %}"><i class="fas fa-money-bill-wave"></i> Fluxo de Caixa</a></li>
+                    <li><a href="{{ url_for('financeiro.contas_receber') }}" class="{% if active_page == 'contas_receber' %}is-active{% endif %}"><i class="fas fa-file-invoice-dollar"></i> Contas a Receber</a></li>
+                    <li><a href="{{ url_for('financeiro.contas_pagar') }}" class="{% if active_page == 'contas_pagar' %}is-active{% endif %}"><i class="fas fa-credit-card"></i> Contas a Pagar</a></li>
+                    <li><a href="{{ url_for('financeiro.receitas_metas') }}" class="{% if active_page == 'receitas_metas' %}is-active{% endif %}"><i class="fas fa-bullseye"></i> Receitas vs. Metas</a></li>
+                    <li><a href="{{ url_for('financeiro.despesas_custos') }}" class="{% if active_page == 'despesas_custos' %}is-active{% endif %}"><i class="fas fa-coins"></i> Despesas &amp; Custos</a></li>
+                </ul>
+            </li>
+
+            <li class="menu-item {% if module == 'processos' %}active{% endif %}">
+                <a href="#" class="menu-link menu-toggle-link">
+                    <i class="fas fa-cogs"></i>
+                    <span>Processos</span>
+                    <i class="fas fa-chevron-down"></i>
+                </a>
+                <ul class="submenu">
+                    <li><a href="{{ url_for('processos.dashboard') }}" class="{% if active_page == 'dashboard' and module == 'processos' %}is-active{% endif %}"><i class="fas fa-chart-line"></i> Visão Geral</a></li>
+                    <li><a href="{{ url_for('processos.consulta') }}" class="{% if active_page == 'consulta' %}is-active{% endif %}"><i class="fas fa-search"></i> Consulta de Processos</a></li>
+                </ul>
+            </li>
+
+            <li class="menu-item {% if module == 'cadastros' %}active{% endif %}">
+                <a href="#" class="menu-link menu-toggle-link">
+                    <i class="fas fa-database"></i>
+                    <span>Cadastros</span>
+                    <i class="fas fa-chevron-down"></i>
+                </a>
+                <ul class="submenu">
+                    <li><a href="{{ url_for('cadastros.depara') }}" class="{% if active_page == 'depara' %}is-active{% endif %}"><i class="fas fa-exchange-alt"></i> De-Para</a></li>
+                </ul>
+            </li>
+        </ul>
+
+        <div class="navbar-right">
+            <div class="user-profile">
+                <span class="user-greeting">Bem-vindo(a), Equipe Cercargo</span>
+                <div class="avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <a href="/" title="Sair" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="portal-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

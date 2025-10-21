@@ -1,0 +1,24 @@
+{
+  "periodo": "Jan/2025 a Set/2025",
+  "comentarios": "Despesas concentradas em contratação de agregados e manutenção da frota própria.",
+  "top_despesas": [
+    {"classe": "Agregados", "valor": 152000.0},
+    {"classe": "Combustível", "valor": 118500.0},
+    {"classe": "Manutenção Frota", "valor": 86500.0},
+    {"classe": "Pedágios", "valor": 43800.0},
+    {"classe": "Despesas Administrativas", "valor": 39200.0}
+  ],
+  "series_mensais": [
+    {"mes": "Mai/25", "valor": 84500.0},
+    {"mes": "Jun/25", "valor": 81200.0},
+    {"mes": "Jul/25", "valor": 87500.0},
+    {"mes": "Ago/25", "valor": 91200.0},
+    {"mes": "Set/25", "valor": 94100.0}
+  ],
+  "por_centro_custo": [
+    {"centro": "Frota Própria", "valor": 92000.0},
+    {"centro": "Frota Agregada", "valor": 78000.0},
+    {"centro": "Comercial/Projetos", "valor": 43500.0},
+    {"centro": "Administrativo", "valor": 31500.0}
+  ]
+}

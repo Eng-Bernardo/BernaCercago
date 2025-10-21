@@ -379,6 +379,34 @@ body {
     }
 }
 
+/* Tablets e notebooks (1024px - 1366px) */
+@media (max-width: 1024px) {
+    .login-container {
+        max-width: 420px;
+        width: 100%;
+        margin: 0 auto;
+    }
+}
+
+/* Telas pequenas (até 768px) */
+@media (max-width: 768px) {
+    .login-container {
+        max-width: 100%;
+        padding: 32px 24px;
+        margin: 20px auto;
+    }
+
+    .login-header h1 {
+        font-size: 28px;
+    }
+
+    .logo-icon {
+        width: 56px;
+        height: 56px;
+        font-size: 28px;
+    }
+}
+
 @media (max-width: 480px) {
     body {
         padding: 8px;
@@ -387,6 +415,7 @@ body {
     .login-container {
         border-radius: 12px;
         padding: 32px 20px;
+        max-width: 100%;
     }
 
     .login-header h1 {

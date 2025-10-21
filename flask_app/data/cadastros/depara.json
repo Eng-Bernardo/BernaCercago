@@ -1,0 +1,41 @@
+{
+  "atualizado_em": "2025-09-30",
+  "observacoes": "Mapeamento utilizado para padronizar clientes, fornecedores e categorias antes da conciliação no BI.",
+  "mapeamentos": [
+    {
+      "tipo": "Cliente",
+      "original": "AB PLAST MANUFATURADOS PLASTICOS LTDA",
+      "padronizado": "LAB. CATARINENSE"
+    },
+    {
+      "tipo": "Cliente",
+      "original": "FARMA SUL DISTRIBUIDORA LTDA",
+      "padronizado": "FARMA SUL DISTRIBUIDORA"
+    },
+    {
+      "tipo": "Cliente",
+      "original": "COOPERATIVA AGRICOLA SUL CATARINENSE",
+      "padronizado": "COOP. AGRÍCOLA SUL"
+    },
+    {
+      "tipo": "Fornecedor",
+      "original": "PONTEIRAS RODRIGUES TRANSPORTE LTDA",
+      "padronizado": "PONTEIRAS RODRIGUES"
+    },
+    {
+      "tipo": "Fornecedor",
+      "original": "POSTO VIA BRASIL LTDA",
+      "padronizado": "POSTO VIA BRASIL"
+    },
+    {
+      "tipo": "Centro de Custo",
+      "original": "ADM - MATRIZ",
+      "padronizado": "ADMINISTRATIVO"
+    },
+    {
+      "tipo": "Centro de Custo",
+      "original": "FROTA PROPRIA - OPERACIONAL",
+      "padronizado": "FROTA PRÓPRIA"
+    }
+  ]
+}

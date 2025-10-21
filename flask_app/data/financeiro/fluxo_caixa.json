@@ -1,0 +1,23 @@
+{
+  "periodo": "01/09/2025 a 30/09/2025",
+  "saldo_anterior": 125000.0,
+  "total_receitas": 98000.0,
+  "total_despesas": 76000.0,
+  "saldo_atual": 147000.0,
+  "comentarios": "Entradas concentradas em fretes dedicados e projeto Farma Sul. Despesas maiores com combustíveis.",
+  "bancos": [
+    {"nome": "Banco Inter", "saldo": 62000.0},
+    {"nome": "Unicred", "saldo": 54000.0},
+    {"nome": "Banco do Brasil", "saldo": 31000.0}
+  ],
+  "movimentacoes": [
+    {"data": "2025-09-02", "descricao": "Recebimento - Frete Lab. Catarinense", "tipo": "Receita", "valor": 18500.0},
+    {"data": "2025-09-05", "descricao": "Pagamento - Agregados Região Sul", "tipo": "Despesa", "valor": -12800.0},
+    {"data": "2025-09-10", "descricao": "Recebimento - Projeto Farma Sul", "tipo": "Receita", "valor": 22600.0},
+    {"data": "2025-09-14", "descricao": "Pagamento - Combustível Frota Própria", "tipo": "Despesa", "valor": -8900.0},
+    {"data": "2025-09-18", "descricao": "Recebimento - Frete Ponteiras Rodrigues", "tipo": "Receita", "valor": 15200.0},
+    {"data": "2025-09-22", "descricao": "Pagamento - Manutenção Frota", "tipo": "Despesa", "valor": -7200.0},
+    {"data": "2025-09-27", "descricao": "Recebimento - Frete Coop. Sul", "tipo": "Receita", "valor": 13700.0},
+    {"data": "2025-09-29", "descricao": "Pagamento - Pedágios e Despesas Viagem", "tipo": "Despesa", "valor": -6400.0}
+  ]
+}

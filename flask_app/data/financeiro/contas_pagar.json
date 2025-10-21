@@ -1,0 +1,56 @@
+{
+  "data_base": "2025-09-30",
+  "totais": {
+    "total": 148500.0,
+    "vencido": 38200.0,
+    "a_vencer": 110300.0
+  },
+  "aging": [
+    {"faixa": "0-30 dias", "valor": 67200.0},
+    {"faixa": "31-60 dias", "valor": 40100.0},
+    {"faixa": "61-90 dias", "valor": 22200.0},
+    {"faixa": "> 90 dias", "valor": 19000.0}
+  ],
+  "titulos": [
+    {
+      "fornecedor": "AGREGADOS REGIÃO SUL",
+      "documento": "NF 55201",
+      "vencimento": "2025-09-15",
+      "valor": 18200.0,
+      "status": "Vencido",
+      "dias_em_atraso": 15
+    },
+    {
+      "fornecedor": "POSTO VIA BRASIL",
+      "documento": "NF 99218",
+      "vencimento": "2025-10-04",
+      "valor": 12400.0,
+      "status": "A Vencer",
+      "dias_em_atraso": 0
+    },
+    {
+      "fornecedor": "OFICINA ROTA 282",
+      "documento": "NF 78112",
+      "vencimento": "2025-09-20",
+      "valor": 9800.0,
+      "status": "Vencido",
+      "dias_em_atraso": 10
+    },
+    {
+      "fornecedor": "SEGURADORA BRASIL",
+      "documento": "NF 88119",
+      "vencimento": "2025-10-10",
+      "valor": 15800.0,
+      "status": "A Vencer",
+      "dias_em_atraso": 0
+    },
+    {
+      "fornecedor": "CONSULTORIA LOGTECH",
+      "documento": "NF 77219",
+      "vencimento": "2025-09-05",
+      "valor": 20000.0,
+      "status": "Vencido",
+      "dias_em_atraso": 25
+    }
+  ]
+}

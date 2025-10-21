@@ -1,0 +1,57 @@
+{
+  "filtros": {
+    "status": ["Em execução", "Concluído", "Aguardando documentações", "Pendente"]
+  },
+  "processos": [
+    {
+      "numero": "PRC-2025-0098",
+      "cliente": "LAB. CATARINENSE",
+      "status": "Em execução",
+      "containers": 2,
+      "receita": 18500.0,
+      "agendamento": "2025-09-12",
+      "entrega_prevista": "2025-09-18",
+      "documento": "CTE 9283"
+    },
+    {
+      "numero": "PRC-2025-0092",
+      "cliente": "FARMA SUL DISTRIBUIDORA",
+      "status": "Concluído",
+      "containers": 3,
+      "receita": 26400.0,
+      "agendamento": "2025-09-04",
+      "entrega_prevista": "2025-09-10",
+      "documento": "CTE 9251"
+    },
+    {
+      "numero": "PRC-2025-0086",
+      "cliente": "COOP. AGRÍCOLA SUL",
+      "status": "Aguardando documentações",
+      "containers": 1,
+      "receita": 9800.0,
+      "agendamento": "2025-09-20",
+      "entrega_prevista": "2025-09-25",
+      "documento": "CTE 9198"
+    },
+    {
+      "numero": "PRC-2025-0080",
+      "cliente": "PONTEIRAS RODRIGUES",
+      "status": "Concluído",
+      "containers": 4,
+      "receita": 31200.0,
+      "agendamento": "2025-09-01",
+      "entrega_prevista": "2025-09-08",
+      "documento": "CTE 9172"
+    },
+    {
+      "numero": "PRC-2025-0074",
+      "cliente": "NOVA ERA INDÚSTRIA",
+      "status": "Em execução",
+      "containers": 1,
+      "receita": 14200.0,
+      "agendamento": "2025-09-24",
+      "entrega_prevista": "2025-09-30",
+      "documento": "CTE 9129"
+    }
+  ]
+}

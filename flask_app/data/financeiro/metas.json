@@ -1,0 +1,17 @@
+{
+  "ano": 2025,
+  "meta_anual": 5200000.0,
+  "realizado_anual": 4825000.0,
+  "percentual_atingimento": 92.2,
+  "comentarios": "Atingimento consistente das metas trimestrais, com destaque para o crescimento no segmento Farma.",
+  "meses": [
+    {"mes": "Mai", "meta": 410000.0, "realizado": 395000.0},
+    {"mes": "Jun", "meta": 415000.0, "realizado": 402000.0},
+    {"mes": "Jul", "meta": 430000.0, "realizado": 438000.0},
+    {"mes": "Ago", "meta": 445000.0, "realizado": 452500.0},
+    {"mes": "Set", "meta": 455000.0, "realizado": 468000.0},
+    {"mes": "Out (proj)", "meta": 460000.0, "realizado": 472000.0},
+    {"mes": "Nov (proj)", "meta": 468000.0, "realizado": 475000.0},
+    {"mes": "Dez (proj)", "meta": 475000.0, "realizado": 479500.0}
+  ]
+}

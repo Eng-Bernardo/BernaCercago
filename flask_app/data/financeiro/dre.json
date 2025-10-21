@@ -1,0 +1,18 @@
+{
+  "periodo": "Setembro/2025",
+  "receita_operacional": 475000.0,
+  "custos_operacionais": 215000.0,
+  "despesas_operacionais": 102500.0,
+  "resultado_operacional": 157500.0,
+  "margem_percentual": 33.16,
+  "comentarios": "Resultado positivo sustentado pelo crescimento nas receitas de frete dedicadas.",
+  "detalhes": [
+    {"ordem": 1, "classe": "Receitas de Frete", "valor": 420000.0, "tipo": "RECEITA"},
+    {"ordem": 2, "classe": "Outras Receitas Operacionais", "valor": 55000.0, "tipo": "RECEITA"},
+    {"ordem": 3, "classe": "Agregados", "valor": -88000.0, "tipo": "CUSTO"},
+    {"ordem": 4, "classe": "Contratação Terceiros", "valor": -64000.0, "tipo": "CUSTO"},
+    {"ordem": 5, "classe": "Despesas Administrativas", "valor": -42500.0, "tipo": "DESPESA"},
+    {"ordem": 6, "classe": "Despesas Comerciais", "valor": -36000.0, "tipo": "DESPESA"},
+    {"ordem": 7, "classe": "Resultado Operacional", "valor": 157500.0, "tipo": "RESULTADO"}
+  ]
+}

@@ -1,0 +1,16 @@
+/* Estilos específicos para a visão de DRE */
+
+.section-card .data-table tbody tr:last-child td {
+    font-weight: var(--font-weight-bold);
+    color: var(--primary-green-dark);
+}
+
+.section-card .data-table tbody tr td:nth-child(3) {
+    text-transform: uppercase;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+.dre-total {
+    background-color: rgba(0, 107, 63, 0.08);
+}

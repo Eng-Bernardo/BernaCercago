@@ -1,0 +1,72 @@
+{% extends 'base_portal.html' %}
+{% block title %}Financeiro | DRE{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/dre.css') }}">
+{% endblock %}
+{% block extra_js %}
+<script src="{{ url_for('financeiro.static', filename='js/dre.js') }}"></script>
+{% endblock %}
+{% block content %}
+<div class="module-wrapper">
+    <section class="module-header">
+        <h1>DRE - Demonstrativo do Resultado</h1>
+        <p>{{ dados.comentarios }}</p>
+        <div class="meta-info">
+            <span><i class="fas fa-calendar"></i> Período: {{ dados.periodo }}</span>
+            <span><i class="fas fa-chart-line"></i> Margem Operacional: {{ dados.margem_percentual|percentual(1) }}</span>
+        </div>
+    </section>
+
+    <section class="kpi-grid">
+        <article class="kpi-card">
+            <h3>Receita Operacional</h3>
+            <div class="kpi-value">{{ dados.receita_operacional|currency }}</div>
+            <span class="kpi-subtitle">Total de receitas reconhecidas</span>
+        </article>
+        <article class="kpi-card">
+            <h3>Custos Operacionais</h3>
+            <div class="kpi-value">{{ dados.custos_operacionais|currency }}</div>
+            <span class="kpi-subtitle">Custos diretos da operação</span>
+        </article>
+        <article class="kpi-card">
+            <h3>Despesas Operacionais</h3>
+            <div class="kpi-value">{{ dados.despesas_operacionais|currency }}</div>
+            <span class="kpi-subtitle">Administrativas e comerciais</span>
+        </article>
+        <article class="kpi-card">
+            <h3>Resultado Operacional</h3>
+            <div class="kpi-value">{{ dados.resultado_operacional|currency }}</div>
+            <span class="kpi-subtitle">Lucro antes de impostos</span>
+        </article>
+    </section>
+
+    <section class="section-card">
+        <header>
+            <h2>Composição do Resultado</h2>
+            <span>Valores em {{ dados.periodo }}</span>
+        </header>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Ordem</th>
+                        <th>Classe</th>
+                        <th>Tipo</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in dados.detalhes %}
+                    <tr>
+                        <td>{{ item.ordem }}</td>
+                        <td>{{ item.classe }}</td>
+                        <td>{{ item.tipo }}</td>
+                        <td>{{ item.valor|currency }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

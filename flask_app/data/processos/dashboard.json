@@ -1,0 +1,29 @@
+{
+  "periodo": "Setembro/2025",
+  "totais": {
+    "processos": 132,
+    "containers": 248,
+    "clientes": 37,
+    "receita_total": 468000.0
+  },
+  "status_processos": [
+    {"status": "Em execução", "quantidade": 38},
+    {"status": "Concluído", "quantidade": 76},
+    {"status": "Aguardando documentações", "quantidade": 12},
+    {"status": "Em agendamento", "quantidade": 6}
+  ],
+  "receita_por_cliente": [
+    {"cliente": "LAB. CATARINENSE", "valor": 128500.0},
+    {"cliente": "FARMA SUL DISTRIBUIDORA", "valor": 92500.0},
+    {"cliente": "COOP. AGRÍCOLA SUL", "valor": 74800.0},
+    {"cliente": "PONTEIRAS RODRIGUES", "valor": 51200.0},
+    {"cliente": "NOVA ERA INDÚSTRIA", "valor": 48600.0}
+  ],
+  "processos_por_cliente": [
+    {"cliente": "LAB. CATARINENSE", "processos": 22},
+    {"cliente": "FARMA SUL DISTRIBUIDORA", "processos": 18},
+    {"cliente": "COOP. AGRÍCOLA SUL", "processos": 16},
+    {"cliente": "GRÃO SUL EXPORT", "processos": 12},
+    {"cliente": "PONTEIRAS RODRIGUES", "processos": 10}
+  ]
+}
