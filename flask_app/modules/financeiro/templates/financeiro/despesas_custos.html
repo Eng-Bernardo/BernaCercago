@@ -1,0 +1,323 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Despesas & Custos - Portal Cercargo{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro.css') }}">
+
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="page-header">
+        <h1><i class="fas fa-coins"></i> Despesas & Custos</h1>
+        <p class="subtitle">Análise detalhada de gastos e otimização operacional</p>
+    </div>
+
+    <!-- Cards de Resumo -->
+    <div class="despesas-header">
+        <div class="expense-card custos">
+            <div class="expense-label"><i class="fas fa-box"></i> Custos Operacionais</div>
+            <div class="expense-value" style="color: var(--warning-color);">
+                R$ {{ "{:,.0f}".format(dre.custos_operacionais).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
+            <div class="expense-subtitle">{{ dre.periodo }}</div>
+        </div>
+
+        <div class="expense-card despesas">
+            <div class="expense-label"><i class="fas fa-money-bill-wave"></i> Despesas Operacionais</div>
+            <div class="expense-value" style="color: var(--danger-color);">
+                R$ {{ "{:,.0f}".format(dre.despesas_operacionais).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
+            <div class="expense-subtitle">{{ dre.periodo }}</div>
+        </div>
+
+        {% set total_gastos = dre.custos_operacionais + dre.despesas_operacionais %}
+        <div class="expense-card total">
+            <div class="expense-label"><i class="fas fa-calculator"></i> Total de Gastos</div>
+            <div class="expense-value" style="color: #6c757d;">
+                R$ {{ "{:,.0f}".format(total_gastos).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
+            <div class="expense-subtitle">Custos + Despesas</div>
+        </div>
+
+        {% set perc_sobre_receita = (total_gastos / dre.receita_operacional * 100) if dre.receita_operacional > 0 else 0 %}
+        <div class="expense-card margem">
+            <div class="expense-label"><i class="fas fa-percentage"></i> % sobre Receita</div>
+            <div class="expense-value" style="color: {% if perc_sobre_receita < 70 %}#28a745{% elif perc_sobre_receita < 80 %}#ffc107{% else %}#dc3545{% endif %};">
+                {{ "%.1f"|format(perc_sobre_receita) }}%
+            </div>
+            <div class="expense-subtitle">Margem: {{ dre.margem_percentual }}%</div>
+        </div>
+    </div>
+
+    <!-- Top Despesas -->
+    <div class="content-box">
+        <h2 class="box-title">
+            <i class="fas fa-trophy"></i> Top 10 Despesas por Classe
+        </h2>
+        {% if despesas and despesas.top_despesas %}
+        {% set max_despesa = despesas.top_despesas[0].valor %}
+        {% for item in despesas.top_despesas[:10] %}
+        <div class="ranking-item">
+            <div class="ranking-position">{{ loop.index }}</div>
+            <div class="ranking-info">
+                <div class="ranking-name">{{ item.classe }}</div>
+                <div class="ranking-bar">
+                    <div class="ranking-bar-fill" style="width: {{ (item.valor / max_despesa * 100)|round }}%;"></div>
+                </div>
+            </div>
+            <div class="ranking-value">
+                R$ {{ "{:,.0f}".format(item.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 2rem;">Dados de despesas detalhadas não disponíveis</p>
+        {% endif %}
+    </div>
+
+    <!-- Gráficos -->
+    <div class="charts-grid">
+        <div class="content-box">
+            <h2 class="box-title"><i class="fas fa-chart-pie"></i> Composição de Custos</h2>
+            <canvas id="custosChart"></canvas>
+        </div>
+
+        <div class="content-box">
+            <h2 class="box-title"><i class="fas fa-chart-pie"></i> Composição de Despesas</h2>
+            <canvas id="despesasChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Evolução Mensal -->
+    {% if despesas and despesas.series_mensais %}
+    <div class="content-box">
+        <h2 class="box-title"><i class="fas fa-chart-line"></i> Evolução Mensal de Despesas</h2>
+        <canvas id="evolucaoChart" height="80"></canvas>
+    </div>
+    {% endif %}
+
+    <!-- Despesas por Centro de Custo -->
+    {% if despesas and despesas.por_centro_custo %}
+    <div class="content-box">
+        <h2 class="box-title"><i class="fas fa-building"></i> Despesas por Centro de Custo</h2>
+        <canvas id="centroCustoChart" height="80"></canvas>
+    </div>
+    {% endif %}
+
+    <!-- DRE Simplificado -->
+    <div class="content-box">
+        <h2 class="box-title"><i class="fas fa-file-alt"></i> Breakdown DRE - {{ dre.periodo }}</h2>
+        <div style="padding: 1rem;">
+            {% for item in dre.detalhes %}
+            {% if item.tipo in ['CUSTO', 'DESPESA'] %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-bottom: 1px solid #e9ecef;">
+                <div>
+                    <strong style="color: var(--text-primary);">{{ item.classe }}</strong>
+                    <span style="margin-left: 1rem; padding: 0.25rem 0.5rem; border-radius: var(--border-radius-sm); font-size: 0.75rem; background: {% if item.tipo == 'CUSTO' %}#fff3cd{% else %}#f8d7da{% endif %}; color: {% if item.tipo == 'CUSTO' %}#856404{% else %}#721c24{% endif %};">
+                        {{ item.tipo }}
+                    </span>
+                </div>
+                <div style="font-size: 1.125rem; font-weight: 700; color: var(--danger-color);">
+                    R$ {{ "{:,.2f}".format(item.valor|abs).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Comentários -->
+    {% if despesas and despesas.comentarios %}
+    <div class="content-box">
+        <h2 class="box-title"><i class="fas fa-comment-dots"></i> Análise e Comentários</h2>
+        <div style="padding: 1.5rem; background: var(--gray-50); border-radius: var(--border-radius-sm); border-left: 4px solid #007bff;">
+            <p style="margin: 0; line-height: 1.8; font-size: 1rem;">
+                {{ despesas.comentarios }}
+            </p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('financeiro.static', filename='js/financeiro-loader.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const dreData = {{ dre.detalhes | tojson }};
+    const custos = dreData.filter(item => item.tipo === 'CUSTO');
+    const despesas = dreData.filter(item => item.tipo === 'DESPESA');
+
+    // Gráfico de Custos
+    const custosCtx = document.getElementById('custosChart');
+    new Chart(custosCtx, {
+        type: 'doughnut',
+        data: {
+            labels: custos.map(c => c.classe),
+            datasets: [{
+                data: custos.map(c => Math.abs(c.valor)),
+                backgroundColor: [
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(255, 152, 0, 0.8)',
+                    'rgba(255, 235, 59, 0.8)'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const value = context.parsed;
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = ((value / total) * 100).toFixed(1);
+                            return context.label + ': R$ ' + value.toLocaleString('pt-BR', {minimumFractionDigits: 2}) + ' (' + percentage + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Gráfico de Despesas
+    const despesasCtx = document.getElementById('despesasChart');
+    new Chart(despesasCtx, {
+        type: 'doughnut',
+        data: {
+            labels: despesas.map(d => d.classe),
+            datasets: [{
+                data: despesas.map(d => Math.abs(d.valor)),
+                backgroundColor: [
+                    'rgba(220, 53, 69, 0.8)',
+                    'rgba(255, 99, 132, 0.8)',
+                    'rgba(244, 67, 54, 0.8)'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const value = context.parsed;
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = ((value / total) * 100).toFixed(1);
+                            return context.label + ': R$ ' + value.toLocaleString('pt-BR', {minimumFractionDigits: 2}) + ' (' + percentage + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Gráfico de Evolução Mensal
+    {% if despesas and despesas.series_mensais %}
+    const evolucaoCtx = document.getElementById('evolucaoChart');
+    const seriesMensais = {{ despesas.series_mensais | tojson }};
+    
+    new Chart(evolucaoCtx, {
+        type: 'line',
+        data: {
+            labels: seriesMensais.map(s => s.mes),
+            datasets: [{
+                label: 'Despesas Mensais',
+                data: seriesMensais.map(s => s.valor),
+                borderColor: 'rgba(220, 53, 69, 1)',
+                backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 3,
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'R$ ' + context.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return 'R$ ' + (value/1000).toFixed(0) + 'k';
+                        }
+                    }
+                }
+            }
+        }
+    });
+    {% endif %}
+
+    // Gráfico por Centro de Custo
+    {% if despesas and despesas.por_centro_custo %}
+    const centroCustoCtx = document.getElementById('centroCustoChart');
+    const centroCusto = {{ despesas.por_centro_custo | tojson }};
+    
+    new Chart(centroCustoCtx, {
+        type: 'bar',
+        data: {
+            labels: centroCusto.map(c => c.centro),
+            datasets: [{
+                label: 'Valor',
+                data: centroCusto.map(c => c.valor),
+                backgroundColor: 'rgba(108, 117, 125, 0.7)',
+                borderColor: 'rgba(108, 117, 125, 1)',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'R$ ' + context.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return 'R$ ' + (value/1000).toFixed(0) + 'k';
+                        }
+                    }
+                }
+            }
+        }
+    });
+    {% endif %}
+</script>
+{% endblock %}

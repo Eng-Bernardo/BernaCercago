@@ -1,0 +1,246 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Fluxo de Caixa - Portal Cercargo{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro.css') }}">
+
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="page-header">
+        <h1><i class="fas fa-money-bill-wave"></i> Fluxo de Caixa</h1>
+        <p class="subtitle">Análise de entradas, saídas e projeções financeiras</p>
+    </div>
+
+    <!-- Saldos Bancários -->
+    <div class="chart-container">
+        <h2 class="section-header">
+            <i class="fas fa-university"></i> Saldos Bancários
+        </h2>
+        <div class="bank-cards">
+            {% for banco in fluxo.bancos %}
+            <div class="bank-card">
+                <div class="bank-name">{{ banco.nome }}</div>
+                <div class="bank-balance">R$ {{ "{:,.2f}".format(banco.saldo).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- KPIs do Fluxo de Caixa -->
+    <div class="cashflow-header">
+        <div class="stat-box info">
+            <div class="stat-box-label">SALDO ANTERIOR</div>
+            <div class="stat-box-value">R$ {{ "{:,.0f}".format(fluxo.saldo_anterior).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+        </div>
+
+        <div class="stat-box success">
+            <div class="stat-box-label">TOTAL ENTRADAS</div>
+            <div class="stat-box-value">R$ {{ "{:,.0f}".format(fluxo.total_receitas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+        </div>
+
+        <div class="stat-box danger">
+            <div class="stat-box-label">TOTAL SAÍDAS</div>
+            <div class="stat-box-value">R$ {{ "{:,.0f}".format(fluxo.total_despesas).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+        </div>
+
+        <div class="stat-box {% if fluxo.saldo_atual > fluxo.saldo_anterior %}success{% else %}warning{% endif %}">
+            <div class="stat-box-label">SALDO ATUAL</div>
+            <div class="stat-box-value">R$ {{ "{:,.0f}".format(fluxo.saldo_atual).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+        </div>
+    </div>
+
+    <!-- Projeção de Fluxo de Caixa (30 dias) -->
+    {% set projecao_30d = fluxo.saldo_atual + receber.totais.a_vencer - pagar.totais.a_vencer %}
+    <div class="projection-box">
+        <div class="projection-label">PROJEÇÃO DE CAIXA (PRÓXIMOS 30 DIAS)</div>
+        <div class="projection-value">R$ {{ "{:,.0f}".format(projecao_30d).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+        
+        <div class="projection-details">
+            <div class="projection-detail">
+                <div class="projection-detail-label">Saldo Atual</div>
+                <div class="projection-detail-value">R$ {{ "{:,.0f}".format(fluxo.saldo_atual).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            </div>
+            <div class="projection-detail">
+                <div class="projection-detail-label">+ Receber</div>
+                <div class="projection-detail-value">R$ {{ "{:,.0f}".format(receber.totais.a_vencer).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            </div>
+            <div class="projection-detail">
+                <div class="projection-detail-label">- Pagar</div>
+                <div class="projection-detail-value">R$ {{ "{:,.0f}".format(pagar.totais.a_vencer).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico de Geração de Caixa -->
+    <div class="chart-container">
+        <h2 class="section-header">
+            <i class="fas fa-chart-line"></i> Geração de Caixa no Período
+        </h2>
+        <canvas id="geracao CaixaChart" height="80"></canvas>
+    </div>
+
+    <!-- Movimentações Detalhadas -->
+    <div class="chart-container">
+        <h2 class="section-header">
+            <i class="fas fa-exchange-alt"></i> Movimentações Detalhadas - {{ fluxo.periodo }}
+        </h2>
+        <div class="table-responsive">
+            <table class="movements-table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Descrição</th>
+                        <th>Tipo</th>
+                        <th style="text-align: right;">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mov in fluxo.movimentacoes %}
+                    <tr>
+                        <td>{{ mov.data }}</td>
+                        <td>{{ mov.descricao }}</td>
+                        <td>
+                            {% if mov.tipo == "Receita" %}
+                            <span style="color: var(--success-color);"><i class="fas fa-arrow-up"></i> {{ mov.tipo }}</span>
+                            {% else %}
+                            <span style="color: var(--danger-color);"><i class="fas fa-arrow-down"></i> {{ mov.tipo }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;" class="{% if mov.tipo == 'Receita' %}mov-receita{% else %}mov-despesa{% endif %}">
+                            R$ {{ "{:,.2f}".format(mov.valor|abs).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="background: var(--gray-50); font-weight: 700;">
+                        <td colspan="3">RESULTADO DO PERÍODO</td>
+                        <td style="text-align: right;" class="{% if fluxo.total_receitas - fluxo.total_despesas >= 0 %}mov-receita{% else %}mov-despesa{% endif %}">
+                            R$ {{ "{:,.2f}".format(fluxo.total_receitas - fluxo.total_despesas).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Análise e Comentários -->
+    <div class="chart-container">
+        <h2 class="section-header">
+            <i class="fas fa-comment-dots"></i> Análise do Período
+        </h2>
+        <div style="padding: 1rem; background: var(--gray-50); border-radius: var(--border-radius-sm); border-left: 4px solid #007bff;">
+            <p style="margin: 0; line-height: 1.6;">
+                {{ fluxo.comentarios }}
+            </p>
+        </div>
+        
+        <!-- Indicadores Adicionais -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+            {% set burn_rate = ((fluxo.total_despesas - fluxo.total_receitas) / 30) if fluxo.total_despesas > fluxo.total_receitas else 0 %}
+            {% set dias_caixa = (fluxo.saldo_atual / (fluxo.total_despesas / 30)) if fluxo.total_despesas > 0 else 999 %}
+            
+            <div style="background: white; padding: 1rem; border-radius: var(--border-radius); border: 1px solid #dee2e6;">
+                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                    <i class="fas fa-fire"></i> Burn Rate (Taxa de Queima)
+                </div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: {% if burn_rate > 0 %}#dc3545{% else %}#28a745{% endif %};">
+                    {% if burn_rate > 0 %}
+                    R$ {{ "{:,.0f}".format(burn_rate).replace(',', 'X').replace('.', ',').replace('X', '.') }}/dia
+                    {% else %}
+                    Positivo
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="background: white; padding: 1rem; border-radius: var(--border-radius); border: 1px solid #dee2e6;">
+                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                    <i class="fas fa-calendar-day"></i> Dias de Caixa
+                </div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: {% if dias_caixa < 30 %}#dc3545{% elif dias_caixa < 60 %}#ffc107{% else %}#28a745{% endif %};">
+                    {{ "%.0f"|format(dias_caixa) }} dias
+                </div>
+            </div>
+
+            <div style="background: white; padding: 1rem; border-radius: var(--border-radius); border: 1px solid #dee2e6;">
+                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                    <i class="fas fa-percent"></i> Variação do Caixa
+                </div>
+                {% set variacao_perc = ((fluxo.saldo_atual - fluxo.saldo_anterior) / fluxo.saldo_anterior * 100) if fluxo.saldo_anterior > 0 else 0 %}
+                <div style="font-size: 1.5rem; font-weight: 700; color: {% if variacao_perc >= 0 %}#28a745{% else %}#dc3545{% endif %};">
+                    {{ "%.1f"|format(variacao_perc) }}%
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('financeiro.static', filename='js/financeiro-loader.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Gráfico de Geração de Caixa
+    const geracaoCtx = document.getElementById('geracaoCaixaChart');
+    const movimentacoes = {{ fluxo.movimentacoes | tojson }};
+    
+    // Agrupar receitas e despesas por tipo
+    const receitas = movimentacoes.filter(m => m.tipo === 'Receita');
+    const despesas = movimentacoes.filter(m => m.tipo === 'Despesa');
+    
+    new Chart(geracaoCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Receitas', 'Despesas', 'Resultado'],
+            datasets: [{
+                label: 'Valores',
+                data: [
+                    {{ fluxo.total_receitas }},
+                    {{ fluxo.total_despesas }},
+                    {{ fluxo.total_receitas - fluxo.total_despesas }}
+                ],
+                backgroundColor: [
+                    'rgba(40, 167, 69, 0.7)',
+                    'rgba(220, 53, 69, 0.7)',
+                    {{ fluxo.total_receitas - fluxo.total_despesas }} >= 0 ? 'rgba(23, 162, 184, 0.7)' : 'rgba(255, 193, 7, 0.7)'
+                ],
+                borderColor: [
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(220, 53, 69, 1)',
+                    {{ fluxo.total_receitas - fluxo.total_despesas }} >= 0 ? 'rgba(23, 162, 184, 1)' : 'rgba(255, 193, 7, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'R$ ' + context.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return 'R$ ' + (value/1000).toFixed(0) + 'k';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

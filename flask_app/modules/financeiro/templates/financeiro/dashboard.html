@@ -1,0 +1,293 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Dashboard Executivo Financeiro - Portal Cercargo{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro.css') }}">
+
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="page-header">
+        <h1><i class="fas fa-chart-line"></i> Dashboard Executivo Financeiro</h1>
+        <p class="subtitle">Visão consolidada da saúde financeira da empresa</p>
+    </div>
+
+    <!-- KPIs Principais -->
+    <div class="dashboard-grid">
+        <!-- Resultado Operacional -->
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Resultado Operacional</span>
+                <div class="kpi-icon success">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+            <div class="kpi-value">R$ {{ "{:,.2f}".format(dre.resultado_operacional).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            <div class="kpi-subtitle">{{ dre.periodo }}</div>
+            <span class="kpi-badge badge-success">Margem: {{ dre.margem_percentual }}%</span>
+        </div>
+
+        <!-- Meta de Faturamento -->
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Meta Anual</span>
+                <div class="kpi-icon primary">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+            </div>
+            <div class="kpi-value">{{ metas.percentual_atingimento }}%</div>
+            <div class="kpi-subtitle">R$ {{ "{:,.0f}".format(metas.realizado_anual).replace(',', 'X').replace('.', ',').replace('X', '.') }} / R$ {{ "{:,.0f}".format(metas.meta_anual).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            {% if metas.percentual_atingimento >= 90 %}
+            <span class="kpi-badge badge-success">No target</span>
+            {% elif metas.percentual_atingimento >= 75 %}
+            <span class="kpi-badge badge-warning">Atenção</span>
+            {% else %}
+            <span class="kpi-badge badge-danger">Abaixo da meta</span>
+            {% endif %}
+        </div>
+
+        <!-- Saldo em Caixa -->
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Saldo em Caixa</span>
+                <div class="kpi-icon info">
+                    <i class="fas fa-wallet"></i>
+                </div>
+            </div>
+            <div class="kpi-value">R$ {{ "{:,.2f}".format(fluxo.saldo_atual).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            <div class="kpi-subtitle">{{ fluxo.periodo }}</div>
+            {% set variacao = fluxo.saldo_atual - fluxo.saldo_anterior %}
+            {% if variacao >= 0 %}
+            <span class="kpi-badge badge-success"><i class="fas fa-arrow-up"></i> +R$ {{ "{:,.0f}".format(variacao).replace(',', 'X').replace('.', ',').replace('X', '.') }}</span>
+            {% else %}
+            <span class="kpi-badge badge-danger"><i class="fas fa-arrow-down"></i> R$ {{ "{:,.0f}".format(variacao).replace(',', 'X').replace('.', ',').replace('X', '.') }}</span>
+            {% endif %}
+        </div>
+
+        <!-- Contas a Receber -->
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Contas a Receber</span>
+                <div class="kpi-icon warning">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+            </div>
+            <div class="kpi-value">R$ {{ "{:,.0f}".format(receber.totais.total).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            <div class="kpi-subtitle">Vencido: R$ {{ "{:,.0f}".format(receber.totais.vencido).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            {% set inadimplencia = (receber.totais.vencido / receber.totais.total * 100) if receber.totais.total > 0 else 0 %}
+            {% if inadimplencia > 30 %}
+            <span class="kpi-badge badge-danger">Inadimplência: {{ "%.1f"|format(inadimplencia) }}%</span>
+            {% elif inadimplencia > 15 %}
+            <span class="kpi-badge badge-warning">Inadimplência: {{ "%.1f"|format(inadimplencia) }}%</span>
+            {% else %}
+            <span class="kpi-badge badge-success">Inadimplência: {{ "%.1f"|format(inadimplencia) }}%</span>
+            {% endif %}
+        </div>
+
+        <!-- Contas a Pagar -->
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Contas a Pagar</span>
+                <div class="kpi-icon danger">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+            </div>
+            <div class="kpi-value">R$ {{ "{:,.0f}".format(pagar.totais.total).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            <div class="kpi-subtitle">Vencido: R$ {{ "{:,.0f}".format(pagar.totais.vencido).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            <span class="kpi-badge badge-warning">A vencer: R$ {{ "{:,.0f}".format(pagar.totais.a_vencer).replace(',', 'X').replace('.', ',').replace('X', '.') }}</span>
+        </div>
+
+        <!-- Saldo Cercargo -->
+        {% set saldo_cercargo = fluxo.saldo_atual + receber.totais.total %}
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Saldo Cercargo</span>
+                <div class="kpi-icon primary">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+            </div>
+            <div class="kpi-value">R$ {{ "{:,.0f}".format(saldo_cercargo).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            <div class="kpi-subtitle">Caixa + Receber</div>
+            {% set liquidez = (saldo_cercargo / pagar.totais.total) if pagar.totais.total > 0 else 0 %}
+            <span class="kpi-badge {% if liquidez >= 1.5 %}badge-success{% elif liquidez >= 1 %}badge-warning{% else %}badge-danger{% endif %}">
+                Liquidez: {{ "%.2f"|format(liquidez) }}x
+            </span>
+        </div>
+    </div>
+
+    <!-- Gráficos e Tabelas -->
+    <div class="two-column-grid">
+        <!-- Contas a Receber Vencidas -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3 class="chart-title"><i class="fas fa-exclamation-triangle"></i> Contas a Receber Vencidas</h3>
+                <a href="{{ url_for('financeiro.posicao_financeira') }}" class="chart-link">Ver detalhes <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="table-responsive">
+                <table class="mini-table">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Valor</th>
+                            <th>Atraso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for titulo in receber.titulos[:5] %}
+                        {% if titulo.status == "Vencido" %}
+                        <tr>
+                            <td>{{ titulo.cliente }}</td>
+                            <td>R$ {{ "{:,.0f}".format(titulo.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td><span class="status-badge status-vencido">{{ titulo.dias_em_atraso }} dias</span></td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Contas a Pagar - Próximos Vencimentos -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3 class="chart-title"><i class="fas fa-calendar-alt"></i> Próximos Vencimentos</h3>
+                <a href="{{ url_for('financeiro.posicao_financeira') }}" class="chart-link">Ver detalhes <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="table-responsive">
+                <table class="mini-table">
+                    <thead>
+                        <tr>
+                            <th>Fornecedor</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for titulo in pagar.titulos[:5] %}
+                        <tr>
+                            <td>{{ titulo.fornecedor }}</td>
+                            <td>R$ {{ "{:,.0f}".format(titulo.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td><span class="status-badge {% if titulo.status == 'Vencido' %}status-vencido{% else %}status-vencer{% endif %}">{{ titulo.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance de Metas -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3 class="chart-title"><i class="fas fa-chart-bar"></i> Performance vs. Metas (Últimos Meses)</h3>
+            <a href="{{ url_for('financeiro.receitas_metas') }}" class="chart-link">Ver análise completa <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <canvas id="metasChart" height="80"></canvas>
+    </div>
+
+    <!-- DRE Resumido -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3 class="chart-title"><i class="fas fa-file-alt"></i> DRE Resumido - {{ dre.periodo }}</h3>
+            <a href="{{ url_for('financeiro.dre') }}" class="chart-link">Ver DRE completo <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="table-responsive">
+            <table class="mini-table">
+                <thead>
+                    <tr>
+                        <th>Classe</th>
+                        <th>Tipo</th>
+                        <th style="text-align: right;">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in dre.detalhes %}
+                    <tr>
+                        <td><strong>{{ item.classe }}</strong></td>
+                        <td>
+                            {% if item.tipo == 'RECEITA' %}
+                            <span class="badge-success" style="padding: 0.25rem 0.5rem; border-radius: var(--border-radius-sm); font-size: 0.75rem;">{{ item.tipo }}</span>
+                            {% elif item.tipo == 'CUSTO' %}
+                            <span class="badge-warning" style="padding: 0.25rem 0.5rem; border-radius: var(--border-radius-sm); font-size: 0.75rem;">{{ item.tipo }}</span>
+                            {% elif item.tipo == 'DESPESA' %}
+                            <span class="badge-danger" style="padding: 0.25rem 0.5rem; border-radius: var(--border-radius-sm); font-size: 0.75rem;">{{ item.tipo }}</span>
+                            {% else %}
+                            <span class="badge-success" style="padding: 0.25rem 0.5rem; border-radius: var(--border-radius-sm); font-size: 0.75rem; background: #084298; color: white;">{{ item.tipo }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right; font-weight: {% if item.tipo == 'RESULTADO' %}700{% else %}400{% endif %};">
+                            R$ {{ "{:,.2f}".format(item.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('financeiro.static', filename='js/financeiro-loader.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Gráfico de Metas
+    const metasCtx = document.getElementById('metasChart');
+    if (metasCtx) {
+        const metasData = {{ metas.meses | tojson }};
+        
+        new Chart(metasCtx, {
+            type: 'bar',
+            data: {
+                labels: metasData.map(m => m.mes),
+                datasets: [{
+                    label: 'Meta',
+                    data: metasData.map(m => m.meta),
+                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 2
+                }, {
+                    label: 'Realizado',
+                    data: metasData.map(m => m.realizado),
+                    backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                label += 'R$ ' + context.parsed.y.toLocaleString('pt-BR');
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'R$ ' + value.toLocaleString('pt-BR');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,202 @@
+{
+  "periodo": "Mai/2025 a Set/2025",
+  "total_viagens": 487,
+  "total_faturado": 1850000.0,
+  "total_custo_agregados": 815000.0,
+  "margem_total": 1035000.0,
+  "margem_percentual": 55.9,
+  "comentarios": "Performance consistente dos motoristas. Destaque para agregados da Região Sul com melhor margem operacional.",
+  "motoristas": [
+    {
+      "id": 1,
+      "nome": "JOSÉ SILVA TRANSPORTES",
+      "tipo": "Agregado",
+      "qtd_viagens": 58,
+      "total_faturado": 285000.0,
+      "custo_total": 118000.0,
+      "margem_bruta": 167000.0,
+      "margem_percentual": 58.6,
+      "ticket_medio": 4913.79
+    },
+    {
+      "id": 2,
+      "nome": "MARIA SANTOS LOGÍSTICA",
+      "tipo": "Agregado",
+      "qtd_viagens": 52,
+      "total_faturado": 248000.0,
+      "custo_total": 102000.0,
+      "margem_bruta": 146000.0,
+      "margem_percentual": 58.9,
+      "ticket_medio": 4769.23
+    },
+    {
+      "id": 3,
+      "nome": "CARLOS RODRIGUES",
+      "tipo": "Agregado",
+      "qtd_viagens": 48,
+      "total_faturado": 225000.0,
+      "custo_total": 95000.0,
+      "margem_bruta": 130000.0,
+      "margem_percentual": 57.8,
+      "ticket_medio": 4687.50
+    },
+    {
+      "id": 4,
+      "nome": "TRANSPORTADORA SUL BRASIL",
+      "tipo": "Agregado",
+      "qtd_viagens": 45,
+      "total_faturado": 198000.0,
+      "custo_total": 88000.0,
+      "margem_bruta": 110000.0,
+      "margem_percentual": 55.6,
+      "ticket_medio": 4400.00
+    },
+    {
+      "id": 5,
+      "nome": "PEDRO OLIVEIRA TRANS",
+      "tipo": "Agregado",
+      "qtd_viagens": 42,
+      "total_faturado": 185000.0,
+      "custo_total": 82000.0,
+      "margem_bruta": 103000.0,
+      "margem_percentual": 55.7,
+      "ticket_medio": 4404.76
+    },
+    {
+      "id": 6,
+      "nome": "ANTONIO COSTA FRETES",
+      "tipo": "Frota Própria",
+      "qtd_viagens": 38,
+      "total_faturado": 165000.0,
+      "custo_total": 72000.0,
+      "margem_bruta": 93000.0,
+      "margem_percentual": 56.4,
+      "ticket_medio": 4342.11
+    },
+    {
+      "id": 7,
+      "nome": "FERNANDO ALVES",
+      "tipo": "Agregado",
+      "qtd_viagens": 35,
+      "total_faturado": 152000.0,
+      "custo_total": 68000.0,
+      "margem_bruta": 84000.0,
+      "margem_percentual": 55.3,
+      "ticket_medio": 4342.86
+    },
+    {
+      "id": 8,
+      "nome": "LUCAS MARTINS TRANSPORTES",
+      "tipo": "Agregado",
+      "qtd_viagens": 32,
+      "total_faturado": 138000.0,
+      "custo_total": 62000.0,
+      "margem_bruta": 76000.0,
+      "margem_percentual": 55.1,
+      "ticket_medio": 4312.50
+    },
+    {
+      "id": 9,
+      "nome": "RAFAEL FERREIRA",
+      "tipo": "Frota Própria",
+      "qtd_viagens": 30,
+      "total_faturado": 125000.0,
+      "custo_total": 58000.0,
+      "margem_bruta": 67000.0,
+      "margem_percentual": 53.6,
+      "ticket_medio": 4166.67
+    },
+    {
+      "id": 10,
+      "nome": "GUSTAVO LIMA TRANS",
+      "tipo": "Agregado",
+      "qtd_viagens": 28,
+      "total_faturado": 118000.0,
+      "custo_total": 52000.0,
+      "margem_bruta": 66000.0,
+      "margem_percentual": 55.9,
+      "ticket_medio": 4214.29
+    },
+    {
+      "id": 11,
+      "nome": "MARCELO SOUZA",
+      "tipo": "Agregado",
+      "qtd_viagens": 25,
+      "total_faturado": 98000.0,
+      "custo_total": 44000.0,
+      "margem_bruta": 54000.0,
+      "margem_percentual": 55.1,
+      "ticket_medio": 3920.00
+    },
+    {
+      "id": 12,
+      "nome": "ROBERTO DIAS",
+      "tipo": "Frota Própria",
+      "qtd_viagens": 22,
+      "total_faturado": 89000.0,
+      "custo_total": 40000.0,
+      "margem_bruta": 49000.0,
+      "margem_percentual": 55.1,
+      "ticket_medio": 4045.45
+    },
+    {
+      "id": 13,
+      "nome": "EDUARDO RIBEIRO TRANSPORTES",
+      "tipo": "Agregado",
+      "qtd_viagens": 18,
+      "total_faturado": 72000.0,
+      "custo_total": 32000.0,
+      "margem_bruta": 40000.0,
+      "margem_percentual": 55.6,
+      "ticket_medio": 4000.00
+    },
+    {
+      "id": 14,
+      "nome": "PAULO MENDES",
+      "tipo": "Agregado",
+      "qtd_viagens": 14,
+      "total_faturado": 52000.0,
+      "custo_total": 24000.0,
+      "margem_bruta": 28000.0,
+      "margem_percentual": 53.8,
+      "ticket_medio": 3714.29
+    }
+  ],
+  "viagens_detalhadas": {
+    "1": [
+      {"processo": "CTR-2025-08451", "data": "2025-09-28", "cliente": "LAB. CATARINENSE", "origem": "Florianópolis/SC", "destino": "Porto Alegre/RS", "valor": 5200.0},
+      {"processo": "CTR-2025-08402", "data": "2025-09-24", "cliente": "FARMA SUL DISTRIBUIDORA", "origem": "Curitiba/PR", "destino": "São Paulo/SP", "valor": 5800.0},
+      {"processo": "CTR-2025-08355", "data": "2025-09-20", "cliente": "COOP. AGRÍCOLA SUL", "origem": "Chapecó/SC", "destino": "Curitiba/PR", "valor": 4600.0},
+      {"processo": "CTR-2025-08301", "data": "2025-09-15", "cliente": "LAB. CATARINENSE", "origem": "Blumenau/SC", "destino": "Florianópolis/SC", "valor": 3900.0},
+      {"processo": "CTR-2025-08250", "data": "2025-09-10", "cliente": "PONTEIRAS RODRIGUES", "origem": "Joinville/SC", "destino": "Santos/SP", "valor": 6200.0}
+    ],
+    "2": [
+      {"processo": "CTR-2025-08448", "data": "2025-09-27", "cliente": "NOVA ERA INDÚSTRIA", "origem": "São Paulo/SP", "destino": "Curitiba/PR", "valor": 5100.0},
+      {"processo": "CTR-2025-08395", "data": "2025-09-23", "cliente": "FARMA SUL DISTRIBUIDORA", "origem": "Porto Alegre/RS", "destino": "Florianópolis/SC", "valor": 4800.0},
+      {"processo": "CTR-2025-08342", "data": "2025-09-18", "cliente": "LAB. CATARINENSE", "origem": "Curitiba/PR", "destino": "São Paulo/SP", "valor": 5300.0},
+      {"processo": "CTR-2025-08290", "data": "2025-09-13", "cliente": "COOP. AGRÍCOLA SUL", "origem": "Cascavel/PR", "destino": "Santos/SP", "valor": 5900.0},
+      {"processo": "CTR-2025-08238", "data": "2025-09-08", "cliente": "PONTEIRAS RODRIGUES", "origem": "Florianópolis/SC", "destino": "Rio de Janeiro/RJ", "valor": 7200.0}
+    ],
+    "3": [
+      {"processo": "CTR-2025-08445", "data": "2025-09-26", "cliente": "LAB. CATARINENSE", "origem": "Joinville/SC", "destino": "Curitiba/PR", "valor": 4200.0},
+      {"processo": "CTR-2025-08390", "data": "2025-09-22", "cliente": "FARMA SUL DISTRIBUIDORA", "origem": "São Paulo/SP", "destino": "Porto Alegre/RS", "valor": 6100.0},
+      {"processo": "CTR-2025-08335", "data": "2025-09-17", "cliente": "NOVA ERA INDÚSTRIA", "origem": "Curitiba/PR", "destino": "Florianópolis/SC", "valor": 4500.0},
+      {"processo": "CTR-2025-08282", "data": "2025-09-12", "cliente": "COOP. AGRÍCOLA SUL", "origem": "Blumenau/SC", "destino": "São Paulo/SP", "valor": 5200.0},
+      {"processo": "CTR-2025-08225", "data": "2025-09-05", "cliente": "LAB. CATARINENSE", "origem": "Porto Alegre/RS", "destino": "Santos/SP", "valor": 5800.0}
+    ]
+  },
+  "performance_mensal": [
+    {"mes": "Mai/25", "viagens": 92, "faturamento": 358000.0},
+    {"mes": "Jun/25", "viagens": 95, "faturamento": 365000.0},
+    {"mes": "Jul/25", "viagens": 98, "faturamento": 372000.0},
+    {"mes": "Ago/25", "viagens": 101, "faturamento": 378000.0},
+    {"mes": "Set/25", "viagens": 101, "faturamento": 377000.0}
+  ],
+  "top_rotas": [
+    {"rota": "São Paulo/SP → Curitiba/PR", "viagens": 52, "faturamento": 285000.0},
+    {"rota": "Curitiba/PR → Florianópolis/SC", "viagens": 48, "faturamento": 225000.0},
+    {"rota": "Porto Alegre/RS → São Paulo/SP", "viagens": 42, "faturamento": 268000.0},
+    {"rota": "Florianópolis/SC → Santos/SP", "viagens": 38, "faturamento": 245000.0},
+    {"rota": "Joinville/SC → Curitiba/PR", "viagens": 35, "faturamento": 158000.0}
+  ]
+}

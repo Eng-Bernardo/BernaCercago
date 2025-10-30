@@ -1,13 +1,13 @@
 /* Estilos compartilhados para módulos do portal */
 
 .portal-content {
-    min-height: calc(100vh - 72px);
+    min-height: calc(100vh - 56px);
     background: var(--bg-light);
     padding: var(--spacing-md) var(--spacing-sm);
 }
 
 .module-wrapper {
-    max-width: 1400px;
+    max-width: 1200px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -19,56 +19,57 @@
     flex-direction: column;
     gap: var(--spacing-xs);
     background: var(--bg-white);
-    padding: var(--spacing-md);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-    border-left: 4px solid var(--primary-green-dark);
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    border-left: 3px solid var(--primary-green-dark);
 }
 
 .module-header h1 {
-    font-size: var(--font-size-xxl);
+    font-size: var(--font-size-xl);
     color: var(--primary-green-dark);
 }
 
 .module-header p {
     color: var(--text-secondary);
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-sm);
 }
 
 .module-header .meta-info {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--spacing-sm);
+    gap: 10px;
     margin-top: var(--spacing-xs);
     color: var(--text-light);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
 }
 
 .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: var(--spacing-sm);
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
 }
 
 .kpi-card {
     background: var(--bg-white);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-sm);
     padding: var(--spacing-sm);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-sm);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
-    border-top: 3px solid var(--primary-green-dark);
+    border-top: 2px solid var(--primary-green-dark);
 }
 
 .kpi-card h3 {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     color: var(--text-secondary);
     text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
 .kpi-value {
-    font-size: var(--font-size-xxl);
+    font-size: var(--font-size-xl);
     font-weight: var(--font-weight-bold);
     color: var(--primary-green-dark);
 }
@@ -80,12 +81,12 @@
 
 .section-card {
     background: var(--bg-white);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-    padding: var(--spacing-md);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    padding: var(--spacing-sm);
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-sm);
+    gap: 12px;
 }
 
 .section-card header {
@@ -96,12 +97,12 @@
 }
 
 .section-card header h2 {
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-base);
     color: var(--primary-green-dark);
 }
 
 .section-card header span {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     color: var(--text-light);
 }
 
@@ -117,12 +118,12 @@
 }
 
 .data-table thead {
-    background: rgba(0, 107, 63, 0.08);
+    background: rgba(0, 107, 63, 0.06);
 }
 
 .data-table th,
 .data-table td {
-    padding: 12px 16px;
+    padding: 10px 14px;
     text-align: left;
     border-bottom: 1px solid var(--border-color);
 }
@@ -132,43 +133,44 @@
     font-weight: var(--font-weight-semibold);
     color: var(--text-secondary);
     font-size: var(--font-size-xs);
+    letter-spacing: 0.03em;
 }
 
 .status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
+    gap: 4px;
+    padding: 4px 10px;
     border-radius: var(--radius-sm);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
 }
 
 .status-pill.success {
-    background: rgba(16, 185, 129, 0.15);
+    background: rgba(16, 185, 129, 0.12);
     color: #047857;
 }
 
 .status-pill.warning {
-    background: rgba(245, 158, 11, 0.15);
+    background: rgba(245, 158, 11, 0.12);
     color: #92400E;
 }
 
 .status-pill.danger {
-    background: rgba(239, 68, 68, 0.15);
+    background: rgba(239, 68, 68, 0.12);
     color: #B91C1C;
 }
 
 .list-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--spacing-sm);
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
 }
 
 .list-item {
-    background: rgba(0, 107, 63, 0.05);
-    border-radius: var(--radius-md);
-    padding: var(--spacing-sm);
+    background: rgba(0, 107, 63, 0.04);
+    border-radius: var(--radius-sm);
+    padding: 12px;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -181,13 +183,13 @@
 .chip-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
 }
 
 .chip {
-    padding: 6px 12px;
+    padding: 4px 10px;
     border-radius: var(--radius-sm);
-    background: rgba(0, 107, 63, 0.1);
+    background: rgba(0, 107, 63, 0.08);
     color: var(--primary-green-dark);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-medium);
@@ -203,9 +205,10 @@
     background: transparent;
     border: none;
     color: var(--primary-green-dark);
-    font-size: 14px;
+    font-size: 13px;
     cursor: pointer;
     transition: color var(--transition-normal);
+    padding: 4px 8px;
 }
 
 .table-actions button:hover {
@@ -214,10 +217,10 @@
 
 .empty-state {
     text-align: center;
-    padding: var(--spacing-lg);
+    padding: var(--spacing-md);
     color: var(--text-secondary);
     border: 1px dashed var(--border-color);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
 }
 
 /* Responsividade */
@@ -228,34 +231,43 @@
     }
 
     .module-header h1 {
-        font-size: var(--font-size-xl);
+        font-size: var(--font-size-lg);
+    }
+
+    .kpi-grid {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     }
 }
 
 @media (max-width: 767px) {
     .module-header {
-        padding: var(--spacing-sm);
+        padding: 12px;
     }
 
     .module-header h1 {
-        font-size: var(--font-size-lg);
+        font-size: var(--font-size-base);
     }
 
     .kpi-card {
-        padding: var(--spacing-xs);
+        padding: 10px;
+    }
+
+    .kpi-grid {
+        grid-template-columns: 1fr;
     }
 
     .section-card {
-        padding: var(--spacing-sm);
+        padding: 12px;
     }
 
     .data-table th,
     .data-table td {
-        padding: 10px 12px;
+        padding: 8px 10px;
         font-size: var(--font-size-xs);
     }
 
     .table-actions {
         justify-content: center;
+        gap: 6px;
     }
 }

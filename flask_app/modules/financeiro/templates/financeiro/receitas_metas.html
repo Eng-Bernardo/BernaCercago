@@ -1,0 +1,267 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Receitas vs Metas - Portal Cercargo{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro.css') }}">
+
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="page-header">
+        <h1><i class="fas fa-bullseye"></i> Receitas vs. Metas</h1>
+        <p class="subtitle">Acompanhamento de performance e atingimento de metas</p>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="metas-hero">
+        <div class="hero-title">Atingimento da Meta Anual {{ metas.ano }}</div>
+        <div class="hero-value">{{ metas.percentual_atingimento }}%</div>
+        <div class="hero-subtitle">
+            R$ {{ "{:,.0f}".format(metas.realizado_anual).replace(',', 'X').replace('.', ',').replace('X', '.') }} 
+            de R$ {{ "{:,.0f}".format(metas.meta_anual).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+        </div>
+        <div class="progress-mega">
+            <div class="progress-mega-fill" style="width: {{ metas.percentual_atingimento }}%;">
+                {{ metas.percentual_atingimento }}%
+            </div>
+        </div>
+    </div>
+
+    <!-- Mini Stats -->
+    <div class="stats-grid">
+        {% set meta_faltante = metas.meta_anual - metas.realizado_anual %}
+        <div class="stat-mini">
+            <div class="stat-mini-label">Falta para a Meta</div>
+            <div class="stat-mini-value" style="color: {% if meta_faltante > 0 %}#dc3545{% else %}#28a745{% endif %};">
+                R$ {{ "{:,.0f}".format(meta_faltante).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
+        </div>
+
+        {% set meses_restantes = metas.meses|selectattr('mes', 'search', 'proj')|list|length %}
+        <div class="stat-mini">
+            <div class="stat-mini-label">Meses Restantes</div>
+            <div class="stat-mini-value" style="color: var(--primary-color);">
+                {{ meses_restantes }}
+            </div>
+        </div>
+
+        {% set media_necessaria = (meta_faltante / meses_restantes) if meses_restantes > 0 else 0 %}
+        <div class="stat-mini">
+            <div class="stat-mini-label">Média Necessária/Mês</div>
+            <div class="stat-mini-value" style="color: var(--warning-color);">
+                R$ {{ "{:,.0f}".format(media_necessaria).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
+        </div>
+
+        {% set ultimo_mes = metas.meses[-1] if metas.meses else {'realizado': 0} %}
+        <div class="stat-mini">
+            <div class="stat-mini-label">Último Mês Realizado</div>
+            <div class="stat-mini-value" style="color: var(--success-color);">
+                R$ {{ "{:,.0f}".format(ultimo_mes.realizado).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico de Evolução -->
+    <div class="chart-box">
+        <h2 class="chart-title"><i class="fas fa-chart-line"></i> Evolução Mensal - Meta vs. Realizado</h2>
+        <canvas id="evolucaoChart" height="80"></canvas>
+    </div>
+
+    <!-- Tabela de Performance -->
+    <div class="chart-box">
+        <h2 class="chart-title"><i class="fas fa-table"></i> Performance Detalhada por Mês</h2>
+        <div class="table-responsive">
+            <table class="performance-table">
+                <thead>
+                    <tr>
+                        <th>Mês</th>
+                        <th style="text-align: right;">Meta</th>
+                        <th style="text-align: right;">Realizado</th>
+                        <th style="text-align: right;">Variação</th>
+                        <th style="text-align: center;">% Atingido</th>
+                        <th style="text-align: center;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mes in metas.meses %}
+                    {% set var = mes.realizado - mes.meta %}
+                    {% set perc = (mes.realizado / mes.meta * 100) if mes.meta > 0 else 0 %}
+                    <tr>
+                        <td><strong>{{ mes.mes }}</strong></td>
+                        <td style="text-align: right;">R$ {{ "{:,.0f}".format(mes.meta).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        <td style="text-align: right;">R$ {{ "{:,.0f}".format(mes.realizado).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        <td style="text-align: right; font-weight: 600; color: {% if var >= 0 %}#28a745{% else %}#dc3545{% endif %};">
+                            {% if var >= 0 %}+{% endif %}R$ {{ "{:,.0f}".format(var).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </td>
+                        <td style="text-align: center; font-weight: 700; font-size: 1.125rem; color: {% if perc >= 100 %}#28a745{% elif perc >= 90 %}#ffc107{% else %}#dc3545{% endif %};">
+                            {{ "%.1f"|format(perc) }}%
+                        </td>
+                        <td style="text-align: center;">
+                            {% if perc >= 100 %}
+                            <span class="status-icon icon-success"><i class="fas fa-check-circle"></i></span>
+                            <span style="color: var(--success-color); font-weight: 600;">Meta atingida</span>
+                            {% elif perc >= 90 %}
+                            <span class="status-icon icon-warning"><i class="fas fa-exclamation-triangle"></i></span>
+                            <span style="color: var(--warning-color); font-weight: 600;">Próximo</span>
+                            {% else %}
+                            <span class="status-icon icon-danger"><i class="fas fa-times-circle"></i></span>
+                            <span style="color: var(--danger-color); font-weight: 600;">Abaixo</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="background: var(--gray-50); font-weight: 700; font-size: 1.125rem;">
+                        <td>TOTAL ANUAL</td>
+                        <td style="text-align: right;">R$ {{ "{:,.0f}".format(metas.meta_anual).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        <td style="text-align: right;">R$ {{ "{:,.0f}".format(metas.realizado_anual).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        <td style="text-align: right; color: {% if metas.realizado_anual >= metas.meta_anual %}#28a745{% else %}#dc3545{% endif %};">
+                            {% if metas.realizado_anual >= metas.meta_anual %}+{% endif %}R$ {{ "{:,.0f}".format(metas.realizado_anual - metas.meta_anual).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </td>
+                        <td style="text-align: center; color: {% if metas.percentual_atingimento >= 100 %}#28a745{% elif metas.percentual_atingimento >= 90 %}#ffc107{% else %}#dc3545{% endif %};">
+                            {{ metas.percentual_atingimento }}%
+                        </td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Análise de Tendência -->
+    <div class="chart-box">
+        <h2 class="chart-title"><i class="fas fa-chart-area"></i> Análise de Tendência</h2>
+        <canvas id="tendenciaChart" height="80"></canvas>
+    </div>
+
+    <!-- Comentários -->
+    <div class="chart-box">
+        <h2 class="chart-title"><i class="fas fa-comment-alt"></i> Comentários e Observações</h2>
+        <div style="padding: 1.5rem; background: var(--gray-50); border-radius: var(--border-radius-sm); border-left: 4px solid #007bff;">
+            <p style="margin: 0; line-height: 1.8; font-size: 1rem;">
+                {{ metas.comentarios }}
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('financeiro.static', filename='js/financeiro-loader.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const metasData = {{ metas.meses | tojson }};
+
+    // Gráfico de Evolução
+    const evolucaoCtx = document.getElementById('evolucaoChart');
+    new Chart(evolucaoCtx, {
+        type: 'bar',
+        data: {
+            labels: metasData.map(m => m.mes),
+            datasets: [{
+                label: 'Meta',
+                data: metasData.map(m => m.meta),
+                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 2,
+                order: 2
+            }, {
+                label: 'Realizado',
+                data: metasData.map(m => m.realizado),
+                backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 2,
+                order: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': R$ ' + context.parsed.y.toLocaleString('pt-BR');
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return 'R$ ' + (value/1000) + 'k';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Gráfico de Tendência
+    const tendenciaCtx = document.getElementById('tendenciaChart');
+    new Chart(tendenciaCtx, {
+        type: 'line',
+        data: {
+            labels: metasData.map(m => m.mes),
+            datasets: [{
+                label: 'Realizado',
+                data: metasData.map(m => m.realizado),
+                borderColor: 'rgba(75, 192, 192, 1)',
+                backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                fill: true,
+                tension: 0.4,
+                borderWidth: 3,
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }, {
+                label: 'Meta',
+                data: metasData.map(m => m.meta),
+                borderColor: 'rgba(255, 99, 132, 1)',
+                backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                fill: false,
+                tension: 0.4,
+                borderWidth: 2,
+                borderDash: [5, 5],
+                pointRadius: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': R$ ' + context.parsed.y.toLocaleString('pt-BR');
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return 'R$ ' + (value/1000) + 'k';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

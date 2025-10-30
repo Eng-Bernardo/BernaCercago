@@ -1,72 +1,201 @@
-{% extends 'base_portal.html' %}
-{% block title %}Financeiro | DRE{% endblock %}
+{% extends "base_portal.html" %}
+
+{% block title %}DRE - Portal Cercargo{% endblock %}
+
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/dre.css') }}">
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro.css') }}">
+
 {% endblock %}
-{% block extra_js %}
-<script src="{{ url_for('financeiro.static', filename='js/dre.js') }}"></script>
-{% endblock %}
+
 {% block content %}
-<div class="module-wrapper">
-    <section class="module-header">
-        <h1>DRE - Demonstrativo do Resultado</h1>
-        <p>{{ dados.comentarios }}</p>
-        <div class="meta-info">
-            <span><i class="fas fa-calendar"></i> Período: {{ dados.periodo }}</span>
-            <span><i class="fas fa-chart-line"></i> Margem Operacional: {{ dados.margem_percentual|percentual(1) }}</span>
-        </div>
-    </section>
+<div class="content-wrapper">
+    <div class="page-header">
+        <h1><i class="fas fa-file-invoice"></i> DRE - Demonstração do Resultado do Exercício</h1>
+        <p class="subtitle">Análise detalhada de receitas, custos e despesas</p>
+    </div>
 
-    <section class="kpi-grid">
-        <article class="kpi-card">
-            <h3>Receita Operacional</h3>
-            <div class="kpi-value">{{ dados.receita_operacional|currency }}</div>
-            <span class="kpi-subtitle">Total de receitas reconhecidas</span>
-        </article>
-        <article class="kpi-card">
-            <h3>Custos Operacionais</h3>
-            <div class="kpi-value">{{ dados.custos_operacionais|currency }}</div>
-            <span class="kpi-subtitle">Custos diretos da operação</span>
-        </article>
-        <article class="kpi-card">
-            <h3>Despesas Operacionais</h3>
-            <div class="kpi-value">{{ dados.despesas_operacionais|currency }}</div>
-            <span class="kpi-subtitle">Administrativas e comerciais</span>
-        </article>
-        <article class="kpi-card">
-            <h3>Resultado Operacional</h3>
-            <div class="kpi-value">{{ dados.resultado_operacional|currency }}</div>
-            <span class="kpi-subtitle">Lucro antes de impostos</span>
-        </article>
-    </section>
+    <!-- Header do DRE -->
+    <div class="dre-header">
+        <div class="dre-periodo">{{ dados.periodo }}</div>
+        <div class="dre-resultado">R$ {{ "{:,.2f}".format(dados.resultado_operacional).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+        <div class="dre-margem">Margem Operacional: {{ dados.margem_percentual }}%</div>
+    </div>
 
-    <section class="section-card">
-        <header>
-            <h2>Composição do Resultado</h2>
-            <span>Valores em {{ dados.periodo }}</span>
-        </header>
-        <div class="table-wrapper">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Ordem</th>
-                        <th>Classe</th>
-                        <th>Tipo</th>
-                        <th>Valor</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in dados.detalhes %}
-                    <tr>
-                        <td>{{ item.ordem }}</td>
-                        <td>{{ item.classe }}</td>
-                        <td>{{ item.tipo }}</td>
-                        <td>{{ item.valor|currency }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <!-- KPIs -->
+    <div class="kpi-grid">
+        <div class="kpi-box receitas">
+            <div class="kpi-label"><i class="fas fa-arrow-up"></i> RECEITA OPERACIONAL</div>
+            <div class="kpi-value" style="color: var(--success-color);">
+                R$ {{ "{:,.0f}".format(dados.receita_operacional).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
         </div>
-    </section>
+
+        <div class="kpi-box custos">
+            <div class="kpi-label"><i class="fas fa-box"></i> CUSTOS OPERACIONAIS</div>
+            <div class="kpi-value" style="color: var(--warning-color);">
+                R$ {{ "{:,.0f}".format(dados.custos_operacionais).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
+        </div>
+
+        <div class="kpi-box despesas">
+            <div class="kpi-label"><i class="fas fa-money-bill-wave"></i> DESPESAS OPERACIONAIS</div>
+            <div class="kpi-value" style="color: var(--danger-color);">
+                R$ {{ "{:,.0f}".format(dados.despesas_operacionais).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
+        </div>
+
+        <div class="kpi-box resultado">
+            <div class="kpi-label"><i class="fas fa-chart-line"></i> RESULTADO OPERACIONAL</div>
+            <div class="kpi-value" style="color: {% if dados.resultado_operacional >= 0 %}#28a745{% else %}#dc3545{% endif %};">
+                R$ {{ "{:,.0f}".format(dados.resultado_operacional).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
+        </div>
+    </div>
+
+    <!-- DRE Detalhado -->
+    <div class="dre-container">
+        <h2 class="section-title"><i class="fas fa-list-ul"></i> DRE Detalhado</h2>
+        <table class="dre-table">
+            <tbody>
+                {% for item in dados.detalhes %}
+                <tr class="dre-row-{{ item.tipo|lower }}">
+                    <td style="width: 50px; text-align: center; font-size: 1.5rem; color: #6c757d;">
+                        {{ item.ordem }}
+                    </td>
+                    <td>
+                        <div class="dre-classe">{{ item.classe }}</div>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="dre-tipo-badge badge-{{ item.tipo|lower }}">{{ item.tipo }}</span>
+                    </td>
+                    <td class="dre-valor {% if item.valor >= 0 %}valor-positivo{% else %}valor-negativo{% endif %}">
+                        R$ {{ "{:,.2f}".format(item.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                    </td>
+                    <td style="text-align: right; width: 100px; color: #6c757d; font-size: 0.875rem;">
+                        {% if item.tipo != 'RESULTADO' %}
+                        {{ "%.1f"|format((item.valor|abs / dados.receita_operacional * 100) if dados.receita_operacional > 0 else 0) }}%
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Gráficos de Composição -->
+    <div class="chart-section">
+        <h2 class="section-title"><i class="fas fa-chart-pie"></i> Composição da Receita</h2>
+        <canvas id="receitasChart" height="80"></canvas>
+    </div>
+
+    <div class="chart-section">
+        <h2 class="section-title"><i class="fas fa-chart-bar"></i> Composição de Custos e Despesas</h2>
+        <canvas id="custosChart" height="80"></canvas>
+    </div>
+
+    <!-- Insights -->
+    <div class="chart-section">
+        <h2 class="section-title"><i class="fas fa-lightbulb"></i> Comentários e Análises</h2>
+        <div style="padding: 1.5rem; background: var(--gray-50); border-radius: var(--border-radius-sm); border-left: 4px solid #007bff;">
+            <p style="margin: 0; line-height: 1.8; font-size: 1rem;">
+                {{ dados.comentarios }}
+            </p>
+        </div>
+    </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('financeiro.static', filename='js/financeiro-loader.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const dreData = {{ dados.detalhes | tojson }};
+
+    // Gráfico de Receitas
+    const receitasCtx = document.getElementById('receitasChart');
+    const receitas = dreData.filter(item => item.tipo === 'RECEITA');
+    
+    new Chart(receitasCtx, {
+        type: 'doughnut',
+        data: {
+            labels: receitas.map(r => r.classe),
+            datasets: [{
+                data: receitas.map(r => r.valor),
+                backgroundColor: [
+                    'rgba(40, 167, 69, 0.8)',
+                    'rgba(75, 192, 192, 0.8)',
+                    'rgba(54, 162, 235, 0.8)'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const value = context.parsed;
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = ((value / total) * 100).toFixed(1);
+                            return context.label + ': R$ ' + value.toLocaleString('pt-BR', {minimumFractionDigits: 2}) + ' (' + percentage + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Gráfico de Custos e Despesas
+    const custosCtx = document.getElementById('custosChart');
+    const custosEDespesas = dreData.filter(item => item.tipo === 'CUSTO' || item.tipo === 'DESPESA');
+    
+    new Chart(custosCtx, {
+        type: 'bar',
+        data: {
+            labels: custosEDespesas.map(item => item.classe),
+            datasets: [{
+                label: 'Valor (R$)',
+                data: custosEDespesas.map(item => Math.abs(item.valor)),
+                backgroundColor: custosEDespesas.map(item => 
+                    item.tipo === 'CUSTO' ? 'rgba(255, 193, 7, 0.7)' : 'rgba(220, 53, 69, 0.7)'
+                ),
+                borderColor: custosEDespesas.map(item => 
+                    item.tipo === 'CUSTO' ? 'rgba(255, 193, 7, 1)' : 'rgba(220, 53, 69, 1)'
+                ),
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'R$ ' + context.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return 'R$ ' + (value/1000).toFixed(0) + 'k';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
 {% endblock %}

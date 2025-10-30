@@ -1,30 +1,31 @@
 /* Estilos complementares para o dashboard inicial */
 
 .container {
-    max-width: 1280px;
+    max-width: 1200px;
     margin: 0 auto;
-    padding: var(--spacing-lg) var(--spacing-sm);
+    padding: var(--spacing-md) var(--spacing-sm);
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-lg);
+    gap: var(--spacing-md);
 }
 
 .cards-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: var(--spacing-sm);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
 }
 
 .card {
     background: var(--bg-white);
-    border-radius: var(--radius-lg);
-    padding: var(--spacing-md);
-    box-shadow: var(--shadow-md);
+    border-radius: var(--radius-sm);
+    padding: var(--spacing-sm);
+    box-shadow: var(--shadow-sm);
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-sm);
+    gap: 10px;
     position: relative;
     overflow: hidden;
+    border: 1px solid var(--border-color);
 }
 
 .card::after {
@@ -32,7 +33,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: linear-gradient(135deg, rgba(0, 107, 63, 0.08), rgba(0, 148, 95, 0.05));
+    background: linear-gradient(135deg, rgba(0, 107, 63, 0.04), rgba(0, 148, 95, 0.02));
     opacity: 0;
     transition: opacity var(--transition-normal);
 }
@@ -48,14 +49,14 @@
 }
 
 .card-title {
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-xs);
     color: var(--text-secondary);
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.05em;
 }
 
 .card-value {
-    font-size: var(--font-size-xxl);
+    font-size: var(--font-size-xl);
     font-weight: var(--font-weight-bold);
     color: var(--primary-green-dark);
 }
@@ -67,14 +68,14 @@
 }
 
 .card-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
     color: #FFFFFF !important;
-    font-size: 22px;
+    font-size: 18px;
     position: relative;
     z-index: 1;
     flex-shrink: 0;
@@ -82,7 +83,7 @@
 
 .card-icon i {
     color: #FFFFFF !important;
-    font-size: 22px;
+    font-size: 18px;
     display: inline-block;
 }
 
@@ -100,19 +101,19 @@
 .badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
+    gap: 4px;
+    padding: 4px 10px;
     border-radius: var(--radius-sm);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
     align-self: flex-start;
 }
 
-.badge-success { background: rgba(0, 148, 95, 0.15); color: var(--primary-green-dark); }
-.badge-warning { background: rgba(217, 119, 6, 0.15); color: #92400E; }
-.badge-info { background: rgba(37, 99, 235, 0.15); color: #1D4ED8; }
-.badge-money { background: rgba(4, 120, 87, 0.15); color: #047857; }
-.badge-users { background: rgba(124, 58, 237, 0.15); color: #6D28D9; }
+.badge-success { background: rgba(0, 148, 95, 0.12); color: var(--primary-green-dark); }
+.badge-warning { background: rgba(217, 119, 6, 0.12); color: #92400E; }
+.badge-info { background: rgba(37, 99, 235, 0.12); color: #1D4ED8; }
+.badge-money { background: rgba(4, 120, 87, 0.12); color: #047857; }
+.badge-users { background: rgba(124, 58, 237, 0.12); color: #6D28D9; }
 
 .badge.pulse {
     animation: pulseBadge 0.6s ease;
@@ -120,15 +121,15 @@
 
 @keyframes pulseBadge {
     0% { transform: scale(1); }
-    50% { transform: scale(1.06); }
+    50% { transform: scale(1.05); }
     100% { transform: scale(1); }
 }
 
 .dashboard-footer {
     text-align: center;
     color: var(--text-secondary);
-    font-size: var(--font-size-sm);
-    padding: var(--spacing-md) 0;
+    font-size: var(--font-size-xs);
+    padding: var(--spacing-sm) 0;
 }
 
 .dashboard-footer a {
@@ -143,19 +144,11 @@
 
 @media (max-width: 767px) {
     .container {
-        padding: var(--spacing-md) var(--spacing-xs);
+        padding: var(--spacing-sm) var(--spacing-xs);
     }
 
-    .welcome-section {
-        padding: var(--spacing-md);
-    }
-
-    .welcome-section h1 {
-        font-size: var(--font-size-xxl);
-    }
-
-    .btn-new-request {
-        width: 100%;
-        justify-content: center;
+    .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
     }
 }

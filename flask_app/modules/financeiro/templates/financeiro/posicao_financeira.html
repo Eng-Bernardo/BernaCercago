@@ -1,0 +1,222 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Posição Financeira - Portal Cercargo{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro.css') }}">
+
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="page-header">
+        <h1><i class="fas fa-balance-scale"></i> Posição Financeira</h1>
+        <p class="subtitle">Visão consolidada de caixa, contas a pagar e receber - {{ receber.data_base }}</p>
+    </div>
+
+    <!-- Cards de Posição -->
+    <div class="position-grid">
+        <div class="position-card banks">
+            <div class="card-title"><i class="fas fa-university"></i> Saldo em Bancos</div>
+            <div class="card-value" style="color: var(--primary-color);">
+                R$ {{ "{:,.0f}".format(fluxo.saldo_atual).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
+            <div class="card-subtitle">{{ fluxo.bancos|length }} contas bancárias</div>
+        </div>
+
+        <div class="position-card receivable">
+            <div class="card-title"><i class="fas fa-file-invoice-dollar"></i> Contas a Receber</div>
+            <div class="card-value" style="color: var(--success-color);">
+                R$ {{ "{:,.0f}".format(receber.totais.total).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
+            <div class="card-subtitle">Vencido: R$ {{ "{:,.0f}".format(receber.totais.vencido).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+        </div>
+
+        <div class="position-card payable">
+            <div class="card-title"><i class="fas fa-credit-card"></i> Contas a Pagar</div>
+            <div class="card-value" style="color: var(--danger-color);">
+                R$ {{ "{:,.0f}".format(pagar.totais.total).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
+            <div class="card-subtitle">Vencido: R$ {{ "{:,.0f}".format(pagar.totais.vencido).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+        </div>
+
+        {% set saldo_cercargo = fluxo.saldo_atual + receber.totais.total %}
+        <div class="position-card total">
+            <div class="card-title"><i class="fas fa-calculator"></i> Saldo Cercargo</div>
+            <div class="card-value" style="color: var(--info-color);">
+                R$ {{ "{:,.0f}".format(saldo_cercargo).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+            </div>
+            <div class="card-subtitle">Caixa + A Receber</div>
+        </div>
+    </div>
+
+    <!-- Aging List - Contas a Receber -->
+    <div class="section-box">
+        <h2 class="box-header">
+            <i class="fas fa-hourglass-half"></i> Aging List - Contas a Receber
+        </h2>
+        <div class="aging-grid">
+            {% for faixa in receber.aging %}
+            <div class="aging-box" style="border-left-color: {% if 'Vencido' in faixa.faixa or '>' in faixa.faixa %}#dc3545{% else %}#28a745{% endif %};">
+                <div class="aging-label">{{ faixa.faixa }}</div>
+                <div class="aging-value">R$ {{ "{:,.0f}".format(faixa.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Contas a Receber Detalhadas -->
+    <div class="section-box">
+        <h2 class="box-header">
+            <i class="fas fa-list"></i> Contas a Receber - Detalhamento
+        </h2>
+        <div class="table-responsive">
+            <table class="fin-table">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Documento</th>
+                        <th>Vencimento</th>
+                        <th style="text-align: right;">Valor</th>
+                        <th style="text-align: center;">Status</th>
+                        <th style="text-align: center;">Dias</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for titulo in receber.titulos %}
+                    <tr class="{% if titulo.status == 'Vencido' and titulo.dias_em_atraso > 30 %}highlight-row{% endif %}">
+                        <td><strong>{{ titulo.cliente }}</strong></td>
+                        <td>{{ titulo.documento }}</td>
+                        <td>{{ titulo.vencimento }}</td>
+                        <td style="text-align: right;">R$ {{ "{:,.2f}".format(titulo.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        <td style="text-align: center;">
+                            <span class="status-pill {% if titulo.status == 'Vencido' %}status-vencido{% else %}status-vencer{% endif %}">
+                                {{ titulo.status }}
+                            </span>
+                        </td>
+                        <td style="text-align: center;">
+                            {% if titulo.dias_em_atraso > 0 %}
+                            <span style="color: var(--danger-color); font-weight: 600;">{{ titulo.dias_em_atraso }} dias</span>
+                            {% else %}
+                            <span style="color: #6c757d;">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="background: var(--gray-50); font-weight: 700;">
+                        <td colspan="3">TOTAL A RECEBER</td>
+                        <td style="text-align: right;">R$ {{ "{:,.2f}".format(receber.totais.total).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Aging List - Contas a Pagar -->
+    <div class="section-box">
+        <h2 class="box-header">
+            <i class="fas fa-clock"></i> Aging List - Contas a Pagar
+        </h2>
+        <div class="aging-grid">
+            {% for faixa in pagar.aging %}
+            <div class="aging-box" style="border-left-color: {% if 'Vencido' in faixa.faixa or '>' in faixa.faixa %}#dc3545{% else %}#ffc107{% endif %};">
+                <div class="aging-label">{{ faixa.faixa }}</div>
+                <div class="aging-value">R$ {{ "{:,.0f}".format(faixa.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Contas a Pagar Detalhadas -->
+    <div class="section-box">
+        <h2 class="box-header">
+            <i class="fas fa-list-alt"></i> Contas a Pagar - Detalhamento
+        </h2>
+        <div class="table-responsive">
+            <table class="fin-table">
+                <thead>
+                    <tr>
+                        <th>Fornecedor</th>
+                        <th>Documento</th>
+                        <th>Vencimento</th>
+                        <th style="text-align: right;">Valor</th>
+                        <th style="text-align: center;">Status</th>
+                        <th style="text-align: center;">Dias</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for titulo in pagar.titulos %}
+                    <tr class="{% if titulo.status == 'Vencido' and titulo.dias_em_atraso > 15 %}highlight-row{% endif %}">
+                        <td><strong>{{ titulo.fornecedor }}</strong></td>
+                        <td>{{ titulo.documento }}</td>
+                        <td>{{ titulo.vencimento }}</td>
+                        <td style="text-align: right;">R$ {{ "{:,.2f}".format(titulo.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        <td style="text-align: center;">
+                            <span class="status-pill {% if titulo.status == 'Vencido' %}status-vencido{% else %}status-vencer{% endif %}">
+                                {{ titulo.status }}
+                            </span>
+                        </td>
+                        <td style="text-align: center;">
+                            {% if titulo.dias_em_atraso > 0 %}
+                            <span style="color: var(--danger-color); font-weight: 600;">{{ titulo.dias_em_atraso }} dias</span>
+                            {% else %}
+                            <span style="color: #6c757d;">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="background: var(--gray-50); font-weight: 700;">
+                        <td colspan="3">TOTAL A PAGAR</td>
+                        <td style="text-align: right;">R$ {{ "{:,.2f}".format(pagar.totais.total).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Indicadores Adicionais -->
+    <div class="section-box">
+        <h2 class="box-header">
+            <i class="fas fa-chart-pie"></i> Indicadores de Saúde Financeira
+        </h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+            {% set inadimplencia = (receber.totais.vencido / receber.totais.total * 100) if receber.totais.total > 0 else 0 %}
+            <div style="background: var(--gray-50); padding: 1.25rem; border-radius: var(--border-radius); border-left: 4px solid {% if inadimplencia > 30 %}#dc3545{% elif inadimplencia > 15 %}#ffc107{% else %}#28a745{% endif %};">
+                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Taxa de Inadimplência</div>
+                <div style="font-size: 1.75rem; font-weight: 700; color: {% if inadimplencia > 30 %}#dc3545{% elif inadimplencia > 15 %}#ffc107{% else %}#28a745{% endif %};">
+                    {{ "%.1f"|format(inadimplencia) }}%
+                </div>
+            </div>
+
+            {% set liquidez = (saldo_cercargo / pagar.totais.total) if pagar.totais.total > 0 else 0 %}
+            <div style="background: var(--gray-50); padding: 1.25rem; border-radius: var(--border-radius); border-left: 4px solid {% if liquidez >= 1.5 %}#28a745{% elif liquidez >= 1 %}#ffc107{% else %}#dc3545{% endif %};">
+                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Índice de Liquidez</div>
+                <div style="font-size: 1.75rem; font-weight: 700; color: {% if liquidez >= 1.5 %}#28a745{% elif liquidez >= 1 %}#ffc107{% else %}#dc3545{% endif %};">
+                    {{ "%.2f"|format(liquidez) }}x
+                </div>
+            </div>
+
+            {% set capital_giro = saldo_cercargo - pagar.totais.total %}
+            <div style="background: var(--gray-50); padding: 1.25rem; border-radius: var(--border-radius); border-left: 4px solid {% if capital_giro > 0 %}#28a745{% else %}#dc3545{% endif %};">
+                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Capital de Giro</div>
+                <div style="font-size: 1.75rem; font-weight: 700; color: {% if capital_giro > 0 %}#28a745{% else %}#dc3545{% endif %};">
+                    R$ {{ "{:,.0f}".format(capital_giro).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Adicionar interatividade se necessário
+    console.log('Posição Financeira carregada');
+</script>
+{% endblock %}
