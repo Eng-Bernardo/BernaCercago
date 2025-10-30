@@ -1,13 +1,18 @@
 """Rotas do módulo Financeiro."""
 
-from flask import render_template
+from flask import render_template, request
 from flask_app.utils.data_loader import load_json_data
 from . import financeiro_bp
+from datetime import datetime
 
 
 @financeiro_bp.route("/dashboard")
 def dashboard():
     """Dashboard Executivo Financeiro - Visão consolidada."""
+    # Ano padrão: ano atual
+    ano_atual = datetime.now().year
+    ano_filtro = request.args.get('ano', ano_atual, type=int)
+    
     # Carrega dados de todas as fontes para consolidar
     dre = load_json_data("financeiro", "dre.json")
     metas = load_json_data("financeiro", "metas.json")
@@ -22,6 +27,8 @@ def dashboard():
         fluxo=fluxo,
         receber=receber,
         pagar=pagar,
+        ano_filtro=ano_filtro,
+        ano_atual=ano_atual,
         module="financeiro",
         active_page="dashboard"
     )
@@ -30,6 +37,10 @@ def dashboard():
 @financeiro_bp.route("/faturamento")
 def faturamento():
     """Tela de Faturamento - Análise de receitas e metas."""
+    # Ano padrão: ano atual
+    ano_atual = datetime.now().year
+    ano_filtro = request.args.get('ano', ano_atual, type=int)
+    
     metas = load_json_data("financeiro", "metas.json")
     dre = load_json_data("financeiro", "dre.json")
     
@@ -37,6 +48,8 @@ def faturamento():
         "financeiro/faturamento.html",
         metas=metas,
         dre=dre,
+        ano_filtro=ano_filtro,
+        ano_atual=ano_atual,
         module="financeiro",
         active_page="faturamento"
     )
