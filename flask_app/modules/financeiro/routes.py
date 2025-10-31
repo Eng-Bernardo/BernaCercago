@@ -42,17 +42,51 @@ def dashboard():
 @financeiro_bp.route("/faturamento")
 def faturamento():
     """Tela de Faturamento - Análise de receitas e metas."""
+    from flask_app.modules.financeiro.financeiro_queries import (
+        consolidar_dados_faturamento,
+        calcular_dre_periodo,
+        calcular_metricas_kpi,
+        calcular_composicao_receita,
+        calcular_tendencia_crescimento
+    )
+    
     # Ano padrão: ano atual
     ano_atual = datetime.now().year
     ano_filtro = request.args.get('ano', ano_atual, type=int)
     
-    metas = load_json_data("financeiro", "metas.json")
-    dre = load_json_data("financeiro", "dre.json")
+    # Buscar dados reais do Supabase
+    try:
+        # Consolidar dados de metas vs realizado
+        metas = consolidar_dados_faturamento(ano_filtro)
+        
+        # Calcular DRE do período
+        dre = calcular_dre_periodo(ano_filtro)
+        
+        # Calcular métricas KPI para os cards
+        kpis = calcular_metricas_kpi(ano_filtro)
+        
+        # Calcular composição da receita por tipo de serviço
+        composicao = calcular_composicao_receita(ano_filtro)
+        
+        # Calcular tendência com projeção
+        tendencia = calcular_tendencia_crescimento(ano_filtro, meses_projecao=6)
+        
+    except Exception as e:
+        logger.error(f"Erro ao carregar dados de faturamento: {str(e)}")
+        # Fallback para dados de teste em caso de erro
+        metas = load_json_data("financeiro", "metas.json")
+        dre = load_json_data("financeiro", "dre.json")
+        kpis = {}
+        composicao = {'labels': [], 'valores': [], 'total': 0}
+        tendencia = {'meses_historicos': [], 'valores_historicos': [], 'meses_projecao': [], 'valores_projecao': []}
     
     return render_template(
         "financeiro/faturamento.html",
         metas=metas,
         dre=dre,
+        kpis=kpis,
+        composicao=composicao,
+        tendencia=tendencia,
         ano_filtro=ano_filtro,
         ano_atual=ano_atual,
         module="financeiro",
