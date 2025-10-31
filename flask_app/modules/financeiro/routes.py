@@ -1,9 +1,14 @@
 """Rotas do módulo Financeiro."""
 
-from flask import render_template, request
+from flask import render_template, request, jsonify
 from flask_app.utils.data_loader import load_json_data
+from flask_app.utils.supabase_client import SupabaseClient
 from . import financeiro_bp
 from datetime import datetime
+from collections import defaultdict
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 @financeiro_bp.route("/dashboard")
@@ -198,3 +203,187 @@ def motoristas():
         module="financeiro",
         active_page="motoristas"
     )
+
+
+# ============= CRUD de Metas =============
+
+@financeiro_bp.route("/metas")
+def metas():
+    """Tela de Gestão de Metas - CRUD de metas mensais."""
+    return render_template(
+        "financeiro/metas.html",
+        module="financeiro",
+        active_page="metas"
+    )
+
+
+@financeiro_bp.route("/api/metas", methods=['GET'])
+def api_metas_list():
+    """API para listar todas as metas agrupadas por ano."""
+    try:
+        # Mapeamento dos nomes dos meses em português
+        meses_pt = {
+            1: 'Janeiro', 2: 'Fevereiro', 3: 'Março', 4: 'Abril',
+            5: 'Maio', 6: 'Junho', 7: 'Julho', 8: 'Agosto',
+            9: 'Setembro', 10: 'Outubro', 11: 'Novembro', 12: 'Dezembro'
+        }
+        
+        supabase = SupabaseClient(schema="cercargo")
+        
+        # Buscar todas as metas ordenadas por data
+        metas = supabase.query(
+            table="metas",
+            select="id,data,meta",
+            order="data.asc"
+        )
+        
+        # Agrupar por ano
+        metas_por_ano = defaultdict(list)
+        for meta in metas:
+            if meta.get('data'):
+                # Formato esperado: 'YYYY-MM-DD' ou 'YYYY-MM-01'
+                ano = meta['data'][:4]
+                mes = int(meta['data'][5:7])
+                
+                metas_por_ano[ano].append({
+                    'id': meta['id'],
+                    'mes': mes,
+                    'mes_nome': meses_pt.get(mes, 'Desconhecido'),
+                    'valor': meta.get('meta', 0)
+                })
+        
+        # Converter para lista ordenada
+        resultado = []
+        for ano in sorted(metas_por_ano.keys(), reverse=True):
+            # Ordenar meses dentro do ano
+            meses = sorted(metas_por_ano[ano], key=lambda x: x['mes'])
+            resultado.append({
+                'ano': ano,
+                'meses': meses
+            })
+        
+        return jsonify({
+            'success': True,
+            'data': resultado
+        })
+    
+    except Exception as e:
+        logger.error(f"Erro ao listar metas: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+
+@financeiro_bp.route("/api/metas", methods=['POST'])
+def api_metas_create():
+    """API para criar uma nova meta."""
+    try:
+        data = request.get_json()
+        ano = data.get('ano')
+        mes = data.get('mes')
+        valor = data.get('valor')
+        
+        if not all([ano, mes, valor]):
+            return jsonify({
+                'success': False,
+                'error': 'Ano, mês e valor são obrigatórios'
+            }), 400
+        
+        # Construir data no formato YYYY-MM-01
+        data_meta = f"{ano}-{str(mes).zfill(2)}-01"
+        
+        supabase = SupabaseClient(schema="cercargo")
+        
+        # Verificar se já existe meta para este mês/ano
+        existing = supabase.query(
+            table="metas",
+            select="id",
+            filters={'data': f'eq.{data_meta}'}
+        )
+        
+        if existing:
+            return jsonify({
+                'success': False,
+                'error': 'Já existe uma meta cadastrada para este mês/ano'
+            }), 400
+        
+        # Inserir nova meta
+        nova_meta = supabase.insert(
+            table="metas",
+            data={
+                'data': data_meta,
+                'meta': int(valor)
+            }
+        )
+        
+        return jsonify({
+            'success': True,
+            'data': nova_meta[0] if isinstance(nova_meta, list) and nova_meta else nova_meta
+        })
+    
+    except Exception as e:
+        logger.error(f"Erro ao criar meta: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+
+@financeiro_bp.route("/api/metas/<int:meta_id>", methods=['PUT'])
+def api_metas_update(meta_id):
+    """API para atualizar uma meta existente."""
+    try:
+        data = request.get_json()
+        valor = data.get('valor')
+        
+        if not valor:
+            return jsonify({
+                'success': False,
+                'error': 'Valor é obrigatório'
+            }), 400
+        
+        supabase = SupabaseClient(schema="cercargo")
+        
+        # Atualizar meta
+        meta_atualizada = supabase.update(
+            table="metas",
+            data={'meta': int(valor)},
+            filters={'id': f'eq.{meta_id}'}
+        )
+        
+        return jsonify({
+            'success': True,
+            'data': meta_atualizada[0] if isinstance(meta_atualizada, list) and meta_atualizada else meta_atualizada
+        })
+    
+    except Exception as e:
+        logger.error(f"Erro ao atualizar meta {meta_id}: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+
+@financeiro_bp.route("/api/metas/<int:meta_id>", methods=['DELETE'])
+def api_metas_delete(meta_id):
+    """API para deletar uma meta."""
+    try:
+        supabase = SupabaseClient(schema="cercargo")
+        
+        # Deletar meta
+        supabase.delete(
+            table="metas",
+            filters={'id': f'eq.{meta_id}'}
+        )
+        
+        return jsonify({
+            'success': True
+        })
+    
+    except Exception as e:
+        logger.error(f"Erro ao deletar meta {meta_id}: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500

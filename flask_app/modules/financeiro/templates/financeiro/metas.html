@@ -1,0 +1,536 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Gestão de Metas - Portal Cercargo{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro.css') }}">
+<style>
+    .metas-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+
+    .page-header h1 {
+        font-size: 24px;
+        color: #3C3C3C;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .page-header h1 i {
+        color: #00945F;
+    }
+
+    .subtitle {
+        font-size: 14px;
+        color: #666666;
+        margin-top: 4px;
+    }
+
+    .btn-add-meta {
+        background-color: #006B3F;
+        color: #FFFFFF;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-add-meta:hover {
+        background-color: #005C37;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 107, 63, 0.3);
+    }
+
+    .ano-section {
+        background: #FFFFFF;
+        border: 1px solid #E0E0E0;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        overflow: hidden;
+    }
+
+    .ano-header {
+        background: linear-gradient(135deg, #006B3F 0%, #005030 100%);
+        color: #FFFFFF;
+        padding: 12px 20px;
+        font-size: 18px;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .ano-header:hover {
+        background: linear-gradient(135deg, #005C37 0%, #004028 100%);
+    }
+
+    .ano-header i.toggle-icon {
+        transition: transform 0.3s ease;
+    }
+
+    .ano-header.collapsed i.toggle-icon {
+        transform: rotate(-90deg);
+    }
+
+    .ano-body {
+        padding: 0;
+    }
+
+    .ano-body.collapsed {
+        display: none;
+    }
+
+    .metas-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .metas-table thead {
+        background: #F5F5F5;
+    }
+
+    .metas-table th {
+        padding: 10px 16px;
+        text-align: left;
+        font-size: 13px;
+        font-weight: 600;
+        color: #3C3C3C;
+        border-bottom: 2px solid #E0E0E0;
+    }
+
+    .metas-table th.text-right,
+    .metas-table td.text-right {
+        text-align: right;
+    }
+
+    .metas-table th.text-center,
+    .metas-table td.text-center {
+        text-align: center;
+    }
+
+    .metas-table tbody tr {
+        border-bottom: 1px solid #F0F0F0;
+        transition: background-color 0.2s ease;
+    }
+
+    .metas-table tbody tr:hover {
+        background-color: #FAFAFA;
+    }
+
+    .metas-table td {
+        padding: 10px 16px;
+        font-size: 14px;
+        color: #3C3C3C;
+    }
+
+    .meta-valor {
+        font-weight: 600;
+        color: #00945F;
+        font-size: 15px;
+    }
+
+    .meta-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+    }
+
+    .btn-icon {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-icon.edit {
+        color: #00945F;
+    }
+
+    .btn-icon.edit:hover {
+        background-color: rgba(0, 148, 95, 0.1);
+    }
+
+    .btn-icon.delete {
+        color: #EF4444;
+    }
+
+    .btn-icon.delete:hover {
+        background-color: rgba(239, 68, 68, 0.1);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 48px 24px;
+        color: #999999;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        color: #E0E0E0;
+        margin-bottom: 16px;
+    }
+
+    .empty-state p {
+        font-size: 14px;
+        margin-bottom: 16px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9998;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+        display: block;
+        opacity: 1;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #FFFFFF;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        z-index: 9999;
+        max-width: 500px;
+        width: 90%;
+    }
+
+    .modal.active {
+        display: block;
+        animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translate(-50%, -45%);
+        }
+        to {
+            opacity: 1;
+            transform: translate(-50%, -50%);
+        }
+    }
+
+    .modal-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #E0E0E0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #3C3C3C;
+        margin: 0;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #999999;
+        cursor: pointer;
+        padding: 0;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+    }
+
+    .modal-close:hover {
+        background-color: #F5F5F5;
+        color: #3C3C3C;
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #3C3C3C;
+        margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 14px;
+        border: 1px solid #E0E0E0;
+        border-radius: 6px;
+        transition: border-color 0.2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #00945F;
+        box-shadow: 0 0 0 3px rgba(0, 148, 95, 0.1);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .modal-footer {
+        padding: 16px 20px;
+        border-top: 1px solid #E0E0E0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    .btn-secondary {
+        background-color: transparent;
+        color: #666666;
+        padding: 10px 20px;
+        border: 1px solid #E0E0E0;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+        background-color: #F5F5F5;
+        border-color: #CCCCCC;
+    }
+
+    .btn-primary {
+        background-color: #006B3F;
+        color: #FFFFFF;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        background-color: #005C37;
+    }
+
+    .btn-primary:disabled {
+        background-color: #CCCCCC;
+        cursor: not-allowed;
+    }
+
+    .loading-spinner {
+        display: none;
+        text-align: center;
+        padding: 32px;
+        color: #999999;
+    }
+
+    .loading-spinner i {
+        font-size: 32px;
+        color: #00945F;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .alert {
+        padding: 12px 16px;
+        border-radius: 6px;
+        font-size: 14px;
+        margin-bottom: 16px;
+        display: none;
+    }
+
+    .alert.success {
+        background-color: #D1FAE5;
+        color: #065F46;
+        border: 1px solid #6EE7B7;
+    }
+
+    .alert.error {
+        background-color: #FEE2E2;
+        color: #991B1B;
+        border: 1px solid #FCA5A5;
+    }
+
+    .alert.show {
+        display: block;
+        animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .metas-table {
+            font-size: 13px;
+        }
+
+        .metas-table th,
+        .metas-table td {
+            padding: 8px 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="metas-container">
+    <div class="page-header">
+        <div>
+            <h1><i class="fas fa-bullseye"></i> Gestão de Metas</h1>
+            <p class="subtitle">Configure as metas mensais de receita para acompanhamento</p>
+        </div>
+        <button class="btn-add-meta" id="btn-add-meta">
+            <i class="fas fa-plus"></i> Nova Meta
+        </button>
+    </div>
+
+    <div id="alert-container"></div>
+
+    <div class="loading-spinner" id="loading">
+        <i class="fas fa-circle-notch"></i>
+        <p>Carregando metas...</p>
+    </div>
+
+    <div id="metas-list">
+        <!-- Metas serão carregadas dinamicamente aqui -->
+    </div>
+
+    <div class="empty-state" id="empty-state" style="display: none;">
+        <i class="fas fa-chart-line"></i>
+        <p>Nenhuma meta cadastrada ainda.</p>
+        <button class="btn-add-meta" onclick="document.getElementById('btn-add-meta').click()">
+            <i class="fas fa-plus"></i> Cadastrar Primeira Meta
+        </button>
+    </div>
+</div>
+
+<!-- Modal Adicionar/Editar Meta -->
+<div class="modal-overlay" id="modal-overlay"></div>
+<div class="modal" id="modal-meta">
+    <div class="modal-header">
+        <h3 id="modal-title">Nova Meta</h3>
+        <button class="modal-close" id="modal-close">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    <form id="form-meta">
+        <div class="modal-body">
+            <input type="hidden" id="meta-id">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="meta-ano">Ano *</label>
+                    <select id="meta-ano" required>
+                        <option value="">Selecione o ano</option>
+                        {% for year in range(2020, 2031) %}
+                        <option value="{{ year }}" {% if year == 2025 %}selected{% endif %}>{{ year }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="meta-mes">Mês *</label>
+                    <select id="meta-mes" required>
+                        <option value="">Selecione o mês</option>
+                        <option value="1">Janeiro</option>
+                        <option value="2">Fevereiro</option>
+                        <option value="3">Março</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Maio</option>
+                        <option value="6">Junho</option>
+                        <option value="7">Julho</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Setembro</option>
+                        <option value="10">Outubro</option>
+                        <option value="11">Novembro</option>
+                        <option value="12">Dezembro</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="meta-valor">Valor da Meta (R$) *</label>
+                <input type="number" id="meta-valor" placeholder="Ex: 250000" min="0" step="1000" required>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" id="btn-cancel">Cancelar</button>
+            <button type="submit" class="btn-primary" id="btn-save">
+                <i class="fas fa-check"></i> Salvar
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('financeiro.static', filename='js/metas.js') }}"></script>
+{% endblock %}
