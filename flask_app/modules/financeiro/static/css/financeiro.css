@@ -204,6 +204,26 @@
     font-weight: var(--font-weight-normal);
 }
 
+/* Mini Gráfico Sparkline */
+.kpi-sparkline {
+    margin-top: var(--spacing-md);
+    height: 50px;
+    position: relative;
+}
+
+.kpi-sparkline canvas {
+    width: 100% !important;
+    height: 50px !important;
+    cursor: pointer;
+}
+
+.kpi-sparkline-label {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    margin-top: var(--spacing-xs);
+    text-align: center;
+}
+
 .kpi-trend {
     display: inline-flex;
     align-items: center;

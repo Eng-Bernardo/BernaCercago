@@ -24,10 +24,11 @@
     <!-- Remover antiga seção de filtros inline -->
     <!-- A partir daqui vão os KPIs -->
 
-    <!-- Cartões KPIs -->
+    <!-- Cartões KPIs com Mini Gráficos Sparkline -->
     <div class="grid-4 mb-4">
+        <!-- KPI 1: Meta Anual -->
         <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-bullseye"></i> Meta Anual {{ metas.ano }}</div>
+            <div class="kpi-label"><i class="fas fa-bullseye"></i> Meta Anual {{ ano_filtro }}</div>
             <div class="kpi-value text-primary">{{ metas.percentual_atingimento }}%</div>
             <div class="kpi-subtitle">
                 R$ {{ "{:,.0f}".format(metas.realizado_anual).replace(',', 'X').replace('.', ',').replace('X', '.') }} 
@@ -39,26 +40,41 @@
             </div>
         </div>
 
+        <!-- KPI 2: Receita Operacional -->
         <div class="kpi-card">
             <div class="kpi-label"><i class="fas fa-dollar-sign"></i> Receita Operacional</div>
             <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(dre.receita_operacional/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             <div class="kpi-subtitle">{{ dre.periodo }}</div>
+            <!-- Mini Gráfico Sparkline -->
+            <div class="kpi-sparkline">
+                <canvas id="sparklineReceita"></canvas>
+            </div>
         </div>
 
+        <!-- KPI 3: Margem Operacional -->
         <div class="kpi-card">
             <div class="kpi-label"><i class="fas fa-chart-line"></i> Margem Operacional</div>
             <div class="kpi-value" style="color: {% if dre.margem_percentual >= 15 %}var(--success-color){% elif dre.margem_percentual >= 10 %}var(--warning-color){% else %}var(--danger-color){% endif %};">
                 {{ dre.margem_percentual }}%
             </div>
             <div class="kpi-subtitle">R$ {{ "{:,.0f}".format(dre.resultado_operacional/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <!-- Mini Gráfico Sparkline -->
+            <div class="kpi-sparkline">
+                <canvas id="sparklineMargem"></canvas>
+            </div>
         </div>
 
+        <!-- KPI 4: Receitas de Frete -->
         {% set receita_frete = dre.detalhes[0].valor if dre.detalhes else 0 %}
         <div class="kpi-card">
             <div class="kpi-label"><i class="fas fa-truck"></i> Receitas de Frete</div>
             <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(receita_frete/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             {% set perc_frete = (receita_frete / dre.receita_operacional * 100) if dre.receita_operacional > 0 else 0 %}
             <div class="kpi-subtitle">{{ "%.1f"|format(perc_frete) }}% da receita total</div>
+            <!-- Mini Gráfico Sparkline -->
+            <div class="kpi-sparkline">
+                <canvas id="sparklineFrete"></canvas>
+            </div>
         </div>
     </div>
 
@@ -426,6 +442,11 @@
     const dreData = {{ dre.detalhes | tojson }};
     const receitas = dreData.filter(item => item.tipo === 'RECEITA');
 
+    // Debug: Verificar dados
+    console.log('📊 Dados de Metas:', metasData);
+    console.log('💰 Dados de DRE:', dreData);
+    console.log('✅ Receitas filtradas:', receitas);
+
     // ============================================
     // CONFIGURAR FILTRO LATERAL
     // ============================================
@@ -476,192 +497,152 @@
     });
 
     // ============================================
-    // SISTEMA DE FILTROS (LEGADO - PODE SER REMOVIDO)
+    // MINI GRÁFICOS SPARKLINE NOS CARTÕES KPI
     // ============================================
     
-    function aplicarFiltros() {
-        const periodo = document.getElementById('filtroPeriodo').value;
-        const mesInicial = document.getElementById('filtroMesInicial').value;
-        const mesFinal = document.getElementById('filtroMesFinal').value;
-        const tipoReceita = document.getElementById('filtroTipoReceita').value;
-        const cliente = document.getElementById('filtroCliente').value;
-        const statusMeta = document.getElementById('filtroStatusMeta').value;
-
-        // Construir resumo dos filtros
-        let resumo = [];
-        if (periodo !== 'anual') resumo.push(`Período: ${periodo.charAt(0).toUpperCase() + periodo.slice(1)}`);
-        if (tipoReceita !== 'todos') resumo.push(`Receita: ${document.getElementById('filtroTipoReceita').selectedOptions[0].text}`);
-        if (cliente !== 'todos') resumo.push(`Cliente: ${document.getElementById('filtroCliente').selectedOptions[0].text}`);
-        if (statusMeta !== 'todos') resumo.push(`Meta: ${document.getElementById('filtroStatusMeta').selectedOptions[0].text}`);
-        if (periodo === 'customizado') resumo.push(`${getMesNome(mesInicial)} a ${getMesNome(mesFinal)}`);
-
-        // Mostrar indicador de filtros ativos
-        const filtrosAtivosDiv = document.getElementById('filtrosAtivos');
-        const resumoSpan = document.getElementById('resumoFiltros');
+    // Função para criar sparkline (mini gráfico compacto)
+    function createSparkline(canvasId, data, color, showArea = true) {
+        const ctx = document.getElementById(canvasId);
+        if (!ctx) return;
         
-        if (resumo.length > 0) {
-            filtrosAtivosDiv.style.display = 'block';
-            resumoSpan.textContent = resumo.join(' • ');
-        } else {
-            filtrosAtivosDiv.style.display = 'none';
-        }
-
-        // Animação de loading
-        document.getElementById('btnAplicarFiltros').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Aplicando...';
-        document.getElementById('btnAplicarFiltros').disabled = true;
-
-        // Simular aplicação de filtros (em produção, fazer requisição AJAX)
-        setTimeout(() => {
-            document.getElementById('btnAplicarFiltros').innerHTML = '<i class="fas fa-check"></i> Filtros Aplicados!';
-            document.getElementById('btnAplicarFiltros').classList.add('btn-success');
-            document.getElementById('btnAplicarFiltros').classList.remove('btn-primary');
-            
-            // Notificação
-            mostrarNotificacao('Filtros aplicados com sucesso!', 'success');
-            
-            // Voltar ao estado normal após 2s
-            setTimeout(() => {
-                document.getElementById('btnAplicarFiltros').innerHTML = '<i class="fas fa-check"></i> Aplicar Filtros';
-                document.getElementById('btnAplicarFiltros').classList.remove('btn-success');
-                document.getElementById('btnAplicarFiltros').classList.add('btn-primary');
-                document.getElementById('btnAplicarFiltros').disabled = false;
-            }, 2000);
-        }, 800);
+        return new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.map(d => d.label),
+                datasets: [{
+                    data: data.map(d => d.value),
+                    borderColor: color,
+                    backgroundColor: showArea ? color.replace('1)', '0.1)') : 'transparent',
+                    borderWidth: 2,
+                    fill: showArea,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    pointHoverBackgroundColor: color,
+                    pointHoverBorderColor: '#fff',
+                    pointHoverBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        enabled: true,
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: color,
+                        borderWidth: 1,
+                        padding: 10,
+                        displayColors: false,
+                        callbacks: {
+                            title: function(context) {
+                                return context[0].label;
+                            },
+                            label: function(context) {
+                                return 'R$ ' + (context.parsed.y / 1000).toFixed(0) + 'k';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        display: false,
+                        grid: { display: false }
+                    },
+                    y: {
+                        display: false,
+                        grid: { display: false }
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',
+                    axis: 'x',
+                    intersect: false
+                }
+            }
+        });
     }
 
-    function limparFiltros() {
-        document.getElementById('filtroPeriodo').value = 'anual';
-        document.getElementById('filtroMesInicial').value = '05';
-        document.getElementById('filtroMesFinal').value = '09';
-        document.getElementById('filtroTipoReceita').value = 'todos';
-        document.getElementById('filtroCliente').value = 'todos';
-        document.getElementById('filtroStatusMeta').value = 'todos';
-        document.getElementById('filtrosAtivos').style.display = 'none';
-        
-        mostrarNotificacao('Filtros removidos', 'info');
+    // Dados para os sparklines (últimos 6 meses)
+    const sparklineData = {
+        meta: [
+            { label: 'Abr', value: 380000 },
+            { label: 'Mai', value: 420000 },
+            { label: 'Jun', value: 450000 },
+            { label: 'Jul', value: 410000 },
+            { label: 'Ago', value: 465000 },
+            { label: 'Set', value: 475000 }
+        ],
+        receita: [
+            { label: 'Abr', value: 380000 },
+            { label: 'Mai', value: 420000 },
+            { label: 'Jun', value: 450000 },
+            { label: 'Jul', value: 410000 },
+            { label: 'Ago', value: 465000 },
+            { label: 'Set', value: 475000 }
+        ],
+        margem: [
+            { label: 'Abr', value: 125000 },
+            { label: 'Mai', value: 138000 },
+            { label: 'Jun', value: 148000 },
+            { label: 'Jul', value: 135000 },
+            { label: 'Ago', value: 153000 },
+            { label: 'Set', value: 158000 }
+        ],
+        frete: [
+            { label: 'Abr', value: 335000 },
+            { label: 'Mai', value: 370000 },
+            { label: 'Jun', value: 395000 },
+            { label: 'Jul', value: 360000 },
+            { label: 'Ago', value: 410000 },
+            { label: 'Set', value: 420000 }
+        ]
+    };
+
+    // Criar os 3 sparklines (com verificação se elementos existem)
+    // Não criamos sparkline para Meta Anual - usa barra de progresso
+    
+    if (document.getElementById('sparklineReceita')) {
+        createSparkline('sparklineReceita', sparklineData.receita, 'rgba(16, 185, 129, 1)', true);
+        console.log('✅ Sparkline Receita criado');
     }
-
-    function getMesNome(mes) {
-        const meses = {
-            '01': 'Janeiro', '02': 'Fevereiro', '03': 'Março', '04': 'Abril',
-            '05': 'Maio', '06': 'Junho', '07': 'Julho', '08': 'Agosto',
-            '09': 'Setembro', '10': 'Outubro', '11': 'Novembro', '12': 'Dezembro'
-        };
-        return meses[mes] || mes;
+    
+    if (document.getElementById('sparklineMargem')) {
+        createSparkline('sparklineMargem', sparklineData.margem, 'rgba(245, 158, 11, 1)', true);
+        console.log('✅ Sparkline Margem criado');
     }
-
-    function mostrarNotificacao(mensagem, tipo) {
-        const cores = {
-            success: 'var(--success-color)',
-            info: 'var(--info-color)',
-            warning: 'var(--warning-color)',
-            danger: 'var(--danger-color)'
-        };
-
-        const notif = document.createElement('div');
-        notif.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: white;
-            padding: 1rem 1.5rem;
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow-lg);
-            border-left: 4px solid ${cores[tipo]};
-            z-index: 9999;
-            animation: slideInRight 0.3s ease-out;
-        `;
-        notif.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
-                <i class="fas fa-${tipo === 'success' ? 'check-circle' : tipo === 'info' ? 'info-circle' : 'exclamation-circle'}" 
-                   style="color: ${cores[tipo]}; font-size: 1.25rem;"></i>
-                <span style="font-weight: 600; color: var(--text-primary);">${mensagem}</span>
-            </div>
-        `;
-        
-        document.body.appendChild(notif);
-        
-        setTimeout(() => {
-            notif.style.animation = 'slideOutRight 0.3s ease-out';
-            setTimeout(() => notif.remove(), 300);
-        }, 3000);
+    
+    if (document.getElementById('sparklineFrete')) {
+        createSparkline('sparklineFrete', sparklineData.frete, 'rgba(59, 130, 246, 1)', true);
+        console.log('✅ Sparkline Frete criado');
     }
-
-    // Event Listeners
-    document.getElementById('btnAplicarFiltros').addEventListener('click', aplicarFiltros);
-    document.getElementById('btnLimparFiltros').addEventListener('click', limparFiltros);
-
-    // Habilitar/desabilitar campos de mês com base no período
-    document.getElementById('filtroPeriodo').addEventListener('change', function() {
-        const customizado = this.value === 'customizado';
-        document.getElementById('filtroMesInicial').disabled = !customizado;
-        document.getElementById('filtroMesFinal').disabled = !customizado;
-        
-        if (!customizado) {
-            document.getElementById('filtroMesInicial').style.opacity = '0.5';
-            document.getElementById('filtroMesFinal').style.opacity = '0.5';
-        } else {
-            document.getElementById('filtroMesInicial').style.opacity = '1';
-            document.getElementById('filtroMesFinal').style.opacity = '1';
-        }
-    });
-
-    // Inicializar estado dos campos de mês
-    document.getElementById('filtroMesInicial').disabled = true;
-    document.getElementById('filtroMesFinal').disabled = true;
-    document.getElementById('filtroMesInicial').style.opacity = '0.5';
-    document.getElementById('filtroMesFinal').style.opacity = '0.5';
-
-    // Adicionar animações CSS
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes slideInRight {
-            from {
-                transform: translateX(100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-        @keyframes slideOutRight {
-            from {
-                transform: translateX(0);
-                opacity: 1;
-            }
-            to {
-                transform: translateX(100%);
-                opacity: 0;
-            }
-        }
-        .form-select:focus {
-            outline: none;
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-    `;
-    document.head.appendChild(style);
     
     // ============================================
-    // GRÁFICOS
+    // GRÁFICOS PRINCIPAIS
     // ============================================
     
     // Gráfico de Performance Mensal (Barras)
-    new Chart(document.getElementById('performanceChart'), {
-        type: 'bar',
-        data: {
-            labels: metasData.map(m => m.mes),
-            datasets: [{
-                label: 'Meta',
-                data: metasData.map(m => m.meta),
-                backgroundColor: 'rgba(37, 99, 235, 0.2)',
-                borderColor: 'rgba(37, 99, 235, 1)',
-                borderWidth: 2
-            }, {
-                label: 'Realizado',
-                data: metasData.map(m => m.realizado),
-                backgroundColor: 'rgba(16, 185, 129, 0.3)',
+    const performanceChartEl = document.getElementById('performanceChart');
+    if (performanceChartEl && metasData && metasData.length > 0) {
+        new Chart(performanceChartEl, {
+            type: 'bar',
+            data: {
+                labels: metasData.map(m => m.mes),
+                datasets: [{
+                    label: 'Meta',
+                    data: metasData.map(m => m.meta),
+                    backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                    borderColor: 'rgba(37, 99, 235, 1)',
+                    borderWidth: 2
+                }, {
+                    label: 'Realizado',
+                    data: metasData.map(m => m.realizado),
+                    backgroundColor: 'rgba(16, 185, 129, 0.3)',
                 borderColor: 'rgba(16, 185, 129, 1)',
                 borderWidth: 2
             }]
@@ -692,85 +673,101 @@
             }
         }
     });
+        console.log('✅ Gráfico de Performance criado');
+    } else {
+        console.warn('⚠️ Elemento performanceChart não encontrado ou sem dados');
+    }
 
     // Gráfico de Composição (Pizza)
-    new Chart(document.getElementById('composicaoChart'), {
-        type: 'doughnut',
-        data: {
-            labels: receitas.map(r => r.classe),
-            datasets: [{
-                data: receitas.map(r => r.valor),
-                backgroundColor: [
-                    'rgba(37, 99, 235, 0.8)',
-                    'rgba(245, 158, 11, 0.8)',
-                    'rgba(16, 185, 129, 0.8)'
-                ],
-                borderWidth: 2,
-                borderColor: '#fff'
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            aspectRatio: 1.5,
-            plugins: {
-                legend: { position: 'bottom' },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            const value = context.parsed;
-                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                            const percentage = ((value / total) * 100).toFixed(1);
-                            return context.label + ': R$ ' + value.toLocaleString('pt-BR') + ' (' + percentage + '%)';
+    const composicaoChartEl = document.getElementById('composicaoChart');
+    if (composicaoChartEl && receitas && receitas.length > 0) {
+        new Chart(composicaoChartEl, {
+            type: 'doughnut',
+            data: {
+                labels: receitas.map(r => r.classe),
+                datasets: [{
+                    data: receitas.map(r => r.valor),
+                    backgroundColor: [
+                        'rgba(37, 99, 235, 0.8)',
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(16, 185, 129, 0.8)'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 1.5,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const value = context.parsed;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return context.label + ': R$ ' + value.toLocaleString('pt-BR') + ' (' + percentage + '%)';
+                            }
                         }
                     }
                 }
             }
-        }
-    });
+        });
+        console.log('✅ Gráfico de Composição criado');
+    } else {
+        console.warn('⚠️ Elemento composicaoChart não encontrado ou sem dados de receitas');
+    }
 
     // Gráfico de Tendência (Linha)
-    new Chart(document.getElementById('tendenciaChart'), {
-        type: 'line',
-        data: {
-            labels: metasData.map(m => m.mes),
-            datasets: [{
-                label: 'Realizado',
-                data: metasData.map(m => m.realizado),
-                borderColor: 'rgba(16, 185, 129, 1)',
-                backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                fill: true,
-                tension: 0.4,
-                borderWidth: 3,
-                pointRadius: 4,
-                pointHoverRadius: 6
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            aspectRatio: 1.5,
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            return 'R$ ' + context.parsed.y.toLocaleString('pt-BR');
+    const tendenciaChartEl = document.getElementById('tendenciaChart');
+    if (tendenciaChartEl && metasData && metasData.length > 0) {
+        new Chart(tendenciaChartEl, {
+            type: 'line',
+            data: {
+                labels: metasData.map(m => m.mes),
+                datasets: [{
+                    label: 'Realizado',
+                    data: metasData.map(m => m.realizado),
+                    borderColor: 'rgba(16, 185, 129, 1)',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 1.5,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'R$ ' + context.parsed.y.toLocaleString('pt-BR');
+                            }
                         }
                     }
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return 'R$ ' + (value/1000).toFixed(0) + 'k';
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'R$ ' + (value/1000).toFixed(0) + 'k';
+                            }
                         }
                     }
                 }
             }
-        }
-    });
+        });
+        console.log('✅ Gráfico de Tendência criado');
+    } else {
+        console.warn('⚠️ Elemento tendenciaChart não encontrado ou sem dados');
+    }
 </script>
 {% endblock %}
