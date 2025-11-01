@@ -550,3 +550,104 @@ def calcular_tendencia_crescimento(ano: int, meses_projecao: int = 6) -> Dict[st
             'meses_projecao': [],
             'valores_projecao': []
         }
+
+
+def calcular_faturamento_mensal_por_servico(ano: int, top_n: int = 5) -> Dict[str, Any]:
+    """
+    Calcula o faturamento mensal por tipo de serviço (top N).
+    
+    Args:
+        ano: Ano para análise
+        top_n: Quantos tipos de serviço incluir (default: 5)
+        
+    Returns:
+        Dict com labels (meses), datasets (um por tipo de serviço)
+    """
+    try:
+        supabase = SupabaseClient(schema="cercargo")
+        
+        # Buscar todos os dados do ano da view consolidada
+        containers = supabase.query(
+            table="vw_container_bi_consolidado",
+            select="emissao,vlrtotal,desctpservico",
+            filters={}
+        )
+        
+        # Dicionário para armazenar: {tipo_servico: {mes: valor}}
+        from collections import defaultdict
+        servicos_por_mes = defaultdict(lambda: defaultdict(float))
+        totais_por_servico = defaultdict(float)
+        
+        for container in containers:
+            emissao = container.get('emissao')
+            if not emissao:
+                continue
+            
+            # Extrair ano da data de emissão
+            ano_emissao = int(emissao[:4])
+            if ano_emissao != ano:
+                continue
+            
+            # Pular registros de ANULAÇÃO CTE
+            desc_servico = container.get('desctpservico', 'SEM TIPO')
+            if desc_servico == 'ANULAÇÃO CTE':
+                continue
+            
+            vlrtotal = container.get('vlrtotal')
+            if vlrtotal:
+                mes = int(emissao[5:7])
+                valor = float(vlrtotal)
+                servicos_por_mes[desc_servico][mes] += valor
+                totais_por_servico[desc_servico] += valor
+        
+        # Pegar os top N tipos de serviço por total
+        top_servicos = sorted(totais_por_servico.items(), key=lambda x: x[1], reverse=True)[:top_n]
+        
+        if not top_servicos:
+            return {
+                'meses': [],
+                'servicos': [],
+                'datasets': []
+            }
+        
+        # Preparar dados para o gráfico
+        meses_labels = [MESES_PT[i] for i in range(1, 13)]
+        
+        # Cores para cada linha (tonalidades de verde)
+        cores = [
+            'rgba(0, 107, 63, 1)',    # Verde Cercargo
+            'rgba(16, 185, 129, 1)',  # Verde Claro
+            'rgba(34, 197, 94, 1)',   # Verde Success
+            'rgba(249, 115, 22, 1)',  # Laranja (destaque)
+            'rgba(59, 130, 246, 1)',  # Azul
+            'rgba(168, 85, 247, 1)',  # Roxo
+            'rgba(236, 72, 153, 1)',  # Rosa
+        ]
+        
+        datasets = []
+        for idx, (servico, total) in enumerate(top_servicos):
+            # Valores mensais para este serviço
+            valores_mensais = [servicos_por_mes[servico].get(mes, 0) for mes in range(1, 13)]
+            
+            dataset = {
+                'label': servico,
+                'data': [round(v, 2) for v in valores_mensais],
+                'borderColor': cores[idx % len(cores)],
+                'backgroundColor': cores[idx % len(cores)].replace('1)', '0.1)'),
+                'total': round(total, 2)
+            }
+            datasets.append(dataset)
+        
+        return {
+            'meses': meses_labels,
+            'servicos': [s[0] for s in top_servicos],
+            'datasets': datasets
+        }
+        
+    except Exception as e:
+        logger.error(f"Erro ao calcular faturamento mensal por serviço: {str(e)}")
+        return {
+            'meses': [],
+            'servicos': [],
+            'datasets': []
+        }

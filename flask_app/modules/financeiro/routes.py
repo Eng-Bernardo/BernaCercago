@@ -47,7 +47,8 @@ def faturamento():
         calcular_dre_periodo,
         calcular_metricas_kpi,
         calcular_composicao_receita,
-        calcular_tendencia_crescimento
+        calcular_tendencia_crescimento,
+        calcular_faturamento_mensal_por_servico
     )
     
     # Ano padrão: ano atual
@@ -71,6 +72,9 @@ def faturamento():
         # Calcular tendência com projeção
         tendencia = calcular_tendencia_crescimento(ano_filtro, meses_projecao=6)
         
+        # Calcular faturamento mensal por tipo de serviço (top 5)
+        servicos_mensal = calcular_faturamento_mensal_por_servico(ano_filtro, top_n=5)
+        
     except Exception as e:
         logger.error(f"Erro ao carregar dados de faturamento: {str(e)}")
         # Fallback para dados de teste em caso de erro
@@ -79,6 +83,7 @@ def faturamento():
         kpis = {}
         composicao = {'labels': [], 'valores': [], 'total': 0}
         tendencia = {'meses_historicos': [], 'valores_historicos': [], 'meses_projecao': [], 'valores_projecao': []}
+        servicos_mensal = {'meses': [], 'servicos': [], 'datasets': []}
     
     return render_template(
         "financeiro/faturamento.html",
@@ -87,6 +92,7 @@ def faturamento():
         kpis=kpis,
         composicao=composicao,
         tendencia=tendencia,
+        servicos_mensal=servicos_mensal,
         ano_filtro=ano_filtro,
         ano_atual=ano_atual,
         module="financeiro",
