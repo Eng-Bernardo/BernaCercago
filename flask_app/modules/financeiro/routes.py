@@ -107,23 +107,33 @@ def fluxo_caixa():
         calcular_fluxo_caixa_periodo,
         calcular_despesas_funcionarios,
         calcular_impostos_sobre_faturamento,
-        calcular_agregados_vs_faturamento
+        calcular_agregados_vs_faturamento,
+        calcular_movimentacoes_periodo
     )
     
-    # Ano padrão: ano atual
+    # Parâmetros de filtro
     ano_atual = datetime.now().year
     ano_filtro = request.args.get('ano', ano_atual, type=int)
+    mes_inicial = request.args.get('mes_inicial', type=int)
+    mes_final = request.args.get('mes_final', type=int)
     
     try:
-        # Calcular dados reais do banco de dados
-        fluxo_periodo = calcular_fluxo_caixa_periodo(ano_filtro)
-        despesas_func = calcular_despesas_funcionarios(ano_filtro)
-        impostos = calcular_impostos_sobre_faturamento(ano_filtro)
+        # Calcular dados reais do banco de dados (com filtro de mês se fornecido)
+        fluxo_periodo = calcular_fluxo_caixa_periodo(ano_filtro, mes_inicial, mes_final)
+        despesas_func = calcular_despesas_funcionarios(ano_filtro, mes_inicial, mes_final)
+        impostos = calcular_impostos_sobre_faturamento(ano_filtro, mes_inicial, mes_final)
         agregados = calcular_agregados_vs_faturamento(ano_filtro)
+        movimentacoes = calcular_movimentacoes_periodo(ano_filtro, mes_inicial, mes_final, limit=50)
+        
+        # Definir período para exibição
+        if mes_inicial and mes_final:
+            periodo = f"01/{mes_inicial:02d}/{ano_filtro} a 31/{mes_final:02d}/{ano_filtro}"
+        else:
+            periodo = f'01/01/{ano_filtro} a 31/12/{ano_filtro}'
         
         # Dados consolidados do fluxo com TODOS os atributos esperados pelo template
         fluxo = {
-            'periodo': f'01/01/{ano_filtro} a 31/12/{ano_filtro}',
+            'periodo': periodo,
             'saldo_anterior': 0,  # TODO: Buscar saldo inicial do período
             'total_receitas': fluxo_periodo['total_entradas'],
             'total_despesas': fluxo_periodo['total_saidas'],
@@ -132,7 +142,7 @@ def fluxo_caixa():
             'saidas_periodo': fluxo_periodo['total_saidas'],
             'saldo_final': fluxo_periodo['geracao_caixa'],
             'geracao_caixa': fluxo_periodo['geracao_caixa'],
-            'movimentacoes': [],  # TODO: Buscar movimentações detalhadas
+            'movimentacoes': movimentacoes,
             'bancos': [],  # TODO: Buscar saldo dos bancos
             'comentarios': ''  # Comentários opcionais
         }
@@ -207,6 +217,8 @@ def fluxo_caixa():
         agregados=agregados,
         ano_filtro=ano_filtro,
         ano_atual=ano_atual,
+        mes_inicial_filtro=mes_inicial,
+        mes_final_filtro=mes_final,
         module="financeiro",
         active_page="fluxo_caixa"
     )

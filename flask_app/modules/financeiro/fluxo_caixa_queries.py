@@ -18,7 +18,7 @@ MESES_PT = {
 }
 
 
-def calcular_fluxo_caixa_periodo(ano: int, mes: int = None) -> Dict[str, Any]:
+def calcular_fluxo_caixa_periodo(ano: int, mes_inicial: int = None, mes_final: int = None) -> Dict[str, Any]:
     """
     Calcula entradas, saídas e geração de caixa do período.
     Baseado nas métricas do Power BI:
@@ -36,13 +36,18 @@ def calcular_fluxo_caixa_periodo(ano: int, mes: int = None) -> Dict[str, Any]:
     
     Args:
         ano: Ano para análise
-        mes: Mês específico (opcional, None = ano completo)
+        mes_inicial: Mês inicial do período (opcional, None = janeiro)
+        mes_final: Mês final do período (opcional, None = dezembro)
         
     Returns:
         Dict com entradas, saídas, geração de caixa e detalhes mensais
     """
     try:
         supabase = SupabaseClient(schema="cercargo")
+        
+        # Definir range de meses
+        mes_inicio = mes_inicial if mes_inicial else 1
+        mes_fim = mes_final if mes_final else 12
         
         # Buscar dados da tabela dre
         dre_data = supabase.query(
@@ -75,8 +80,8 @@ def calcular_fluxo_caixa_periodo(ano: int, mes: int = None) -> Dict[str, Any]:
             if ano_reg != ano:
                 continue
                 
-            # Filtrar pelo mês se especificado
-            if mes and mes_reg != mes:
+            # Filtrar pelo range de meses
+            if mes_reg < mes_inicio or mes_reg > mes_fim:
                 continue
             
             valor = float(registro.get('valorpago', 0))
@@ -100,10 +105,9 @@ def calcular_fluxo_caixa_periodo(ano: int, mes: int = None) -> Dict[str, Any]:
         geracao_caixa = total_entradas - total_saidas
         
         # Preparar dados mensais para gráfico (formato esperado pelo template)
+        # Incluir apenas os meses dentro do range selecionado
         meses_dados = []
-        for m in range(1, 13):
-            if mes and m != mes:
-                continue
+        for m in range(mes_inicio, mes_fim + 1):
             entradas = entradas_por_mes.get(m, 0)
             saidas = saidas_por_mes.get(m, 0)
             saldo = entradas - saidas
@@ -146,7 +150,8 @@ def calcular_fluxo_caixa_periodo(ano: int, mes: int = None) -> Dict[str, Any]:
         
         return {
             'ano': ano,
-            'mes': mes,
+            'mes_inicial': mes_inicial,
+            'mes_final': mes_final,
             'total_entradas': round(total_entradas, 2),
             'total_saidas': round(total_saidas, 2),
             'geracao_caixa': round(geracao_caixa, 2),
@@ -161,7 +166,8 @@ def calcular_fluxo_caixa_periodo(ano: int, mes: int = None) -> Dict[str, Any]:
         logger.error(f"Erro ao calcular fluxo de caixa: {str(e)}")
         return {
             'ano': ano,
-            'mes': mes,
+            'mes_inicial': mes_inicial,
+            'mes_final': mes_final,
             'total_entradas': 0,
             'total_saidas': 0,
             'geracao_caixa': 0,
@@ -170,7 +176,7 @@ def calcular_fluxo_caixa_periodo(ano: int, mes: int = None) -> Dict[str, Any]:
         }
 
 
-def calcular_despesas_funcionarios(ano: int) -> Dict[str, Any]:
+def calcular_despesas_funcionarios(ano: int, mes_inicial: int = None, mes_final: int = None) -> Dict[str, Any]:
     """
     Calcula despesas com funcionários.
     Baseado na métrica: Desp. Funcionários = SUM(VALOR_PAGO) WHERE CATEGORIA='DESPESAS FUNCIONÁRIO'
@@ -179,12 +185,18 @@ def calcular_despesas_funcionarios(ano: int) -> Dict[str, Any]:
     
     Args:
         ano: Ano para análise
+        mes_inicial: Mês inicial do período (opcional)
+        mes_final: Mês final do período (opcional)
         
     Returns:
         Dict com total e detalhamento mensal
     """
     try:
         supabase = SupabaseClient(schema="cercargo")
+        
+        # Definir range de meses
+        mes_inicio = mes_inicial if mes_inicial else 1
+        mes_fim = mes_final if mes_final else 12
         
         dre_data = supabase.query(
             table="dre",
@@ -211,6 +223,10 @@ def calcular_despesas_funcionarios(ano: int) -> Dict[str, Any]:
             if ano_reg != ano:
                 continue
             
+            # Filtrar pelo range de meses
+            if mes_reg < mes_inicio or mes_reg > mes_fim:
+                continue
+            
             valor = float(registro.get('valorpago', 0))
             conta = registro.get('conta', '') or ''  # CLASSE
             categoria = registro.get('grupocodccdesc', '') or ''  # CATEGORIA
@@ -222,13 +238,13 @@ def calcular_despesas_funcionarios(ano: int) -> Dict[str, Any]:
         
         total_despesas = sum(despesas_por_mes.values())
         
-        # Dados mensais
+        # Dados mensais (apenas os meses do range)
         meses_dados = [
             {
                 'mes': MESES_PT[m],
                 'valor': round(despesas_por_mes.get(m, 0), 2)
             }
-            for m in range(1, 13)
+            for m in range(mes_inicio, mes_fim + 1)
         ]
         
         return {
@@ -253,7 +269,7 @@ def calcular_despesas_funcionarios(ano: int) -> Dict[str, Any]:
         }
 
 
-def calcular_impostos_sobre_faturamento(ano: int) -> Dict[str, Any]:
+def calcular_impostos_sobre_faturamento(ano: int, mes_inicial: int = None, mes_final: int = None) -> Dict[str, Any]:
     """
     Calcula impostos sobre faturamento.
     Baseado na métrica: Total Impostos = SUM(VALOR_PAGO) WHERE CATEGORIA='IMPOSTO SOBRE FATURAMENTO'
@@ -262,12 +278,18 @@ def calcular_impostos_sobre_faturamento(ano: int) -> Dict[str, Any]:
     
     Args:
         ano: Ano para análise
+        mes_inicial: Mês inicial do período (opcional)
+        mes_final: Mês final do período (opcional)
         
     Returns:
         Dict com total de impostos e detalhamento
     """
     try:
         supabase = SupabaseClient(schema="cercargo")
+        
+        # Definir range de meses
+        mes_inicio = mes_inicial if mes_inicial else 1
+        mes_fim = mes_final if mes_final else 12
         
         dre_data = supabase.query(
             table="dre",
@@ -294,6 +316,10 @@ def calcular_impostos_sobre_faturamento(ano: int) -> Dict[str, Any]:
             if ano_reg != ano:
                 continue
             
+            # Filtrar pelo range de meses
+            if mes_reg < mes_inicio or mes_reg > mes_fim:
+                continue
+            
             valor = float(registro.get('valorpago', 0))
             categoria = registro.get('grupocodccdesc', '') or ''  # CATEGORIA
             conta = registro.get('conta', '') or ''  # CLASSE/tipo de imposto
@@ -315,13 +341,13 @@ def calcular_impostos_sobre_faturamento(ano: int) -> Dict[str, Any]:
             
         percentual_impostos = (total_impostos / faturamento_total * 100) if faturamento_total > 0 else 0
         
-        # Dados mensais
+        # Dados mensais (apenas os meses do range)
         meses_dados = [
             {
                 'mes': MESES_PT[m],
                 'valor': round(impostos_por_mes.get(m, 0), 2)
             }
-            for m in range(1, 13)
+            for m in range(mes_inicio, mes_fim + 1)
         ]
         
         return {
@@ -458,3 +484,89 @@ def calcular_agregados_vs_faturamento(ano: int) -> Dict[str, Any]:
             'media_mensal': 0,
             'meses_dados': []
         }
+
+
+def calcular_movimentacoes_periodo(ano: int, mes_inicial: int = None, mes_final: int = None, limit: int = 50) -> List[Dict[str, Any]]:
+    """
+    Busca movimentações detalhadas do período para a tabela de movimentações.
+    
+    Args:
+        ano: Ano para análise
+        mes_inicial: Mês inicial do período (opcional)
+        mes_final: Mês final do período (opcional)
+        limit: Limite de registros a retornar
+        
+    Returns:
+        Lista de movimentações com data, descrição, tipo e valor
+    """
+    try:
+        supabase = SupabaseClient(schema="cercargo")
+        
+        # Definir range de meses
+        mes_inicio = mes_inicial if mes_inicial else 1
+        mes_fim = mes_final if mes_final else 12
+        
+        dre_data = supabase.query(
+            table="dre",
+            select="datapago,valorpago,tipo,grupo,grupocodccdesc,conta",
+            filters={}
+        )
+        
+        movimentacoes = []
+        
+        for registro in dre_data:
+            data_pago = registro.get('datapago')
+            if not data_pago:
+                continue
+            
+            # Extrair ano/mês
+            if isinstance(data_pago, str):
+                ano_reg = int(data_pago[:4])
+                mes_reg = int(data_pago[5:7])
+                data_formatada = data_pago[:10]  # YYYY-MM-DD
+            else:
+                ano_reg = data_pago.year
+                mes_reg = data_pago.month
+                data_formatada = data_pago.strftime('%Y-%m-%d')
+            
+            if ano_reg != ano:
+                continue
+            
+            # Filtrar pelo range de meses
+            if mes_reg < mes_inicio or mes_reg > mes_fim:
+                continue
+            
+            tipo = registro.get('tipo')
+            grupo = registro.get('grupo', '') or ''
+            categoria = registro.get('grupocodccdesc', '') or ''
+            conta = registro.get('conta', '') or ''
+            valor = float(registro.get('valorpago', 0))
+            
+            # Determinar tipo da movimentação (Receita ou Despesa)
+            if tipo == 1 or '(+)RECEBER' in grupo.upper():
+                tipo_mov = 'Receita'
+            else:
+                tipo_mov = 'Despesa'
+            
+            # Montar descrição combinando categoria e conta
+            descricao_parts = []
+            if categoria:
+                descricao_parts.append(categoria)
+            if conta and conta != categoria:
+                descricao_parts.append(conta)
+            descricao = ' - '.join(descricao_parts) if descricao_parts else 'Movimentação'
+            
+            movimentacoes.append({
+                'data': data_formatada,
+                'descricao': descricao,
+                'tipo': tipo_mov,
+                'valor': round(valor, 2)
+            })
+        
+        # Ordenar por data decrescente e limitar
+        movimentacoes.sort(key=lambda x: x['data'], reverse=True)
+        return movimentacoes[:limit]
+        
+    except Exception as e:
+        logger.error(f"Erro ao buscar movimentações: {str(e)}")
+        return []
