@@ -272,15 +272,70 @@ def posicao_financeira():
 
 @financeiro_bp.route("/dre")
 def dre():
-    """Tela de DRE - Demonstração do Resultado do Exercício."""
-    dre = load_json_data("financeiro", "dre.json")
-    
-    return render_template(
-        "financeiro/dre.html",
-        dados=dre,
-        module="financeiro",
-        active_page="dre"
+    """
+    Tela de DRE - Demonstração do Resultado do Exercício.
+    Detalha custos e despesas operacionais e sua relação com o faturamento.
+    """
+    from flask_app.modules.financeiro.dre_queries import (
+        calcular_dre_completo,
+        calcular_despesas_por_categoria_mensal
     )
+    
+    # Ano padrão: ano atual
+    ano_atual = datetime.now().year
+    ano_filtro = request.args.get('ano', ano_atual, type=int)
+    mes_inicial = request.args.get('mes_inicial', type=int)
+    mes_final = request.args.get('mes_final', type=int)
+    
+    try:
+        # Buscar dados reais do banco
+        dre_data = calcular_dre_completo(ano_filtro, mes_inicial, mes_final)
+        despesas_mensais = calcular_despesas_por_categoria_mensal(ano_filtro)
+        
+        # Verificar se há filtros ativos
+        filtro_ativo = mes_inicial is not None or mes_final is not None or ano_filtro != ano_atual
+        
+        return render_template(
+            "financeiro/dre.html",
+            dre_data=dre_data,
+            despesas_mensais=despesas_mensais,
+            ano_filtro=ano_filtro,
+            ano_atual=ano_atual,
+            mes_inicial_filtro=mes_inicial,
+            mes_final_filtro=mes_final,
+            filtro_ativo=filtro_ativo,
+            module="financeiro",
+            active_page="dre"
+        )
+        
+    except Exception as e:
+        logger.error(f"Erro ao carregar DRE: {str(e)}", exc_info=True)
+        # Fallback para estrutura vazia em caso de erro
+        dre_data_fallback = {
+            'total_agregados': 0,
+            'total_faturamento': 0,
+            'perc_agregados': 0,
+            'total_desp_funcionarios': 0,
+            'total_impostos_faturamento': 0,
+            'total_despesas_fixas': 0,
+            'total_despesas_variaveis': 0,
+            'top_categorias': [],
+            'margem_viagens': [],
+            'meses_dados': []
+        }
+        
+        return render_template(
+            "financeiro/dre.html",
+            dre_data=dre_data_fallback,
+            despesas_mensais={},
+            ano_filtro=ano_filtro,
+            ano_atual=ano_atual,
+            mes_inicial_filtro=None,
+            mes_final_filtro=None,
+            filtro_ativo=False,
+            module="financeiro",
+            active_page="dre"
+        )
 
 
 @financeiro_bp.route("/receitas-metas")
