@@ -3,6 +3,7 @@
 {% block title %}Fluxo de Caixa - Portal Cercargo{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skeleton.css') }}">
 <link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro.css') }}">
 <link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/filtro-lateral.css') }}">
 {% endblock %}
@@ -35,7 +36,7 @@
     <!-- KPIs do Fluxo de Caixa com Mini Gráficos -->
     <div class="grid-3 mb-4">
         <!-- KPI 1: Total Entradas -->
-        <div class="kpi-card">
+        <div class="kpi-card skeleton" id="kpiEntradas">
             <div class="kpi-label"><i class="fas fa-arrow-circle-down"></i> Total Entradas</div>
             <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(fluxo.total_receitas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             <div class="kpi-subtitle">Recebimentos do período</div>
@@ -46,7 +47,7 @@
         </div>
 
         <!-- KPI 2: Total Saídas -->
-        <div class="kpi-card">
+        <div class="kpi-card skeleton" id="kpiSaidas">
             <div class="kpi-label"><i class="fas fa-arrow-circle-up"></i> Total Saídas</div>
             <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(fluxo.total_despesas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             <div class="kpi-subtitle">Pagamentos do período</div>
@@ -57,7 +58,7 @@
         </div>
 
         <!-- KPI 3: Geração de Caixa -->
-        <div class="kpi-card">
+        <div class="kpi-card skeleton" id="kpiGeracao">
             <div class="kpi-label"><i class="fas fa-chart-line"></i> Geração de Caixa</div>
             <div class="kpi-value {% if fluxo.geracao_caixa >= 0 %}text-success{% else %}text-danger{% endif %}">
                 R$ {{ "{:,.0f}".format(fluxo.geracao_caixa/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
@@ -99,17 +100,17 @@
     </div>
 
     <!-- Gráfico de Cascata - Lucro Operacional Mensal -->
-    <div class="card mb-4">
+    <div class="card mb-4 skeleton" id="cardWaterfall">
         <h2 class="card-header">
             <i class="fas fa-chart-waterfall"></i> Lucro Operacional Mensal (Cascata)
         </h2>
-        <div class="chart-container" style="height: 420px;">
+        <div class="chart-container skeleton-chart" style="height: 420px;">
             <canvas id="waterfallChart"></canvas>
         </div>
     </div>
 
     <!-- Tabela Detalhada - Lucro por Mês -->
-    <div class="card mb-4">
+    <div class="card mb-4 skeleton" id="cardTabelaLucro">
         <h2 class="card-header">
             <i class="fas fa-table"></i> Análise Detalhada de Lucro por Mês
         </h2>
@@ -772,5 +773,22 @@
             window.location.href = '/financeiro/fluxo-caixa';
         });
     }
+
+    // ========================================
+    // SKELETON LOADING - Remover ao carregar
+    // ========================================
+    window.addEventListener('load', function() {
+        // Remover skeleton de todos os elementos após renderização completa
+        setTimeout(function() {
+            document.querySelectorAll('.skeleton').forEach(function(el) {
+                el.classList.remove('skeleton');
+                el.classList.add('skeleton-loaded');
+            });
+            document.querySelectorAll('.skeleton-chart').forEach(function(el) {
+                el.classList.remove('skeleton-chart');
+            });
+            console.log('✅ Skeleton loading removido - conteúdo de Fluxo de Caixa exibido');
+        }, 100); // Pequeno delay para garantir que gráficos renderizaram
+    });
 </script>
 {% endblock %}

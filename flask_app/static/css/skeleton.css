@@ -1,0 +1,434 @@
+/**
+ * SKELETON LOADING CSS
+ * Sistema de loading states para melhorar feedback visual durante carregamento de dados
+ * 
+ * USO:
+ * 1. Adicionar classe .skeleton ao elemento que deve ter efeito de loading
+ * 2. Quando dados carregarem, remover classe .skeleton via JavaScript
+ * 
+ * EXEMPLO:
+ * <div class="kpi-card skeleton">
+ *   <div class="skeleton-text"></div>
+ *   <div class="skeleton-value"></div>
+ * </div>
+ * 
+ * JavaScript:
+ * document.addEventListener('DOMContentLoaded', function() {
+ *   // Remover skeleton quando tudo carregar
+ *   document.querySelectorAll('.skeleton').forEach(el => el.classList.remove('skeleton'));
+ * });
+ */
+
+/* ========================================
+   ANIMAÇÃO BASE DE SKELETON
+   ======================================== */
+
+@keyframes skeleton-loading {
+    0% {
+        background-position: -200px 0;
+    }
+    100% {
+        background-position: calc(200px + 100%) 0;
+    }
+}
+
+@keyframes skeleton-pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.4;
+    }
+}
+
+/* ========================================
+   CLASSE BASE SKELETON
+   ======================================== */
+
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+        90deg,
+        #f0f0f0 0px,
+        #f8f8f8 40px,
+        #f0f0f0 80px
+    );
+    background-size: 200px 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+
+/* Versão escura para elementos dentro de cards escuros */
+.skeleton.skeleton-dark {
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.05) 0px,
+        rgba(255, 255, 255, 0.1) 40px,
+        rgba(255, 255, 255, 0.05) 80px
+    );
+    background-size: 200px 100%;
+}
+
+/* ========================================
+   SKELETON PARA TEXTOS
+   ======================================== */
+
+.skeleton-text {
+    height: 16px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+    background: linear-gradient(
+        90deg,
+        #e0e0e0 0px,
+        #f0f0f0 40px,
+        #e0e0e0 80px
+    );
+    background-size: 200px 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+
+.skeleton-text.skeleton-text-sm {
+    height: 12px;
+    width: 60%;
+}
+
+.skeleton-text.skeleton-text-md {
+    height: 14px;
+    width: 80%;
+}
+
+.skeleton-text.skeleton-text-lg {
+    height: 20px;
+    width: 90%;
+}
+
+.skeleton-text.skeleton-text-full {
+    width: 100%;
+}
+
+/* ========================================
+   SKELETON PARA KPIs
+   ======================================== */
+
+.skeleton-kpi {
+    min-height: 140px;
+    border-radius: 8px;
+    background: linear-gradient(
+        90deg,
+        #f0f0f0 0px,
+        #f8f8f8 40px,
+        #f0f0f0 80px
+    );
+    background-size: 200px 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+
+.skeleton-kpi-label {
+    height: 16px;
+    width: 60%;
+    margin-bottom: 12px;
+    border-radius: 4px;
+    background: #e0e0e0;
+}
+
+.skeleton-kpi-value {
+    height: 36px;
+    width: 80%;
+    margin-bottom: 8px;
+    border-radius: 4px;
+    background: #d0d0d0;
+}
+
+.skeleton-kpi-subtitle {
+    height: 12px;
+    width: 50%;
+    border-radius: 4px;
+    background: #e8e8e8;
+}
+
+/* ========================================
+   SKELETON PARA CARDS
+   ======================================== */
+
+.skeleton-card {
+    min-height: 200px;
+    border-radius: 8px;
+    padding: 20px;
+    background: #f8f8f8;
+}
+
+.skeleton-card-header {
+    height: 24px;
+    width: 40%;
+    margin-bottom: 16px;
+    border-radius: 4px;
+    background: linear-gradient(
+        90deg,
+        #e0e0e0 0px,
+        #f0f0f0 40px,
+        #e0e0e0 80px
+    );
+    background-size: 200px 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+
+.skeleton-card-content {
+    height: 150px;
+    border-radius: 4px;
+    background: linear-gradient(
+        90deg,
+        #e8e8e8 0px,
+        #f4f4f4 40px,
+        #e8e8e8 80px
+    );
+    background-size: 200px 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+
+/* ========================================
+   SKELETON PARA TABELAS
+   ======================================== */
+
+.skeleton-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.skeleton-table-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 12px;
+    background: #f8f8f8;
+    border-radius: 4px;
+}
+
+.skeleton-table-cell {
+    height: 16px;
+    flex: 1;
+    border-radius: 4px;
+    background: linear-gradient(
+        90deg,
+        #e0e0e0 0px,
+        #f0f0f0 40px,
+        #e0e0e0 80px
+    );
+    background-size: 200px 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+
+.skeleton-table-cell:first-child {
+    flex: 2;
+}
+
+/* ========================================
+   SKELETON PARA GRÁFICOS
+   ======================================== */
+
+.skeleton-chart {
+    height: 300px;
+    border-radius: 8px;
+    background: linear-gradient(
+        90deg,
+        #f0f0f0 0px,
+        #f8f8f8 40px,
+        #f0f0f0 80px
+    );
+    background-size: 200px 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    padding: 20px;
+    gap: 8px;
+}
+
+.skeleton-chart-bar {
+    width: 40px;
+    background: #d0d0d0;
+    border-radius: 4px 4px 0 0;
+    animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+.skeleton-chart-bar:nth-child(1) { height: 60%; }
+.skeleton-chart-bar:nth-child(2) { height: 80%; }
+.skeleton-chart-bar:nth-child(3) { height: 50%; }
+.skeleton-chart-bar:nth-child(4) { height: 90%; }
+.skeleton-chart-bar:nth-child(5) { height: 70%; }
+.skeleton-chart-bar:nth-child(6) { height: 85%; }
+
+/* ========================================
+   SKELETON PARA SPARKLINES (mini gráficos)
+   ======================================== */
+
+.skeleton-sparkline {
+    height: 40px;
+    border-radius: 4px;
+    background: linear-gradient(
+        90deg,
+        #e8e8e8 0px,
+        #f4f4f4 40px,
+        #e8e8e8 80px
+    );
+    background-size: 200px 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+
+/* ========================================
+   SKELETON PARA BADGES/TAGS
+   ======================================== */
+
+.skeleton-badge {
+    display: inline-block;
+    height: 24px;
+    width: 80px;
+    border-radius: 12px;
+    background: linear-gradient(
+        90deg,
+        #e0e0e0 0px,
+        #f0f0f0 40px,
+        #e0e0e0 80px
+    );
+    background-size: 200px 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+
+/* ========================================
+   SKELETON PARA BOTÕES
+   ======================================== */
+
+.skeleton-button {
+    height: 40px;
+    width: 120px;
+    border-radius: 4px;
+    background: linear-gradient(
+        90deg,
+        #e0e0e0 0px,
+        #f0f0f0 40px,
+        #e0e0e0 80px
+    );
+    background-size: 200px 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+
+/* ========================================
+   ESTADOS DE TRANSIÇÃO
+   ======================================== */
+
+/* Suavizar aparição do conteúdo real */
+.skeleton-loaded {
+    animation: skeleton-fade-in 0.3s ease-in;
+}
+
+@keyframes skeleton-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Ocultar conteúdo real enquanto skeleton está ativo */
+.skeleton * {
+    visibility: hidden !important;
+}
+
+/* Quando skeleton é removido, mostrar conteúdo com animação */
+.skeleton-container.loaded .skeleton {
+    display: none;
+}
+
+.skeleton-container.loaded > * {
+    animation: skeleton-fade-in 0.3s ease-in;
+}
+
+/* ========================================
+   UTILITÁRIOS
+   ======================================== */
+
+/* Container que controla skeleton e conteúdo */
+.skeleton-wrapper {
+    position: relative;
+}
+
+.skeleton-wrapper .skeleton-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.skeleton-wrapper.loaded .skeleton-overlay {
+    display: none;
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media (max-width: 768px) {
+    .skeleton-chart {
+        height: 200px;
+    }
+    
+    .skeleton-kpi {
+        min-height: 120px;
+    }
+    
+    .skeleton-card {
+        min-height: 150px;
+    }
+}
+
+/* ========================================
+   ACESSIBILIDADE
+   ======================================== */
+
+/* Reduzir animações para usuários com preferência de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+    .skeleton,
+    .skeleton-text,
+    .skeleton-chart-bar,
+    .skeleton-card-header,
+    .skeleton-card-content,
+    .skeleton-table-cell,
+    .skeleton-badge,
+    .skeleton-button {
+        animation: skeleton-pulse 2s ease-in-out infinite;
+    }
+}
+
+/* ========================================
+   VARIAÇÕES DE COR
+   ======================================== */
+
+/* Skeleton com tema claro (padrão) */
+.skeleton-light {
+    background: linear-gradient(
+        90deg,
+        #f5f5f5 0px,
+        #ffffff 40px,
+        #f5f5f5 80px
+    );
+    background-size: 200px 100%;
+}
+
+/* Skeleton com tema escuro */
+.skeleton-dark {
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.08) 40px,
+        rgba(255, 255, 255, 0.03) 80px
+    );
+    background-size: 200px 100%;
+}

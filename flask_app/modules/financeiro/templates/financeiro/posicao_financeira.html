@@ -3,144 +3,158 @@
 {% block title %}Posição Financeira - Portal Cercargo{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skeleton.css') }}">
 <link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro.css') }}">
-<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/filtro-lateral.css') }}">
 {% endblock %}
 
 {% block content %}
 <div class="content-wrapper">
-    <!-- Título e Botão de Filtro -->
-    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <!-- Título -->
+    <div class="page-header">
         <div>
             <h1><i class="fas fa-balance-scale"></i> Posição Financeira</h1>
-            <p class="subtitle">Visão consolidada de caixa, contas a pagar e receber - {{ receber.data_base }}</p>
+            <p class="subtitle">Foto instantânea da saúde financeira - Atualizado em tempo real</p>
         </div>
-        <button id="btnOpenFilters" class="btn-open-filters">
-            <i class="fas fa-filter"></i> Filtros
-            <span id="filterBadge" class="filter-badge" style="display: none;">0</span>
-        </button>
     </div>
 
-    <!-- KPIs de Posição Financeira -->
+    <!-- KPIs Principais -->
     <div class="grid-4 mb-4">
-        <!-- KPI 1: Saldo em Bancos -->
-        <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-university"></i> Saldo em Bancos</div>
-            <div class="kpi-value text-primary">R$ {{ "{:,.0f}".format(fluxo.saldo_atual/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">{{ fluxo.bancos|length }} contas bancárias</div>
+        <!-- KPI 1: Saldo das Contas -->
+        <div class="kpi-card skeleton" id="kpiSaldoContas">
+            <div class="kpi-label"><i class="fas fa-university"></i> Saldo das Contas</div>
+            <div class="kpi-value text-primary">R$ {{ "{:,.0f}".format(posicao.saldo_contas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">Saldos bancários</div>
         </div>
 
-        <!-- KPI 2: Contas a Receber -->
-        <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-file-invoice-dollar"></i> Contas a Receber</div>
-            <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(receber.totais.total/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Vencido: R$ {{ "{:,.0f}".format(receber.totais.vencido/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+        <!-- KPI 2: Total a Receber -->
+        <div class="kpi-card skeleton" id="kpiReceber">
+            <div class="kpi-label"><i class="fas fa-arrow-down"></i> Total a Receber</div>
+            <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(posicao.total_receber/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">
+                Vencido: R$ {{ "{:,.0f}".format(posicao.total_receber_vencido/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+            </div>
         </div>
 
-        <!-- KPI 3: Contas a Pagar -->
-        <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-credit-card"></i> Contas a Pagar</div>
-            <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(pagar.totais.total/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Vencido: R$ {{ "{:,.0f}".format(pagar.totais.vencido/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+        <!-- KPI 3: Total a Pagar -->
+        <div class="kpi-card skeleton" id="kpiPagar">
+            <div class="kpi-label"><i class="fas fa-arrow-up"></i> Total a Pagar</div>
+            <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(posicao.total_pagar/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">
+                Vencido: R$ {{ "{:,.0f}".format(posicao.total_pagar_vencido/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+            </div>
         </div>
 
         <!-- KPI 4: Saldo Cercargo -->
-        {% set saldo_cercargo = fluxo.saldo_atual + receber.totais.total %}
-        <div class="kpi-card" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(37, 99, 235, 0.1) 100%); border: 2px solid var(--primary-color);">
+        <div class="kpi-card skeleton" id="kpiSaldoCercargo" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(37, 99, 235, 0.1) 100%); border: 2px solid var(--primary-color);">
             <div class="kpi-label"><i class="fas fa-calculator"></i> Saldo Cercargo</div>
-            <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(saldo_cercargo/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(posicao.saldo_cercargo/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             <div class="kpi-subtitle">Caixa + A Receber</div>
         </div>
     </div>
 
+    <!-- Indicadores de Gestão -->
+    <div class="grid-3 mb-4">
+        <!-- Indicador de Inadimplência -->
+        <div class="kpi-card skeleton" id="kpiInadimplencia">
+            <div class="kpi-label"><i class="fas fa-exclamation-triangle"></i> Taxa de Inadimplência</div>
+            <div class="kpi-value" style="color: {% if posicao.inadimplencia_perc > 10 %}var(--danger-color){% elif posicao.inadimplencia_perc > 5 %}var(--warning-color){% else %}var(--success-color){% endif %};">
+                {{ "%.1f"|format(posicao.inadimplencia_perc) }}%
+            </div>
+            <div class="kpi-subtitle">Títulos vencidos / Total a receber</div>
+        </div>
+
+        <!-- PMR - Prazo Médio de Recebimento -->
+        <div class="kpi-card skeleton" id="kpiPMR">
+            <div class="kpi-label"><i class="fas fa-calendar-check"></i> PMR</div>
+            <div class="kpi-value text-info">{{ posicao.pmr }} dias</div>
+            <div class="kpi-subtitle">Prazo Médio de Recebimento</div>
+        </div>
+
+        <!-- PMP - Prazo Médio de Pagamento -->
+        <div class="kpi-card skeleton" id="kpiPMP">
+            <div class="kpi-label"><i class="fas fa-calendar-times"></i> PMP</div>
+            <div class="kpi-value text-warning">{{ posicao.pmp }} dias</div>
+            <div class="kpi-subtitle">Prazo Médio de Pagamento</div>
+        </div>
+    </div>
+
     <!-- Aging List - Contas a Receber -->
-    <div class="card mb-4">
+    <div class="card mb-4 skeleton" id="cardAging">
         <h2 class="card-header">
-            <i class="fas fa-hourglass-half"></i> Aging List - Contas a Receber
+            <i class="fas fa-hourglass-half"></i> Aging List - Contas a Receber por Faixa de Atraso
         </h2>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; padding: 1.5rem;">
-            {% for faixa in receber.aging %}
-            <div class="kpi-card" style="border-left: 4px solid {% if 'Vencido' in faixa.faixa or '>' in faixa.faixa %}var(--danger-color){% else %}var(--success-color){% endif %};">
-                <div class="kpi-label">{{ faixa.faixa }}</div>
-                <div class="kpi-value" style="font-size: 1.5rem; {% if 'Vencido' in faixa.faixa %}color: var(--danger-color);{% endif %}">
-                    R$ {{ "{:,.0f}".format(faixa.valor/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
-                </div>
+        <div class="chart-container" style="height: 350px;">
+            <canvas id="agingChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Grid com 2 colunas: Top Inadimplentes + Tabela de Vencidas -->
+    <div class="grid-2 mb-4">
+        <!-- Top 5 Inadimplentes -->
+        <div class="card skeleton" id="cardInadimplentes">
+            <h2 class="card-header">
+                <i class="fas fa-users"></i> Top 5 Maiores Inadimplentes
+            </h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th style="text-align: right;">Valor em Atraso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cliente in posicao.top_inadimplentes %}
+                        <tr>
+                            <td><strong>{{ cliente.cliente }}</strong></td>
+                            <td style="text-align: right; font-weight: 600; color: var(--danger-color);">
+                                R$ {{ "{:,.2f}".format(cliente.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
-            {% endfor %}
         </div>
-    </div>
 
-    <!-- Contas a Receber Detalhadas -->
-    <div class="card mb-4">
-        <h2 class="card-header">
-            <i class="fas fa-list"></i> Contas a Receber - Detalhamento
-        </h2>
-        <div class="table-responsive">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Cliente</th>
-                        <th>Documento</th>
-                        <th>Vencimento</th>
-                        <th style="text-align: right;">Valor</th>
-                        <th style="text-align: center;">Status</th>
-                        <th style="text-align: center;">Dias</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for titulo in receber.titulos %}
-                    <tr>
-                        <td><strong>{{ titulo.cliente }}</strong></td>
-                        <td>{{ titulo.documento }}</td>
-                        <td>{{ titulo.vencimento }}</td>
-                        <td style="text-align: right; font-weight: 600;">R$ {{ "{:,.2f}".format(titulo.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
-                        <td style="text-align: center;">
-                            <span class="badge {% if titulo.status == 'Vencido' %}badge-danger{% else %}badge-success{% endif %}">
-                                {{ titulo.status }}
-                            </span>
-                        </td>
-                        <td style="text-align: center;">
-                            {% if titulo.dias_em_atraso > 0 %}
-                            <span class="text-danger" style="font-weight: 600;">{{ titulo.dias_em_atraso }} dias</span>
-                            {% else %}
-                            <span style="color: #6c757d;">-</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-                <tfoot>
-                    <tr style="background: var(--gray-100); font-weight: 700; border-top: 2px solid var(--border-color);">
-                        <td colspan="3">TOTAL A RECEBER</td>
-                        <td style="text-align: right;">R$ {{ "{:,.2f}".format(receber.totais.total).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
-                        <td colspan="2"></td>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
-    </div>
-
-    <!-- Aging List - Contas a Pagar -->
-    <div class="card mb-4">
-        <h2 class="card-header">
-            <i class="fas fa-clock"></i> Aging List - Contas a Pagar
-        </h2>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; padding: 1.5rem;">
-            {% for faixa in pagar.aging %}
-            <div class="kpi-card" style="border-left: 4px solid {% if 'Vencido' in faixa.faixa or '>' in faixa.faixa %}var(--danger-color){% else %}var(--warning-color){% endif %};">
-                <div class="kpi-label">{{ faixa.faixa }}</div>
-                <div class="kpi-value" style="font-size: 1.5rem; {% if 'Vencido' in faixa.faixa %}color: var(--danger-color);{% endif %}">
-                    R$ {{ "{:,.0f}".format(faixa.valor/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
-                </div>
+        <!-- Contas a Receber Vencidas -->
+        <div class="card skeleton" id="cardReceberVencidas">
+            <h2 class="card-header">
+                <i class="fas fa-exclamation-circle"></i> Contas a Receber Vencidas ({{ posicao.qtd_receber_vencido }})
+            </h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th style="text-align: right;">Valor</th>
+                            <th style="text-align: center;">Vencimento</th>
+                            <th style="text-align: center;">Atraso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for titulo in posicao.contas_receber_vencidas %}
+                        <tr>
+                            <td><strong>{{ titulo.cliente }}</strong></td>
+                            <td style="text-align: right; font-weight: 600;">
+                                R$ {{ "{:,.2f}".format(titulo.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                            </td>
+                            <td style="text-align: center;">{{ titulo.vencimento }}</td>
+                            <td style="text-align: center;">
+                                <span class="badge badge-danger">{{ titulo.dias_atraso }} dias</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
-            {% endfor %}
         </div>
     </div>
 
-    <!-- Contas a Pagar Detalhadas -->
-    <div class="card mb-4">
+    <!-- Contas a Pagar - Próximos Vencimentos -->
+    <div class="card mb-4 skeleton" id="cardPagarProximos">
         <h2 class="card-header">
-            <i class="fas fa-list-alt"></i> Contas a Pagar - Detalhamento
+            <i class="fas fa-calendar-alt"></i> Contas a Pagar - Próximos 30 Dias ({{ posicao.qtd_pagar_proximo }})
         </h2>
         <div class="table-responsive">
             <table class="data-table">
@@ -148,172 +162,171 @@
                     <tr>
                         <th>Fornecedor</th>
                         <th>Documento</th>
-                        <th>Vencimento</th>
                         <th style="text-align: right;">Valor</th>
+                        <th style="text-align: center;">Vencimento</th>
                         <th style="text-align: center;">Status</th>
-                        <th style="text-align: center;">Dias</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for titulo in pagar.titulos %}
+                    {% for titulo in posicao.proximos_vencimentos %}
                     <tr>
                         <td><strong>{{ titulo.fornecedor }}</strong></td>
                         <td>{{ titulo.documento }}</td>
-                        <td>{{ titulo.vencimento }}</td>
-                        <td style="text-align: right; font-weight: 600;">R$ {{ "{:,.2f}".format(titulo.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        <td style="text-align: right; font-weight: 600;">
+                            R$ {{ "{:,.2f}".format(titulo.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        </td>
+                        <td style="text-align: center;">{{ titulo.vencimento }}</td>
                         <td style="text-align: center;">
                             <span class="badge {% if titulo.status == 'Vencido' %}badge-danger{% else %}badge-warning{% endif %}">
                                 {{ titulo.status }}
                             </span>
                         </td>
-                        <td style="text-align: center;">
-                            {% if titulo.dias_em_atraso > 0 %}
-                            <span class="text-danger" style="font-weight: 600;">{{ titulo.dias_em_atraso }} dias</span>
-                            {% else %}
-                            <span style="color: #6c757d;">-</span>
-                            {% endif %}
-                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
-                <tfoot>
-                    <tr style="background: var(--gray-100); font-weight: 700; border-top: 2px solid var(--border-color);">
-                        <td colspan="3">TOTAL A PAGAR</td>
-                        <td style="text-align: right;">R$ {{ "{:,.2f}".format(pagar.totais.total).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
-                        <td colspan="2"></td>
-                    </tr>
-                </tfoot>
             </table>
         </div>
     </div>
 
-    <!-- Indicadores de Saúde Financeira -->
-    <div class="card mb-4">
-        <h2 class="card-header">
-            <i class="fas fa-chart-pie"></i> Indicadores de Saúde Financeira
-        </h2>
-        <div class="grid-3" style="padding: 1.5rem;">
-            {% set inadimplencia = (receber.totais.vencido / receber.totais.total * 100) if receber.totais.total > 0 else 0 %}
-            <div class="kpi-card" style="border-left: 4px solid {% if inadimplencia > 30 %}var(--danger-color){% elif inadimplencia > 15 %}var(--warning-color){% else %}var(--success-color){% endif %};">
-                <div class="kpi-label">Taxa de Inadimplência</div>
-                <div class="kpi-value" style="{% if inadimplencia > 30 %}color: var(--danger-color);{% elif inadimplencia > 15 %}color: var(--warning-color);{% else %}color: var(--success-color);{% endif %}">
-                    {{ "%.1f"|format(inadimplencia) }}%
+    <!-- Projeção de Fluxo de Caixa -->
+    <div class="grid-2 mb-4">
+        <!-- Projeção 30 dias -->
+        <div class="card skeleton" id="cardFluxo30d">
+            <h2 class="card-header">
+                <i class="fas fa-chart-line"></i> Fluxo Projetado - 30 Dias
+            </h2>
+            <div style="padding: 1.5rem;">
+                <div class="kpi-card" style="border-left: 4px solid var(--success-color); margin-bottom: 1rem;">
+                    <div class="kpi-label">Entradas Previstas</div>
+                    <div class="kpi-value text-success">
+                        R$ {{ "{:,.0f}".format(fluxo_30d.total_entradas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                    </div>
                 </div>
-            </div>
-
-            {% set liquidez = (saldo_cercargo / pagar.totais.total) if pagar.totais.total > 0 else 0 %}
-            <div class="kpi-card" style="border-left: 4px solid {% if liquidez >= 1.5 %}var(--success-color){% elif liquidez >= 1 %}var(--warning-color){% else %}var(--danger-color){% endif %};">
-                <div class="kpi-label">Índice de Liquidez</div>
-                <div class="kpi-value" style="{% if liquidez >= 1.5 %}color: var(--success-color);{% elif liquidez >= 1 %}color: var(--warning-color);{% else %}color: var(--danger-color);{% endif %}">
-                    {{ "%.2f"|format(liquidez) }}x
+                <div class="kpi-card" style="border-left: 4px solid var(--danger-color); margin-bottom: 1rem;">
+                    <div class="kpi-label">Saídas Previstas</div>
+                    <div class="kpi-value text-danger">
+                        R$ {{ "{:,.0f}".format(fluxo_30d.total_saidas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                    </div>
                 </div>
-            </div>
-
-            {% set capital_giro = saldo_cercargo - pagar.totais.total %}
-            <div class="kpi-card" style="border-left: 4px solid {% if capital_giro > 0 %}var(--success-color){% else %}var(--danger-color){% endif %};">
-                <div class="kpi-label">Capital de Giro</div>
-                <div class="kpi-value" style="{% if capital_giro > 0 %}color: var(--success-color);{% else %}color: var(--danger-color);{% endif %}">
-                    R$ {{ "{:,.0f}".format(capital_giro/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                <div class="kpi-card" style="border-left: 4px solid var(--primary-color); background: rgba(37, 99, 235, 0.05);">
+                    <div class="kpi-label">Saldo Projetado</div>
+                    <div class="kpi-value {% if fluxo_30d.saldo_projetado >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        R$ {{ "{:,.0f}".format(fluxo_30d.saldo_projetado/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
 
-<!-- Sidebar de Filtros -->
-<div id="filterOverlay" class="filter-overlay"></div>
-<div id="filterSidebar" class="filter-sidebar">
-    <div class="filter-header">
-        <h3><i class="fas fa-filter"></i> Filtros Avançados</h3>
-        <button id="btnCloseFilters" class="btn-close-filters">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-    
-    <div class="filter-content">
-        <form id="formFiltros">
-            <!-- Filtros de Período -->
-            <div class="filter-group">
-                <h4><i class="fas fa-calendar-alt"></i> Período</h4>
-                <div class="filter-field">
-                    <label>Data Inicial</label>
-                    <input type="date" name="data_inicial" class="filter-input">
+        <!-- Projeção 60 dias -->
+        <div class="card skeleton" id="cardFluxo60d">
+            <h2 class="card-header">
+                <i class="fas fa-chart-line"></i> Fluxo Projetado - 60 Dias
+            </h2>
+            <div style="padding: 1.5rem;">
+                <div class="kpi-card" style="border-left: 4px solid var(--success-color); margin-bottom: 1rem;">
+                    <div class="kpi-label">Entradas Previstas</div>
+                    <div class="kpi-value text-success">
+                        R$ {{ "{:,.0f}".format(fluxo_60d.total_entradas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                    </div>
                 </div>
-                <div class="filter-field">
-                    <label>Data Final</label>
-                    <input type="date" name="data_final" class="filter-input">
+                <div class="kpi-card" style="border-left: 4px solid var(--danger-color); margin-bottom: 1rem;">
+                    <div class="kpi-label">Saídas Previstas</div>
+                    <div class="kpi-value text-danger">
+                        R$ {{ "{:,.0f}".format(fluxo_60d.total_saidas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                    </div>
+                </div>
+                <div class="kpi-card" style="border-left: 4px solid var(--primary-color); background: rgba(37, 99, 235, 0.05);">
+                    <div class="kpi-label">Saldo Projetado</div>
+                    <div class="kpi-value {% if fluxo_60d.saldo_projetado >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        R$ {{ "{:,.0f}".format(fluxo_60d.saldo_projetado/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                    </div>
                 </div>
             </div>
-
-            <!-- Filtros de Status -->
-            <div class="filter-group">
-                <h4><i class="fas fa-check-circle"></i> Status</h4>
-                <div class="filter-field">
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="status" value="vencido" checked>
-                        <span>Vencidos</span>
-                    </label>
-                </div>
-                <div class="filter-field">
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="status" value="vencer" checked>
-                        <span>A Vencer</span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Filtros de Valores -->
-            <div class="filter-group">
-                <h4><i class="fas fa-dollar-sign"></i> Faixa de Valores</h4>
-                <div class="filter-field">
-                    <label>Valor Mínimo (R$)</label>
-                    <input type="number" name="valor_min" class="filter-input" placeholder="0,00" step="0.01">
-                </div>
-                <div class="filter-field">
-                    <label>Valor Máximo (R$)</label>
-                    <input type="number" name="valor_max" class="filter-input" placeholder="0,00" step="0.01">
-                </div>
-            </div>
-
-            <!-- Filtros de Tipo -->
-            <div class="filter-group">
-                <h4><i class="fas fa-list"></i> Tipo</h4>
-                <div class="filter-field">
-                    <label class="filter-radio">
-                        <input type="radio" name="tipo" value="todos" checked>
-                        <span>Todos</span>
-                    </label>
-                </div>
-                <div class="filter-field">
-                    <label class="filter-radio">
-                        <input type="radio" name="tipo" value="receber">
-                        <span>Apenas A Receber</span>
-                    </label>
-                </div>
-                <div class="filter-field">
-                    <label class="filter-radio">
-                        <input type="radio" name="tipo" value="pagar">
-                        <span>Apenas A Pagar</span>
-                    </label>
-                </div>
-            </div>
-        </form>
-    </div>
-
-    <div class="filter-footer">
-        <button id="btnClearFilters" class="btn-clear">
-            <i class="fas fa-eraser"></i> Limpar
-        </button>
-        <button id="btnApplyFilters" class="btn-apply">
-            <i class="fas fa-check"></i> Aplicar
-        </button>
+        </div>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{{ url_for('financeiro.static', filename='js/filtro-lateral.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
-    console.log('Posição Financeira carregada');
+    // ========================================
+    // AGING LIST - Gráfico de Barras
+    // ========================================
+    const agingCtx = document.getElementById('agingChart');
+    if (agingCtx) {
+        const agingData = {
+            labels: ['A Vencer', 'Vencido 0-15d', 'Vencido 16-30d', 'Vencido 31-60d', 'Vencido +60d'],
+            datasets: [{
+                label: 'Valor (R$ mil)',
+                data: [
+                    {{ posicao.aging_receber.a_vencer / 1000 }},
+                    {{ posicao.aging_receber.vencido_0_15 / 1000 }},
+                    {{ posicao.aging_receber.vencido_16_30 / 1000 }},
+                    {{ posicao.aging_receber.vencido_31_60 / 1000 }},
+                    {{ posicao.aging_receber.vencido_60_plus / 1000 }}
+                ],
+                backgroundColor: [
+                    'rgba(40, 167, 69, 0.7)',   // A Vencer - Verde
+                    'rgba(255, 193, 7, 0.7)',   // 0-15 - Amarelo
+                    'rgba(255, 152, 0, 0.7)',   // 16-30 - Laranja
+                    'rgba(244, 67, 54, 0.7)',   // 31-60 - Vermelho claro
+                    'rgba(220, 53, 69, 0.9)'    // +60 - Vermelho escuro
+                ],
+                borderColor: [
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(255, 152, 0, 1)',
+                    'rgba(244, 67, 54, 1)',
+                    'rgba(220, 53, 69, 1)'
+                ],
+                borderWidth: 2
+            }]
+        };
+
+        new Chart(agingCtx, {
+            type: 'bar',
+            data: agingData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'R$ ' + context.parsed.y.toFixed(0) + 'k';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'R$ ' + value + 'k';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // ========================================
+    // SKELETON LOADING - Remover ao carregar
+    // ========================================
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            document.querySelectorAll('.skeleton').forEach(function(el) {
+                el.classList.remove('skeleton');
+                el.classList.add('skeleton-loaded');
+            });
+            console.log('✅ Skeleton loading removido - Posição Financeira exibida');
+        }, 100);
+    });
 </script>
 {% endblock %}

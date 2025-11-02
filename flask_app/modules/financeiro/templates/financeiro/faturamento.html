@@ -3,6 +3,7 @@
 {% block title %}Faturamento - Portal Cercargo{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skeleton.css') }}">
 <link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro.css') }}">
 <link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/filtro-lateral.css') }}">
 {% endblock %}
@@ -20,7 +21,7 @@
     <!-- Cartões KPIs com Mini Gráficos Sparkline -->
     <div class="grid-4 mb-4">
         <!-- KPI 1: Meta Anual -->
-        <div class="kpi-card">
+        <div class="kpi-card skeleton" id="kpi1">
             <div class="kpi-label"><i class="fas fa-bullseye"></i> Meta Anual {{ ano_filtro }}</div>
             <div class="kpi-value text-primary">{{ metas.percentual_atingimento }}%</div>
             <div class="kpi-subtitle">
@@ -34,7 +35,7 @@
         </div>
 
         <!-- KPI 2: Faturamento Mês Atual vs Anterior -->
-        <div class="kpi-card">
+        <div class="kpi-card skeleton" id="kpi2">
             <div class="kpi-label"><i class="fas fa-calendar-check"></i> {{ kpis.mes_atual.nome }}</div>
             <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(kpis.mes_atual.valor/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             <div class="kpi-subtitle">
@@ -56,7 +57,7 @@
         </div>
 
         <!-- KPI 3: Melhor Mês do Ano -->
-        <div class="kpi-card">
+        <div class="kpi-card skeleton" id="kpi3">
             <div class="kpi-label"><i class="fas fa-trophy"></i> Melhor Mês</div>
             <div class="kpi-value" style="color: var(--warning-color);">{{ kpis.melhor_mes.nome }}</div>
             <div class="kpi-subtitle">
@@ -66,7 +67,7 @@
         </div>
 
         <!-- KPI 4: Média Mensal -->
-        <div class="kpi-card">
+        <div class="kpi-card skeleton" id="kpi4">
             <div class="kpi-label"><i class="fas fa-chart-bar"></i> Média Mensal</div>
             <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(kpis.media_mensal/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             <div class="kpi-subtitle">
@@ -80,13 +81,13 @@
         <!-- Gráfico de Performance Mensal -->
         <div class="card">
             <h2 class="card-header"><i class="fas fa-chart-bar"></i> Performance Mensal - Meta vs. Realizado</h2>
-            <div class="chart-container">
+            <div class="chart-container skeleton-chart" id="chartPerformance">
                 <canvas id="performanceChart"></canvas>
             </div>
         </div>
 
         <!-- Mini Tabela de Top Meses -->
-        <div class="card">
+        <div class="card skeleton" id="cardTopMeses">
             <h2 class="card-header"><i class="fas fa-trophy"></i> Melhores Meses (2025)</h2>
             <div class="table-responsive">
                 <table class="data-table">
@@ -790,6 +791,23 @@
     } else {
         console.warn('⚠️ Elemento servicosMensalChart não encontrado');
     }
+
+    // ========================================
+    // SKELETON LOADING - Remover ao carregar
+    // ========================================
+    window.addEventListener('load', function() {
+        // Remover skeleton de todos os elementos após renderização completa
+        setTimeout(function() {
+            document.querySelectorAll('.skeleton').forEach(function(el) {
+                el.classList.remove('skeleton');
+                el.classList.add('skeleton-loaded');
+            });
+            document.querySelectorAll('.skeleton-chart').forEach(function(el) {
+                el.classList.remove('skeleton-chart');
+            });
+            console.log('✅ Skeleton loading removido - conteúdo exibido');
+        }, 100); // Pequeno delay para garantir que gráficos renderizaram
+    });
 </script>
 {% endblock %}
 

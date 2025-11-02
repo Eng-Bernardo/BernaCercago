@@ -226,19 +226,48 @@ def fluxo_caixa():
 
 @financeiro_bp.route("/posicao-financeira")
 def posicao_financeira():
-    """Tela de Posição Financeira - Contas a Pagar e Receber."""
-    receber = load_json_data("financeiro", "contas_receber.json")
-    pagar = load_json_data("financeiro", "contas_pagar.json")
-    fluxo = load_json_data("financeiro", "fluxo_caixa.json")
-    
-    return render_template(
-        "financeiro/posicao_financeira.html",
-        receber=receber,
-        pagar=pagar,
-        fluxo=fluxo,
-        module="financeiro",
-        active_page="posicao_financeira"
+    """
+    Tela de Posição Financeira - Foto instantânea da saúde financeira.
+    Substituição do e-mail manual de sexta-feira com dados em tempo real.
+    """
+    from flask_app.modules.financeiro.posicao_financeira_queries import (
+        calcular_posicao_financeira,
+        calcular_fluxo_projetado
     )
+    
+    try:
+        # Buscar dados reais do banco de dados
+        posicao = calcular_posicao_financeira()
+        fluxo_30d = calcular_fluxo_projetado(dias=30)
+        fluxo_60d = calcular_fluxo_projetado(dias=60)
+        
+        return render_template(
+            "financeiro/posicao_financeira.html",
+            posicao=posicao,
+            fluxo_30d=fluxo_30d,
+            fluxo_60d=fluxo_60d,
+            module="financeiro",
+            active_page="posicao_financeira"
+        )
+        
+    except Exception as e:
+        logger.error(f"Erro ao carregar posição financeira: {str(e)}", exc_info=True)
+        # Fallback para JSON em caso de erro
+        receber = load_json_data("financeiro", "contas_receber.json")
+        pagar = load_json_data("financeiro", "contas_pagar.json")
+        fluxo = load_json_data("financeiro", "fluxo_caixa.json")
+        
+        return render_template(
+            "financeiro/posicao_financeira.html",
+            receber=receber,
+            pagar=pagar,
+            fluxo=fluxo,
+            posicao=None,
+            fluxo_30d=None,
+            fluxo_60d=None,
+            module="financeiro",
+            active_page="posicao_financeira"
+        )
 
 
 @financeiro_bp.route("/dre")
