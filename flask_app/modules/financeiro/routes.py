@@ -338,31 +338,83 @@ def dre():
         )
 
 
-@financeiro_bp.route("/receitas-metas")
-def receitas_metas():
-    """Tela de Receitas vs Metas - Análise de performance."""
-    metas = load_json_data("financeiro", "metas.json")
-    dre = load_json_data("financeiro", "dre.json")
-    
-    return render_template(
-        "financeiro/receitas_metas.html",
-        metas=metas,
-        dre=dre,
-        module="financeiro",
-        active_page="receitas_metas"
-    )
-
-
 @financeiro_bp.route("/despesas-custos")
 def despesas_custos():
-    """Tela de Despesas e Custos - Análise detalhada."""
-    dre = load_json_data("financeiro", "dre.json")
-    despesas = load_json_data("financeiro", "despesas.json")
-    
+    """Tela de Despesas e Custos com dados consolidados do Supabase."""
+    from flask_app.modules.financeiro.despesas_custos_queries import calcular_despesas_custos
+
+    ano_atual = datetime.now().year
+    ano_filtro = request.args.get('ano', ano_atual, type=int)
+
+    mes_inicial = request.args.get('mes_inicial', type=int)
+    mes_final = request.args.get('mes_final', type=int)
+    if mes_inicial and mes_final and mes_inicial > mes_final:
+        mes_inicial, mes_final = mes_final, mes_inicial
+
+    tipos_param = request.args.getlist('tipo_gasto')
+    naturezas_param = request.args.getlist('natureza_gasto')
+    centros_param = request.args.getlist('centro_custo')
+    valor_min = request.args.get('valor_min', type=float)
+    valor_max = request.args.get('valor_max', type=float)
+
+    analytics = calcular_despesas_custos(
+        ano=ano_filtro,
+        mes_inicial=mes_inicial,
+        mes_final=mes_final,
+        tipos=tipos_param,
+        naturezas=naturezas_param,
+        centros=centros_param,
+        valor_min=valor_min,
+        valor_max=valor_max
+    )
+
+    default_tipos = {'custos', 'despesas'}
+    default_naturezas = {'fixos', 'variaveis'}
+
+    filtro_count = 0
+
+    if ano_filtro != ano_atual:
+        filtro_count += 1
+
+    if ('mes_inicial' in request.args or 'mes_final' in request.args):
+        if analytics.get('mes_inicio', 1) != 1 or analytics.get('mes_fim', 12) != 12:
+            filtro_count += 1
+
+    tipos_set = set(tipos_param)
+    if tipos_param and tipos_set != default_tipos:
+        filtro_count += 1
+
+    naturezas_set = set(naturezas_param)
+    if naturezas_param and naturezas_set != default_naturezas:
+        filtro_count += 1
+
+    if centros_param:
+        filtro_count += 1
+
+    if valor_min is not None or valor_max is not None:
+        filtro_count += 1
+
+    filtro_ativo = filtro_count > 0
+
+    anos_disponiveis = [ano_atual, ano_atual - 1, ano_atual - 2]
+    tipos_selecionados = tipos_param if tipos_param else ['custos', 'despesas']
+    naturezas_selecionadas = naturezas_param if naturezas_param else ['fixos', 'variaveis']
+
     return render_template(
         "financeiro/despesas_custos.html",
-        dre=dre,
-        despesas=despesas,
+        analytics=analytics,
+        ano_filtro=ano_filtro,
+        ano_atual=ano_atual,
+        anos_disponiveis=anos_disponiveis,
+        mes_inicial_filtro=mes_inicial or analytics.get('mes_inicio', 1),
+        mes_final_filtro=mes_final or analytics.get('mes_fim', 12),
+        tipos_selecionados=tipos_selecionados,
+        naturezas_selecionadas=naturezas_selecionadas,
+        centros_selecionados=centros_param,
+        valor_min_filtro=valor_min,
+        valor_max_filtro=valor_max,
+        filtro_ativo=filtro_ativo,
+        qtd_filtros=filtro_count,
         module="financeiro",
         active_page="despesas_custos"
     )
