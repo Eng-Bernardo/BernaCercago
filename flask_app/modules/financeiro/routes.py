@@ -344,7 +344,9 @@ def despesas_custos():
     from flask_app.modules.financeiro.despesas_custos_queries import calcular_despesas_custos
 
     ano_atual = datetime.now().year
-    ano_filtro = request.args.get('ano', ano_atual, type=int)
+    # Para dados históricos, usar 2024 como padrão se estamos em 2025 e não há filtro
+    ano_default = 2024 if ano_atual > 2024 else ano_atual
+    ano_filtro = request.args.get('ano', ano_default, type=int)
 
     mes_inicial = request.args.get('mes_inicial', type=int)
     mes_final = request.args.get('mes_final', type=int)
