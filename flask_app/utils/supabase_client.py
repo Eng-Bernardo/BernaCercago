@@ -82,6 +82,39 @@ class SupabaseClient:
             params['limit'] = limit
         
         return self._make_request('GET', table, params=params)
+
+    def select(
+        self,
+        table: str,
+        select: str = "*",
+        filters: Optional[Dict] = None,
+        order: Optional[str] = None,
+        limit: Optional[int] = None,
+        **kwargs
+    ) -> List[Dict]:
+        """Alias de compatibilidade para :meth:`query`.
+
+        Aceita os mesmos parâmetros de ``query`` e também extrai filtros
+        opcionais passados via ``kwargs`` (ex.: ``status="eq.ativo"``).
+        """
+        combined_filters: Dict[str, Any] = {}
+
+        if filters:
+            combined_filters.update(filters)
+
+        for chave, valor in kwargs.items():
+            if chave in {"order", "limit", "select"}:
+                continue
+            if valor is not None:
+                combined_filters[chave] = valor
+
+        return self.query(
+            table=table,
+            select=select,
+            filters=combined_filters or None,
+            order=order or kwargs.get("order"),
+            limit=limit or kwargs.get("limit")
+        )
     
     def insert(self, table: str, data: Dict) -> Dict:
         """Insere um registro na tabela."""

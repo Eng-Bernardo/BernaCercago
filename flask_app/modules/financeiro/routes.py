@@ -424,12 +424,45 @@ def despesas_custos():
 
 @financeiro_bp.route("/motoristas")
 def motoristas():
-    """Tela de Análise de Motoristas - Performance Operacional."""
-    dados = load_json_data("financeiro", "motoristas.json")
+    """Tela de Análise de Motoristas com dados reais do Supabase."""
+    from flask_app.modules.financeiro.motoristas_queries import calcular_analise_motoristas
+    import logging
+    logger = logging.getLogger(__name__)
+
+    ano_param = request.args.get('ano', type=int)
+    mes_inicial = request.args.get('mes_inicial', type=int)
+    mes_final = request.args.get('mes_final', type=int)
     
+    logger.info(f"→ Requisição motoristas: ano={ano_param}, mes_inicial={mes_inicial}, mes_final={mes_final}")
+
+    analise = calcular_analise_motoristas(
+        ano=ano_param,
+        mes_inicial=mes_inicial,
+        mes_final=mes_final
+    )
+    
+    logger.info(f"✓ Análise retornou: {analise['total_viagens']} viagens, R$ {analise['total_faturado']:,.2f}")
+
+    anos_disponiveis = analise.get('anos_disponiveis', [])
+    ano_base = analise.get('ano_base') or (anos_disponiveis[0] if anos_disponiveis else datetime.now().year)
+
+    filtro_count = 0
+    if ano_param and ano_param != ano_base:
+        filtro_count += 1
+    if mes_inicial:
+        filtro_count += 1
+    if mes_final:
+        filtro_count += 1
+
     return render_template(
         "financeiro/motoristas.html",
-        dados=dados,
+        dados=analise,
+        ano_filtro=ano_base,
+        anos_disponiveis=anos_disponiveis,
+        mes_inicial_filtro=mes_inicial,
+        mes_final_filtro=mes_final,
+        filtro_ativo=filtro_count > 0,
+        qtd_filtros=filtro_count,
         module="financeiro",
         active_page="motoristas"
     )
