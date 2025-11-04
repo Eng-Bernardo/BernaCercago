@@ -432,13 +432,15 @@ def motoristas():
     ano_param = request.args.get('ano', type=int)
     mes_inicial = request.args.get('mes_inicial', type=int)
     mes_final = request.args.get('mes_final', type=int)
+    motoristas_param = request.args.getlist('motorista')  # Múltiplos motoristas
     
-    logger.info(f"→ Requisição motoristas: ano={ano_param}, mes_inicial={mes_inicial}, mes_final={mes_final}")
+    logger.info(f"→ Requisição motoristas: ano={ano_param}, mes_inicial={mes_inicial}, mes_final={mes_final}, motoristas={motoristas_param}")
 
     analise = calcular_analise_motoristas(
         ano=ano_param,
         mes_inicial=mes_inicial,
-        mes_final=mes_final
+        mes_final=mes_final,
+        motoristas_filtro=motoristas_param if motoristas_param else None
     )
     
     logger.info(f"✓ Análise retornou: {analise['total_viagens']} viagens, R$ {analise['total_faturado']:,.2f}")
@@ -453,6 +455,8 @@ def motoristas():
         filtro_count += 1
     if mes_final:
         filtro_count += 1
+    if motoristas_param:
+        filtro_count += 1
 
     return render_template(
         "financeiro/motoristas.html",
@@ -461,6 +465,7 @@ def motoristas():
         anos_disponiveis=anos_disponiveis,
         mes_inicial_filtro=mes_inicial,
         mes_final_filtro=mes_final,
+        motoristas_filtro=motoristas_param,
         filtro_ativo=filtro_count > 0,
         qtd_filtros=filtro_count,
         module="financeiro",

@@ -181,7 +181,8 @@ def _carregar_custos_por_contrato(
 def calcular_analise_motoristas(
     ano: Optional[int] = None,
     mes_inicial: Optional[int] = None,
-    mes_final: Optional[int] = None
+    mes_final: Optional[int] = None,
+    motoristas_filtro: Optional[List[str]] = None
 ) -> Dict[str, Any]:
     """Gera os indicadores da tela de motoristas."""
     try:
@@ -264,6 +265,14 @@ def calcular_analise_motoristas(
     ]
     
     logger.info(f"✓ {len(registros_filtrados)} registros após filtro de meses {mes_inicio}-{mes_fim}")
+
+    # Aplicar filtro de motoristas se especificado
+    if motoristas_filtro:
+        registros_filtrados = [
+            registro for registro in registros_filtrados
+            if registro["proprietario"] in motoristas_filtro
+        ]
+        logger.info(f"✓ {len(registros_filtrados)} registros após filtro de motoristas: {motoristas_filtro}")
 
     if not registros_filtrados:
         # fallback para o ano completo
