@@ -159,7 +159,19 @@
 
         <!-- Margem por Motorista -->
         <div class="card">
-            <h2 class="card-header"><i class="fas fa-percent"></i> Margem por Motorista</h2>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid var(--border-color);">
+                <h2 class="card-header" style="margin: 0;"><i class="fas fa-percent"></i> Margem por Motorista</h2>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 0.85rem; color: var(--text-secondary);">Positivos</span>
+                    <label style="position: relative; display: inline-block; width: 50px; height: 24px;">
+                        <input type="checkbox" id="toggleMargemNegativa" style="opacity: 0; width: 0; height: 0;">
+                        <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--gray-300); border-radius: 24px; transition: 0.3s; display: flex; align-items: center;">
+                            <span style="content: ''; position: absolute; height: 20px; width: 20px; left: 2px; bottom: 2px; background-color: white; border-radius: 50%; transition: 0.3s;"></span>
+                        </span>
+                    </label>
+                    <span style="font-size: 0.85rem; color: var(--text-secondary);">Negativos</span>
+                </div>
+            </div>
             <div style="padding: 15px; height: 440px;">
                 <canvas id="margemChart"></canvas>
             </div>
@@ -573,26 +585,49 @@
         });
     }
 
-    // Gráfico de Margem - Melhorado com faixas de margem mais visíveis
+    // Gráfico de Margem - Ordenado (maior para menor) com toggle negativos
+    let margemChart = null;
     const margemCtx = document.getElementById('margemChart');
-    if (margemCtx) {
-        const topMargem = agregadosData.slice(0, 10);
+    let mostrarMargensNegativas = false;
+    
+    function renderizarMargemChart() {
+        // Filtrar agregados e separar positivos de negativos
+        let margemData = agregadosData.filter(m => m.margem_percentual !== null && m.margem_percentual !== undefined);
         
-        new Chart(margemCtx, {
+        if (mostrarMargensNegativas) {
+            // Mostrar apenas negativos, ordenados do menor para o maior (visualmente de cima para baixo)
+            margemData = margemData
+                .filter(m => m.margem_percentual < 0)
+                .sort((a, b) => a.margem_percentual - b.margem_percentual)
+                .slice(0, 10);
+        } else {
+            // Mostrar apenas positivos, ordenados do maior para o menor
+            margemData = margemData
+                .filter(m => m.margem_percentual >= 0)
+                .sort((a, b) => b.margem_percentual - a.margem_percentual)
+                .slice(0, 10);
+        }
+        
+        if (margemChart) {
+            margemChart.destroy();
+        }
+        
+        margemChart = new Chart(margemCtx, {
             type: 'bar',
             data: {
-                labels: topMargem.map(m => m.nome.split(' ')[0]),
+                labels: margemData.map(m => m.nome.split(' ')[0]),
                 datasets: [{
                     label: 'Margem',
-                    data: topMargem.map(m => m.margem_percentual ?? 0),
-                    backgroundColor: topMargem.map(m => {
+                    data: margemData.map(m => m.margem_percentual ?? 0),
+                    backgroundColor: margemData.map(m => {
                         const valor = m.margem_percentual ?? 0;
                         if (valor >= 58) return 'rgba(16, 185, 129, 0.7)';
                         if (valor >= 56) return 'rgba(59, 130, 246, 0.7)';
                         if (valor >= 54) return 'rgba(245, 158, 11, 0.7)';
-                        return 'rgba(239, 68, 68, 0.7)';
-                    }
-                    ),
+                        if (valor >= 0) return 'rgba(239, 68, 68, 0.7)';
+                        // Negativos em vermelho mais escuro
+                        return 'rgba(220, 38, 38, 0.8)';
+                    }),
                     borderWidth: 0,
                     borderRadius: 4,
                     barThickness: 'flex',
@@ -625,7 +660,8 @@
                 scales: {
                     x: {
                         beginAtZero: true,
-                        suggestedMax: Math.max(...topMargem.map(m => m.margem_percentual ?? 0)) + 5,
+                        suggestedMax: Math.max(...margemData.map(m => m.margem_percentual ?? 0)) + 5,
+                        suggestedMin: mostrarMargensNegativas ? Math.min(...margemData.map(m => m.margem_percentual ?? 0)) - 5 : 0,
                         ticks: {
                             callback: function(value) {
                                 return value + '%';
@@ -641,6 +677,31 @@
                 }
             }
         });
+    }
+    
+    // Toggle para negativos
+    const toggleMargemNegativa = document.getElementById('toggleMargemNegativa');
+    if (toggleMargemNegativa) {
+        toggleMargemNegativa.addEventListener('change', function() {
+            mostrarMargensNegativas = this.checked;
+            // Animar o toggle
+            const span = this.nextElementSibling;
+            if (span && span.querySelector('span')) {
+                const circle = span.querySelector('span');
+                if (this.checked) {
+                    circle.style.left = '28px';
+                    span.style.backgroundColor = 'rgba(16, 185, 129, 0.7)';
+                } else {
+                    circle.style.left = '2px';
+                    span.style.backgroundColor = 'var(--gray-300)';
+                }
+            }
+            renderizarMargemChart();
+        });
+    }
+    
+    if (margemCtx) {
+        renderizarMargemChart();
     }
 
     // Gráfico de Evolução Mensal - Compacto
