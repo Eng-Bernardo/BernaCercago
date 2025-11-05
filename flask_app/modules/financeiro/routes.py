@@ -771,3 +771,29 @@ def api_metas_delete(meta_id):
             'success': False,
             'error': str(e)
         }), 500
+
+
+@financeiro_bp.route("/exportar-bases")
+def exportar_bases():
+    """Seção de Exportar Bases - Em desenvolvimento.
+    
+    Esta seção permitirá a exportação de dados financeiros em diversos formatos:
+    - Excel (.xlsx)
+    - CSV
+    - PDF
+    - JSON
+    
+    Bases disponíveis para exportação:
+    - Contas a Receber
+    - Contas a Pagar
+    - DRE (Demonstrativo de Resultados)
+    - Fluxo de Caixa
+    - Faturamento
+    - Metas
+    """
+    return render_template(
+        "financeiro/exportar_bases.html",
+        module="financeiro",
+        active_page="exportar_bases"
+    )
+
