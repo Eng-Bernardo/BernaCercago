@@ -17,7 +17,7 @@ from typing import Any, Dict, Optional, Sequence, Tuple
 import logging
 import unicodedata
 
-from flask_app.utils.supabase_client import SupabaseClient
+from utils.supabase_client import SupabaseClient
 
 logger = logging.getLogger(__name__)
 

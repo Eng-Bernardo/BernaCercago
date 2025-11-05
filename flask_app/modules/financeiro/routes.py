@@ -1,8 +1,8 @@
 """Rotas do módulo Financeiro."""
 
 from flask import render_template, request, jsonify
-from flask_app.utils.data_loader import load_json_data
-from flask_app.utils.supabase_client import SupabaseClient
+from utils.data_loader import load_json_data
+from utils.supabase_client import SupabaseClient
 from . import financeiro_bp
 from datetime import datetime
 from collections import defaultdict
@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 @financeiro_bp.route("/dashboard")
 def dashboard():
     """Dashboard Executivo Financeiro - Visão consolidada estratégica."""
-    from flask_app.modules.financeiro.financeiro_queries import consolidar_dados_executivo
+    from modules.financeiro.financeiro_queries import consolidar_dados_executivo
     
     # Ano padrão: None para pegar o ano com mais dados
     ano_atual = datetime.now().year
@@ -56,7 +56,7 @@ def dashboard():
 @financeiro_bp.route("/faturamento")
 def faturamento():
     """Tela de Faturamento - Análise de receitas e metas."""
-    from flask_app.modules.financeiro.financeiro_queries import consolidar_dados_executivo
+    from modules.financeiro.financeiro_queries import consolidar_dados_executivo
     
     # Ano padrão: ano atual
     ano_atual = datetime.now().year
@@ -219,7 +219,7 @@ def faturamento():
 @financeiro_bp.route("/fluxo-caixa")
 def fluxo_caixa():
     """Tela de Fluxo de Caixa - Análise de entradas e saídas."""
-    from flask_app.modules.financeiro.fluxo_caixa_queries import (
+    from modules.financeiro.fluxo_caixa_queries import (
         calcular_fluxo_caixa_periodo,
         calcular_despesas_funcionarios,
         calcular_impostos_sobre_faturamento,
@@ -346,7 +346,7 @@ def posicao_financeira():
     Tela de Posição Financeira - Foto instantânea da saúde financeira.
     Substituição do e-mail manual de sexta-feira com dados em tempo real.
     """
-    from flask_app.modules.financeiro.posicao_financeira_queries import (
+    from modules.financeiro.posicao_financeira_queries import (
         calcular_posicao_financeira,
         calcular_fluxo_projetado
     )
@@ -392,7 +392,7 @@ def dre():
     Tela de DRE - Demonstração do Resultado do Exercício.
     Detalha custos e despesas operacionais e sua relação com o faturamento.
     """
-    from flask_app.modules.financeiro.dre_queries import (
+    from modules.financeiro.dre_queries import (
         calcular_dre_completo,
         calcular_despesas_por_categoria_mensal
     )
@@ -457,7 +457,7 @@ def dre():
 @financeiro_bp.route("/despesas-custos")
 def despesas_custos():
     """Tela de Despesas e Custos com dados consolidados do Supabase."""
-    from flask_app.modules.financeiro.despesas_custos_queries import calcular_despesas_custos
+    from modules.financeiro.despesas_custos_queries import calcular_despesas_custos
 
     ano_atual = datetime.now().year
     # Para dados históricos, usar 2024 como padrão se estamos em 2025 e não há filtro
@@ -541,7 +541,7 @@ def despesas_custos():
 @financeiro_bp.route("/motoristas")
 def motoristas():
     """Tela de Análise de Motoristas com dados reais do Supabase."""
-    from flask_app.modules.financeiro.motoristas_queries import calcular_analise_motoristas
+    from modules.financeiro.motoristas_queries import calcular_analise_motoristas
     import logging
     logger = logging.getLogger(__name__)
 

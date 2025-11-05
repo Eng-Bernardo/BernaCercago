@@ -8,7 +8,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from flask_app.utils.supabase_client import SupabaseClient
+from utils.supabase_client import SupabaseClient
 
 logger = logging.getLogger(__name__)
 

@@ -8,7 +8,7 @@ Fontes de Dados:
 - saldo_contas (futuro): Saldos bancários
 """
 
-from flask_app.utils.supabase_client import SupabaseClient
+from utils.supabase_client import SupabaseClient
 from datetime import datetime, timedelta
 from typing import Dict, Any, List
 from collections import defaultdict

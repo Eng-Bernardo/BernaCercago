@@ -9,7 +9,7 @@ Fontes de Dados:
 - pagar_bi: Pagamentos aos agregados
 """
 
-from flask_app.utils.supabase_client import SupabaseClient
+from utils.supabase_client import SupabaseClient
 from datetime import datetime
 from typing import Dict, Any, List
 from collections import defaultdict

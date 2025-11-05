@@ -3,7 +3,7 @@ Funções para cálculos e queries da tela de Fluxo de Caixa.
 Baseado nas métricas do Power BI usando a procedure PRC_DRE_TOTAL_BI.
 """
 
-from flask_app.utils.supabase_client import SupabaseClient
+from utils.supabase_client import SupabaseClient
 from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import Dict, Any, List
@@ -333,7 +333,7 @@ def calcular_impostos_sobre_faturamento(ano: int, mes_inicial: int = None, mes_f
         
         # Buscar faturamento para calcular % impostos/faturamento
         try:
-            from flask_app.modules.financeiro.financeiro_queries import calcular_receitas_realizadas_ano
+            from modules.financeiro.financeiro_queries import calcular_receitas_realizadas_ano
             receitas = calcular_receitas_realizadas_ano(ano)
             faturamento_total = receitas.get('realizado_anual', 0)
         except:

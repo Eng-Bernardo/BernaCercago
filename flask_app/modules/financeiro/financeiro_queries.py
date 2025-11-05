@@ -3,7 +3,7 @@ Funções para consolidação de dados do Dashboard Executivo Financeiro.
 Combina dados de todos os módulos financeiros para visão estratégica.
 """
 
-from flask_app.utils.supabase_client import SupabaseClient
+from utils.supabase_client import SupabaseClient
 from datetime import datetime
 from typing import Dict, Any, List
 from collections import defaultdict
@@ -305,7 +305,7 @@ def consolidar_dados_executivo(ano: int = None) -> Dict[str, Any]:
         # ====================
         # Buscar viagens e performance de motoristas
         try:
-            from flask_app.modules.financeiro.motoristas_queries import calcular_analise_motoristas
+            from modules.financeiro.motoristas_queries import calcular_analise_motoristas
             motoristas_data = calcular_analise_motoristas(ano=ano, mes_inicial=1, mes_final=12, motoristas_filtro=None)
             total_viagens = motoristas_data.get('total_viagens', 0)
             ticket_medio = motoristas_data.get('ticket_medio_global', 0)

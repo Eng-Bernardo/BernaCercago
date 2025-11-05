@@ -2,7 +2,7 @@
 
 from flask import render_template
 
-from flask_app.utils.data_loader import load_json_data
+from utils.data_loader import load_json_data
 
 from . import cadastros_bp
 
