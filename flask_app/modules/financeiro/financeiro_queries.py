@@ -41,18 +41,22 @@ def consolidar_dados_executivo(ano: int = None) -> Dict[str, Any]:
         # ====================
         # 0. DETERMINAR ANO (usar ano com mais dados se não especificado)
         # ====================
-        if ano is None:
-            # Buscar anos disponíveis
-            logger.info("Buscando ano com mais dados disponíveis...")
-            container_sample = supabase.query(
+        # Buscar anos disponíveis usando ORDER BY DESC para pegar registros mais recentes
+        logger.info("Buscando anos disponíveis (registros recentes)...")
+        
+        try:
+            # Buscar registros mais recentes primeiro (ORDER BY emissao DESC)
+            # container_bi tem ~9663 registros, buscar 7000 deve incluir todos os anos relevantes
+            container_recent = supabase.query(
                 table="container_bi",
                 select="emissao",
                 filters={},
-                limit=1000
+                order="emissao.desc",
+                limit=7000
             )
             
             anos_disponiveis = defaultdict(int)
-            for reg in container_sample:
+            for reg in container_recent:
                 emissao = reg.get('emissao')
                 if emissao:
                     try:
@@ -61,15 +65,63 @@ def consolidar_dados_executivo(ano: int = None) -> Dict[str, Any]:
                     except:
                         pass
             
+            logger.info(f"Anos encontrados (amostra recente): {dict(anos_disponiveis)}")
+            
+        except Exception as e:
+            logger.error(f"Erro ao buscar anos: {e}")
+            anos_disponiveis = defaultdict(int)
+        
+        if ano is None:
+            # Auto-detectar melhor ano
             if anos_disponiveis:
-                # Usar ano com mais registros
-                ano = max(anos_disponiveis.items(), key=lambda x: x[1])[0]
-                logger.info(f"Ano selecionado: {ano} ({anos_disponiveis[ano]} registros)")
+                # Priorizar ano mais recente que tenha dados significativos (min 50 registros)
+                # Isso evita pegar anos com apenas alguns registros de teste
+                anos_validos = [(ano_val, count) for ano_val, count in anos_disponiveis.items() if count >= 50]
+                if anos_validos:
+                    # Usar o ano mais recente entre os que têm dados suficientes
+                    ano = max(anos_validos, key=lambda x: x[0])[0]
+                    logger.info(f"Ano selecionado (mais recente com dados): {ano} ({anos_disponiveis[ano]} registros)")
+                else:
+                    # Se nenhum ano tem 50+ registros, usar o que tem mais dados
+                    ano = max(anos_disponiveis.items(), key=lambda x: x[1])[0]
+                    logger.info(f"Ano selecionado (mais dados): {ano} ({anos_disponiveis[ano]} registros)")
             else:
                 ano = datetime.now().year
                 logger.warning(f"Nenhum dado encontrado, usando ano atual: {ano}")
         
         logger.info(f"Consolidando dados executivo para ano: {ano}")
+        
+        # Guardar lista de anos disponíveis para o filtro
+        anos_disponiveis_list = sorted([a for a in anos_disponiveis.keys()], reverse=True) if anos_disponiveis else [ano]
+        
+        # Verificar se o ano tem dados mínimos
+        if ano not in anos_disponiveis or anos_disponiveis[ano] < 10:
+            logger.warning(f"Ano {ano} não tem dados suficientes. Disponíveis: {anos_disponiveis_list}")
+            return {
+                'ano': ano,
+                'anos_disponiveis': anos_disponiveis_list,
+                'periodo': f'Sem dados para {ano}',
+                'kpis': {
+                    'faturamento_total': 0,
+                    'resultado_operacional': 0,
+                    'margem_percentual': 0,
+                    'saldo_caixa': 0,
+                    'contas_receber': 0,
+                    'contas_pagar': 0,
+                    'receber_vencido': 0,
+                    'pagar_vencido': 0,
+                    'indice_liquidez': 0,
+                    'total_viagens': 0,
+                    'ticket_medio': 0
+                },
+                'faturamento_mensal': {'labels': [], 'valores': [], 'custos': []},
+                'margem_mensal': {'labels': [], 'valores': []},
+                'composicao_receita': {'labels': [], 'valores': []},
+                'top_clientes': [],
+                'despesas_categoria': [],
+                'top_motoristas': [],
+                'top_trechos': []
+            }
         
         # ====================
         # 1. FATURAMENTO TOTAL
@@ -375,6 +427,7 @@ def consolidar_dados_executivo(ano: int = None) -> Dict[str, Any]:
         
         return {
             'ano': ano,
+            'anos_disponiveis': anos_disponiveis_list,
             'periodo': f'Janeiro a Dezembro de {ano}',
             
             # KPIs Principais
@@ -430,6 +483,7 @@ def consolidar_dados_executivo(ano: int = None) -> Dict[str, Any]:
         ano_fallback = ano if ano else datetime.now().year
         return {
             'ano': ano_fallback,
+            'anos_disponiveis': [ano_fallback],
             'periodo': f'Dados indisponíveis para {ano_fallback}',
             'kpis': {
                 'faturamento_total': 0,

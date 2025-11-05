@@ -9,11 +9,37 @@
 
 {% block content %}
 <div class="content-wrapper">
-    <!-- Título -->
-    <div class="page-header">
-        <h1><i class="fas fa-tachometer-alt"></i> Dashboard Executivo Financeiro</h1>
-        <p class="subtitle">Visão consolidada estratégica - {{ dados.periodo }}</p>
+    <!-- Título e Filtro -->
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1><i class="fas fa-tachometer-alt"></i> Dashboard Executivo Financeiro</h1>
+            <p class="subtitle">Visão consolidada estratégica - {{ dados.periodo }}</p>
+        </div>
+        <div class="filter-controls" style="display: flex; align-items: center; gap: 10px;">
+            <label for="anoFiltro" style="font-weight: 600; color: #475569;">Ano:</label>
+            <select id="anoFiltro" class="form-control" style="width: 120px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: white; cursor: pointer;">
+                {% for ano in anos_disponiveis %}
+                <option value="{{ ano }}" {% if ano == ano_filtro %}selected{% endif %}>{{ ano }}</option>
+                {% endfor %}
+            </select>
+        </div>
     </div>
+
+    {% if dados.kpis.faturamento_total == 0 %}
+    <!-- Alerta de Sem Dados -->
+    <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 16px; border-radius: 8px; margin-bottom: 24px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <i class="fas fa-exclamation-triangle" style="color: #f59e0b; font-size: 24px;"></i>
+            <div>
+                <strong style="color: #92400e; font-size: 16px;">Sem dados para {{ dados.ano }}</strong>
+                <p style="color: #78350f; margin: 4px 0 0 0; font-size: 14px;">
+                    Não há registros financeiros disponíveis para o ano selecionado. 
+                    Selecione outro ano no filtro acima.
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
 
     <!-- KPIs Principais - Linha 1 -->
     <div class="grid-4 mb-4">
@@ -231,6 +257,12 @@
         topClientes: {{ dados.top_clientes | tojson }},
         topDespesas: {{ dados.despesas_categoria | tojson }}
     };
+
+    // Listener para filtro de ano
+    document.getElementById('anoFiltro').addEventListener('change', function() {
+        const anoSelecionado = this.value;
+        window.location.href = `{{ url_for('financeiro.dashboard') }}?ano=${anoSelecionado}`;
+    });
 </script>
 <script src="{{ url_for('financeiro.static', filename='js/dashboard_executivo.js') }}"></script>
 {% endblock %}

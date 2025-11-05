@@ -413,12 +413,22 @@ function renderTopClientesChart() {
                     }
                 },
                 datalabels: {
-                    ...defaultDatalabelsConfig,
                     anchor: 'end',
-                    align: 'end',
+                    align: 'start',  // 'start' coloca no início da barra (dentro)
+                    color: '#fff',
+                    font: {
+                        size: 12,
+                        weight: 'bold'
+                    },
                     formatter: (value) => {
                         if (value === 0) return '';
-                        return 'R$ ' + (value / 1000).toFixed(0) + 'k';
+                        return 'R$ ' + value.toLocaleString('pt-BR', {
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 0
+                        });
+                    },
+                    padding: {
+                        left: 8
                     }
                 }
             },
@@ -503,12 +513,22 @@ function renderTopDespesasChart() {
                     }
                 },
                 datalabels: {
-                    ...defaultDatalabelsConfig,
                     anchor: 'end',
-                    align: 'end',
+                    align: 'start',  // 'start' coloca no início da barra (dentro)
+                    color: '#fff',
+                    font: {
+                        size: 12,
+                        weight: 'bold'
+                    },
                     formatter: (value) => {
                         if (value === 0) return '';
-                        return 'R$ ' + (value / 1000).toFixed(0) + 'k';
+                        return 'R$ ' + value.toLocaleString('pt-BR', {
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 0
+                        });
+                    },
+                    padding: {
+                        left: 8
                     }
                 }
             },

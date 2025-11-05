@@ -25,11 +25,14 @@ def dashboard():
         dados = consolidar_dados_executivo(ano=ano_filtro)
         # Atualizar ano_filtro com o ano efetivamente usado
         ano_filtro = dados.get('ano', ano_atual)
+        anos_disponiveis = dados.get('anos_disponiveis', [ano_atual])
     except Exception as e:
         logger.error(f"Erro ao carregar dashboard executivo: {str(e)}", exc_info=True)
         # Fallback para estrutura vazia
+        anos_disponiveis = [ano_atual]
         dados = {
             'ano': ano_filtro,
+            'anos_disponiveis': anos_disponiveis,
             'periodo': 'Dados indisponíveis',
             'kpis': {},
             'faturamento_mensal': {'labels': [], 'valores': [], 'custos': []},
@@ -43,6 +46,7 @@ def dashboard():
         "financeiro/dashboard_executivo.html",
         dados=dados,
         ano_filtro=ano_filtro,
+        anos_disponiveis=anos_disponiveis,
         ano_atual=ano_atual,
         module="financeiro",
         active_page="dashboard"
