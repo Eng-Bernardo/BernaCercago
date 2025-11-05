@@ -9,41 +9,41 @@
 // CONFIGURAÇÕES GLOBAIS
 // ============================================
 
-// Paleta de Cores Verde Cercargo
+// Paleta de Cores - Seguindo padrão Financeiro
 const COLORS = {
-    primary: '#006B3F',
-    primaryLight: '#008C4F',
-    primaryDark: '#004D2E',
-    green50: '#F0F9F4',
-    green100: '#DCFCE7',
-    green200: '#BBF7D0',
-    green300: '#86EFAC',
-    green400: '#4ADE80',
-    green500: '#22C55E',
-    green600: '#16A34A',
-    green700: '#15803D',
-    green800: '#166534',
-    green900: '#14532D',
-    success: '#22C55E',
-    warning: '#F59E0B',
-    danger: '#EF4444',
-    info: '#3B82F6',
-    gray300: '#D1D5DB',
-    gray500: '#6B7280',
+    primary: '#2563eb',
+    primaryLight: '#3b82f6',
+    primaryDark: '#1d4ed8',
+    blue50: '#eff6ff',
+    blue100: '#dbeafe',
+    blue200: '#bfdbfe',
+    blue300: '#93c5fd',
+    blue400: '#60a5fa',
+    blue500: '#3b82f6',
+    blue600: '#2563eb',
+    blue700: '#1d4ed8',
+    blue800: '#1e40af',
+    blue900: '#1e3a8a',
+    success: '#10b981',
+    warning: '#f59e0b',
+    danger: '#ef4444',
+    info: '#3b82f6',
+    gray300: '#d1d5db',
+    gray500: '#6b7280',
     gray700: '#374151'
 };
 
-// Array de cores verde para variações
-const GREEN_PALETTE = [
-    COLORS.green600,
-    COLORS.green500,
-    COLORS.green700,
-    COLORS.green400,
-    COLORS.green800,
+// Array de cores azul para variações
+const BLUE_PALETTE = [
+    COLORS.blue600,
+    COLORS.blue500,
+    COLORS.blue700,
+    COLORS.blue400,
+    COLORS.blue800,
     COLORS.primaryLight,
-    COLORS.green300,
+    COLORS.blue300,
     COLORS.primary,
-    COLORS.green900,
+    COLORS.blue900,
     COLORS.primaryDark
 ];
 
@@ -127,8 +127,8 @@ function renderFaturamentoMensalChart() {
                 {
                     label: 'Faturamento',
                     data: data.valores,
-                    backgroundColor: COLORS.green600,
-                    borderColor: COLORS.green700,
+                    backgroundColor: COLORS.blue600,
+                    borderColor: COLORS.blue700,
                     borderWidth: 1,
                     borderRadius: 6,
                     barPercentage: 0.7,
@@ -221,7 +221,7 @@ function renderComposicaoReceitaChart() {
             labels: data.labels,
             datasets: [{
                 data: data.valores,
-                backgroundColor: GREEN_PALETTE.slice(0, data.labels.length),
+                backgroundColor: BLUE_PALETTE.slice(0, data.labels.length),
                 borderWidth: 2,
                 borderColor: '#fff',
                 hoverOffset: 8
@@ -294,13 +294,13 @@ function renderMargemMensalChart() {
             datasets: [{
                 label: 'Margem Operacional (%)',
                 data: data.valores,
-                borderColor: COLORS.green600,
-                backgroundColor: 'rgba(22, 163, 74, 0.1)',
+                borderColor: COLORS.blue600,
+                backgroundColor: 'rgba(37, 99, 235, 0.1)',
                 borderWidth: 3,
                 fill: true,
                 tension: 0.4,
                 pointRadius: 5,
-                pointBackgroundColor: COLORS.green600,
+                pointBackgroundColor: COLORS.blue600,
                 pointBorderColor: '#fff',
                 pointBorderWidth: 2,
                 pointHoverRadius: 7
@@ -381,7 +381,7 @@ function renderTopClientesChart() {
             datasets: [{
                 label: 'Faturamento',
                 data: valores,
-                backgroundColor: GREEN_PALETTE.slice(0, labels.length),
+                backgroundColor: BLUE_PALETTE.slice(0, labels.length),
                 borderWidth: 0,
                 borderRadius: 6,
                 barPercentage: 0.7
