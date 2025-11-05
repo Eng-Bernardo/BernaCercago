@@ -1,0 +1,175 @@
+﻿{% extends "base_portal.html" %}
+
+{% block title %}Dashboard Executivo - Portal Cercargo{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skeleton.css') }}">
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/dashboard_executivo.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <!-- Título -->
+    <div class="page-header">
+        <div>
+            <h1><i class="fas fa-tachometer-alt"></i> Dashboard Executivo Financeiro</h1>
+            <p class="subtitle">Visão consolidada estratégica - {{ dados.periodo }}</p>
+        </div>
+    </div>
+
+    <!-- KPIs Principais - Linha 1 -->
+    <div class="grid-4 mb-4">
+        <!-- KPI 1: Faturamento Total -->
+        <div class="kpi-card skeleton" id="kpiFaturamento">
+            <div class="kpi-label"><i class="fas fa-chart-line"></i> Faturamento Total</div>
+            <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(dados.kpis.faturamento_total/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">Receita bruta {{ dados.ano }}</div>
+        </div>
+
+        <!-- KPI 2: Resultado Operacional -->
+        <div class="kpi-card skeleton" id="kpiResultado">
+            <div class="kpi-label"><i class="fas fa-calculator"></i> Resultado Operacional</div>
+            <div class="kpi-value {% if dados.kpis.resultado_operacional >= 0 %}text-success{% else %}text-danger{% endif %}">
+                R$ {{ "{:,.0f}".format(dados.kpis.resultado_operacional/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+            </div>
+            <div class="kpi-subtitle">Lucro/Prejuízo do período</div>
+        </div>
+
+        <!-- KPI 3: Margem Operacional -->
+        <div class="kpi-card skeleton" id="kpiMargem">
+            <div class="kpi-label"><i class="fas fa-percentage"></i> Margem Operacional</div>
+            <div class="kpi-value" style="color: {% if dados.kpis.margem_percentual >= 20 %}var(--success-color){% elif dados.kpis.margem_percentual >= 10 %}var(--warning-color){% else %}var(--danger-color){% endif %};">
+                {{ "%.1f"|format(dados.kpis.margem_percentual) }}%
+            </div>
+            <div class="kpi-subtitle">Resultado / Faturamento</div>
+        </div>
+
+        <!-- KPI 4: Saldo de Caixa -->
+        <div class="kpi-card skeleton" id="kpiCaixa" style="background: linear-gradient(135deg, rgba(0, 107, 63, 0.05) 0%, rgba(0, 107, 63, 0.1) 100%); border: 2px solid #006B3F;">
+            <div class="kpi-label"><i class="fas fa-wallet"></i> Saldo de Caixa</div>
+            <div class="kpi-value" style="color: #006B3F;">R$ {{ "{:,.0f}".format(dados.kpis.saldo_caixa/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">Disponibilidade imediata</div>
+        </div>
+    </div>
+
+    <!-- KPIs Financeiros - Linha 2 -->
+    <div class="grid-3 mb-4">
+        <!-- KPI 5: Contas a Receber -->
+        <div class="kpi-card skeleton" id="kpiReceber">
+            <div class="kpi-label"><i class="fas fa-arrow-down"></i> Contas a Receber</div>
+            <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(dados.kpis.contas_receber/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">
+                Vencido: R$ {{ "{:,.0f}".format(dados.kpis.receber_vencido/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+            </div>
+        </div>
+
+        <!-- KPI 6: Contas a Pagar -->
+        <div class="kpi-card skeleton" id="kpiPagar">
+            <div class="kpi-label"><i class="fas fa-arrow-up"></i> Contas a Pagar</div>
+            <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(dados.kpis.contas_pagar/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">
+                Vencido: R$ {{ "{:,.0f}".format(dados.kpis.pagar_vencido/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+            </div>
+        </div>
+
+        <!-- KPI 7: Índice de Liquidez -->
+        <div class="kpi-card skeleton" id="kpiLiquidez">
+            <div class="kpi-label"><i class="fas fa-balance-scale"></i> Índice de Liquidez</div>
+            <div class="kpi-value" style="color: {% if dados.kpis.indice_liquidez >= 1.5 %}var(--success-color){% elif dados.kpis.indice_liquidez >= 1 %}var(--warning-color){% else %}var(--danger-color){% endif %};">
+                {{ "%.2f"|format(dados.kpis.indice_liquidez) }}
+            </div>
+            <div class="kpi-subtitle">Capacidade de pagamento</div>
+        </div>
+    </div>
+
+    <!-- Gráfico Principal: Faturamento x Custos Mensal (Largura Completa) -->
+    <div class="card skeleton mb-4" id="cardFaturamentoMensal">
+        <h2 class="card-header"><i class="fas fa-chart-bar"></i> Faturamento x Custos Mensais - {{ dados.ano }}</h2>
+        <div class="chart-container" style="height: 400px;">
+            <canvas id="faturamentoMensalChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Grid 2 Colunas: Composição Receita + Margem Mensal -->
+    <div class="grid-2 mb-4">
+        <!-- Composição da Receita -->
+        <div class="card skeleton" id="cardComposicao">
+            <h2 class="card-header"><i class="fas fa-chart-pie"></i> Composição da Receita por Tipo</h2>
+            <div class="chart-container" style="height: 350px;">
+                <canvas id="composicaoReceitaChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Evolução da Margem Operacional -->
+        <div class="card skeleton" id="cardMargemMensal">
+            <h2 class="card-header"><i class="fas fa-chart-line"></i> Evolução da Margem Operacional (%)</h2>
+            <div class="chart-container" style="height: 350px;">
+                <canvas id="margemMensalChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grid 2 Colunas: Top Clientes + Top Despesas -->
+    <div class="grid-2 mb-4">
+        <!-- Top 10 Clientes -->
+        <div class="card skeleton" id="cardTopClientes">
+            <h2 class="card-header"><i class="fas fa-users"></i> Top 10 Clientes - Faturamento</h2>
+            <div class="chart-container" style="height: 400px;">
+                <canvas id="topClientesChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Top Categorias de Despesas -->
+        <div class="card skeleton" id="cardTopDespesas">
+            <h2 class="card-header"><i class="fas fa-coins"></i> Principais Categorias de Despesas</h2>
+            <div class="chart-container" style="height: 400px;">
+                <canvas id="topDespesasChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPIs Operacionais -->
+    <div class="grid-2 mb-4">
+        <!-- Total de Viagens -->
+        <div class="kpi-card skeleton" id="kpiViagens">
+            <div class="kpi-label"><i class="fas fa-truck-moving"></i> Total de Viagens</div>
+            <div class="kpi-value text-primary">{{ "{:,}".format(dados.kpis.total_viagens).replace(',', '.') }}</div>
+            <div class="kpi-subtitle">Operações realizadas no ano</div>
+        </div>
+
+        <!-- Ticket Médio -->
+        <div class="kpi-card skeleton" id="kpiTicket">
+            <div class="kpi-label"><i class="fas fa-receipt"></i> Ticket Médio por Viagem</div>
+            <div class="kpi-value text-warning">R$ {{ "{:,.0f}".format(dados.kpis.ticket_medio).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            <div class="kpi-subtitle">Faturamento / Viagens</div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script>
+    // Passar dados do backend para o JavaScript
+    const dashboardData = {
+        faturamentoMensal: {
+            labels: {{ dados.faturamento_mensal.labels | tojson }},
+            valores: {{ dados.faturamento_mensal.valores | tojson }},
+            custos: {{ dados.faturamento_mensal.custos | tojson }}
+        },
+        margemMensal: {
+            labels: {{ dados.margem_mensal.labels | tojson }},
+            valores: {{ dados.margem_mensal.valores | tojson }}
+        },
+        composicaoReceita: {
+            labels: {{ dados.composicao_receita.labels | tojson }},
+            valores: {{ dados.composicao_receita.valores | tojson }}
+        },
+        topClientes: {{ dados.top_clientes | tojson }},
+        topDespesas: {{ dados.despesas_categoria | tojson }}
+    };
+</script>
+<script src="{{ url_for('financeiro.static', filename='js/dashboard_executivo.js') }}"></script>
+{% endblock %}
