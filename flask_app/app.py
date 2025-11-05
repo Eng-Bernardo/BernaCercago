@@ -155,6 +155,8 @@ def register_error_handlers(app: Flask) -> None:
         return render_template("500.html"), 500
 
 
+# Instância global para Gunicorn
+app = create_app()
+
 if __name__ == "__main__":
-    application = create_app()
-    application.run(host="0.0.0.0", port=8000, debug=True)
+    app.run(host="0.0.0.0", port=8000, debug=True)
