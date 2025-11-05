@@ -22,6 +22,6 @@ COPY . /app
 # Se usar .env, o compose passará via env_file; nada a expor aqui
 EXPOSE 8000
 
-# Suba com gunicorn (troque app:app se o módulo/variável mudar)
+# Suba com gunicorn (usando app:app do módulo app.py)
 CMD ["gunicorn", "-w", "3", "-k", "gthread", "--threads", "8", "--timeout", "120", "-b", "0.0.0.0:8000", "app:app"]
 
