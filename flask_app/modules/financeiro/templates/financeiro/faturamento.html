@@ -3,31 +3,25 @@
 {% block title %}Faturamento - Portal Cercargo{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skeleton.css') }}">
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro_new.css') }}">
 <link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/filtro-lateral.css') }}">
 {% endblock %}
 
 {% block content %}
 <div class="content-wrapper">
-    <!-- Título e Botão de Filtro -->
-    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <!-- Título -->
+    <div class="page-header">
         <div>
             <h1><i class="fas fa-chart-line"></i> Faturamento</h1>
             <p class="subtitle">Análise de receitas, metas e performance comercial - {{ metas.ano }}</p>
         </div>
-        <button id="btnOpenFilters" class="btn-open-filters">
-            <i class="fas fa-filter"></i> Filtros
-            <span id="filterBadge" class="filter-badge" style="display: none;">0</span>
-        </button>
     </div>
-
-    <!-- Remover antiga seção de filtros inline -->
-    <!-- A partir daqui vão os KPIs -->
 
     <!-- Cartões KPIs com Mini Gráficos Sparkline -->
     <div class="grid-4 mb-4">
         <!-- KPI 1: Meta Anual -->
-        <div class="kpi-card">
+        <div class="kpi-card skeleton" id="kpi1">
             <div class="kpi-label"><i class="fas fa-bullseye"></i> Meta Anual {{ ano_filtro }}</div>
             <div class="kpi-value text-primary">{{ metas.percentual_atingimento }}%</div>
             <div class="kpi-subtitle">
@@ -40,40 +34,44 @@
             </div>
         </div>
 
-        <!-- KPI 2: Receita Operacional -->
-        <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-dollar-sign"></i> Receita Operacional</div>
-            <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(dre.receita_operacional/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">{{ dre.periodo }}</div>
-            <!-- Mini Gráfico Sparkline -->
-            <div class="kpi-sparkline">
-                <canvas id="sparklineReceita"></canvas>
+        <!-- KPI 2: Faturamento Mês Atual vs Anterior -->
+        <div class="kpi-card skeleton" id="kpi2">
+            <div class="kpi-label"><i class="fas fa-calendar-check"></i> {{ kpis.mes_atual.nome }}</div>
+            <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(kpis.mes_atual.valor/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">
+                {% if kpis.variacao_mom.tendencia == 'up' %}
+                    <span style="color: var(--success-color);">
+                        <i class="fas fa-arrow-up"></i> +{{ kpis.variacao_mom.percentual }}%
+                    </span>
+                {% elif kpis.variacao_mom.tendencia == 'down' %}
+                    <span style="color: var(--danger-color);">
+                        <i class="fas fa-arrow-down"></i> {{ kpis.variacao_mom.percentual }}%
+                    </span>
+                {% else %}
+                    <span style="color: var(--text-secondary);">
+                        <i class="fas fa-minus"></i> 0%
+                    </span>
+                {% endif %}
+                vs {{ kpis.mes_anterior.nome }}
             </div>
         </div>
 
-        <!-- KPI 3: Margem Operacional -->
-        <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-chart-line"></i> Margem Operacional</div>
-            <div class="kpi-value" style="color: {% if dre.margem_percentual >= 15 %}var(--success-color){% elif dre.margem_percentual >= 10 %}var(--warning-color){% else %}var(--danger-color){% endif %};">
-                {{ dre.margem_percentual }}%
-            </div>
-            <div class="kpi-subtitle">R$ {{ "{:,.0f}".format(dre.resultado_operacional/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <!-- Mini Gráfico Sparkline -->
-            <div class="kpi-sparkline">
-                <canvas id="sparklineMargem"></canvas>
+        <!-- KPI 3: Melhor Mês do Ano -->
+        <div class="kpi-card skeleton" id="kpi3">
+            <div class="kpi-label"><i class="fas fa-trophy"></i> Melhor Mês</div>
+            <div class="kpi-value" style="color: var(--warning-color);">{{ kpis.melhor_mes.nome }}</div>
+            <div class="kpi-subtitle">
+                R$ {{ "{:,.0f}".format(kpis.melhor_mes.valor/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k 
+                ({{ "%.0f"|format(kpis.melhor_mes.atingimento) }}% da meta)
             </div>
         </div>
 
-        <!-- KPI 4: Receitas de Frete -->
-        {% set receita_frete = dre.detalhes[0].valor if dre.detalhes else 0 %}
-        <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-truck"></i> Receitas de Frete</div>
-            <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(receita_frete/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            {% set perc_frete = (receita_frete / dre.receita_operacional * 100) if dre.receita_operacional > 0 else 0 %}
-            <div class="kpi-subtitle">{{ "%.1f"|format(perc_frete) }}% da receita total</div>
-            <!-- Mini Gráfico Sparkline -->
-            <div class="kpi-sparkline">
-                <canvas id="sparklineFrete"></canvas>
+        <!-- KPI 4: Média Mensal -->
+        <div class="kpi-card skeleton" id="kpi4">
+            <div class="kpi-label"><i class="fas fa-chart-bar"></i> Média Mensal</div>
+            <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(kpis.media_mensal/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">
+                {{ kpis.meses_acima_meta }} de {{ kpis.total_meses_com_dados }} meses acima da meta
             </div>
         </div>
     </div>
@@ -83,13 +81,13 @@
         <!-- Gráfico de Performance Mensal -->
         <div class="card">
             <h2 class="card-header"><i class="fas fa-chart-bar"></i> Performance Mensal - Meta vs. Realizado</h2>
-            <div class="chart-container">
+            <div class="chart-container skeleton-chart" id="chartPerformance">
                 <canvas id="performanceChart"></canvas>
             </div>
         </div>
 
         <!-- Mini Tabela de Top Meses -->
-        <div class="card">
+        <div class="card skeleton" id="cardTopMeses">
             <h2 class="card-header"><i class="fas fa-trophy"></i> Melhores Meses (2025)</h2>
             <div class="table-responsive">
                 <table class="data-table">
@@ -101,7 +99,8 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for mes in metas.meses[:5] %}
+                        {% set meses_ordenados = metas.meses|sort(attribute='realizado', reverse=True) %}
+                        {% for mes in meses_ordenados[:5] %}
                         {% set percentual = (mes.realizado / mes.meta * 100) if mes.meta > 0 else 0 %}
                         <tr>
                             <td><strong>{{ mes.mes }}</strong></td>
@@ -133,6 +132,14 @@
             <div class="chart-container">
                 <canvas id="tendenciaChart"></canvas>
             </div>
+        </div>
+    </div>
+
+    <!-- Novo Gráfico: Faturamento Mensal por Tipo de Serviço (Ocupa 2 colunas) -->
+    <div class="card mb-4">
+        <h2 class="card-header"><i class="fas fa-chart-line"></i> Evolução Mensal por Tipo de Serviço (Top 5)</h2>
+        <div class="chart-container">
+            <canvas id="servicosMensalChart"></canvas>
         </div>
     </div>
 
@@ -196,241 +203,13 @@
             </table>
         </div>
     </div>
-
-    <!-- Insights -->
-    <div class="card">
-        <h2 class="card-header"><i class="fas fa-lightbulb"></i> Insights & Análises</h2>
-        <div class="alert alert-info">
-            <p style="margin: 0; line-height: 1.6;"><strong>Metas:</strong> {{ metas.comentarios }}</p>
-        </div>
-        <div class="alert alert-success mt-2">
-            <p style="margin: 0; line-height: 1.6;"><strong>DRE:</strong> {{ dre.comentarios }}</p>
-        </div>
-    </div>
 </div>
-
-<!-- Overlay para o Filtro Lateral -->
-<div id="filterOverlay" class="filter-overlay"></div>
-
-<!-- Sidebar de Filtros -->
-<aside id="filterSidebar" class="filter-sidebar">
-    <!-- Header -->
-    <div class="filter-sidebar-header">
-        <h2 class="filter-sidebar-title">
-            <i class="fas fa-sliders-h"></i> Filtros Avançados
-        </h2>
-        <button id="btnCloseFilters" class="filter-sidebar-close">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-
-    <!-- Conteúdo (com scroll) -->
-    <div class="filter-sidebar-content">
-        <!-- Grupo: Período -->
-        <div class="filter-group">
-            <h3 class="filter-group-title">
-                <i class="fas fa-calendar-alt"></i> Período de Análise
-            </h3>
-            
-            <div class="filter-field">
-                <label class="filter-label" for="sidebarPeriodo">Tipo de Período</label>
-                <select id="sidebarPeriodo" name="periodo" class="filter-select">
-                    <option value="mensal">Mensal</option>
-                    <option value="trimestral">Trimestral</option>
-                    <option value="semestral">Semestral</option>
-                    <option value="anual" selected>Anual</option>
-                    <option value="customizado">Período Customizado</option>
-                </select>
-            </div>
-
-            <div class="filter-field">
-                <label class="filter-label" for="sidebarMesInicio">Mês de Início</label>
-                <select id="sidebarMesInicio" name="mes_inicio" class="filter-select" disabled>
-                    <option value="">Selecione...</option>
-                    <option value="01">Janeiro</option>
-                    <option value="02">Fevereiro</option>
-                    <option value="03">Março</option>
-                    <option value="04">Abril</option>
-                    <option value="05">Maio</option>
-                    <option value="06">Junho</option>
-                    <option value="07">Julho</option>
-                    <option value="08">Agosto</option>
-                    <option value="09">Setembro</option>
-                    <option value="10">Outubro</option>
-                    <option value="11">Novembro</option>
-                    <option value="12">Dezembro</option>
-                </select>
-            </div>
-
-            <div class="filter-field">
-                <label class="filter-label" for="sidebarMesFim">Mês Final</label>
-                <select id="sidebarMesFim" name="mes_fim" class="filter-select" disabled>
-                    <option value="">Selecione...</option>
-                    <option value="01">Janeiro</option>
-                    <option value="02">Fevereiro</option>
-                    <option value="03">Março</option>
-                    <option value="04">Abril</option>
-                    <option value="05">Maio</option>
-                    <option value="06">Junho</option>
-                    <option value="07">Julho</option>
-                    <option value="08">Agosto</option>
-                    <option value="09">Setembro</option>
-                    <option value="10">Outubro</option>
-                    <option value="11">Novembro</option>
-                    <option value="12">Dezembro</option>
-                </select>
-            </div>
-
-            <div class="filter-field">
-                <label class="filter-label" for="sidebarAno">Ano</label>
-                <select id="sidebarAno" name="ano" class="filter-select">
-                    <option value="2023">2023</option>
-                    <option value="2024" selected>2024</option>
-                    <option value="2025">2025</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="filter-divider"></div>
-
-        <!-- Grupo: Receitas -->
-        <div class="filter-group">
-            <h3 class="filter-group-title">
-                <i class="fas fa-dollar-sign"></i> Tipo de Receita
-            </h3>
-            
-            <div class="filter-checkbox-group">
-                <label class="filter-checkbox">
-                    <input type="checkbox" name="tipo_receita" value="frete" checked>
-                    <span>Receitas de Frete</span>
-                </label>
-                <label class="filter-checkbox">
-                    <input type="checkbox" name="tipo_receita" value="servicos" checked>
-                    <span>Receitas de Serviços</span>
-                </label>
-                <label class="filter-checkbox">
-                    <input type="checkbox" name="tipo_receita" value="logistica" checked>
-                    <span>Receitas de Logística</span>
-                </label>
-                <label class="filter-checkbox">
-                    <input type="checkbox" name="tipo_receita" value="outras">
-                    <span>Outras Receitas</span>
-                </label>
-            </div>
-        </div>
-
-        <div class="filter-divider"></div>
-
-        <!-- Grupo: Clientes -->
-        <div class="filter-group">
-            <h3 class="filter-group-title">
-                <i class="fas fa-building"></i> Segmentação de Clientes
-            </h3>
-            
-            <div class="filter-field">
-                <label class="filter-label" for="sidebarCliente">Categoria</label>
-                <select id="sidebarCliente" name="cliente" class="filter-select">
-                    <option value="todos" selected>Todos os Clientes</option>
-                    <option value="top10">Top 10 Clientes</option>
-                    <option value="top20">Top 20 Clientes</option>
-                    <option value="ativos">Clientes Ativos (últimos 30 dias)</option>
-                    <option value="inativos">Clientes Inativos</option>
-                    <option value="novos">Novos Clientes (últimos 90 dias)</option>
-                </select>
-            </div>
-
-            <div class="filter-field">
-                <label class="filter-label" for="sidebarFaturamentoMin">Faturamento Mínimo (R$)</label>
-                <input type="number" id="sidebarFaturamentoMin" name="faturamento_min" class="filter-input" placeholder="Ex: 50000" min="0" step="1000">
-            </div>
-        </div>
-
-        <div class="filter-divider"></div>
-
-        <!-- Grupo: Metas -->
-        <div class="filter-group">
-            <h3 class="filter-group-title">
-                <i class="fas fa-bullseye"></i> Status das Metas
-            </h3>
-            
-            <div class="filter-radio-group">
-                <label class="filter-radio">
-                    <input type="radio" name="status_meta" value="todos" checked>
-                    <span>Todos os Status</span>
-                </label>
-                <label class="filter-radio">
-                    <input type="radio" name="status_meta" value="atingida">
-                    <span>Meta Atingida (≥ 100%)</span>
-                </label>
-                <label class="filter-radio">
-                    <input type="radio" name="status_meta" value="proxima">
-                    <span>Próxima da Meta (90% - 99%)</span>
-                </label>
-                <label class="filter-radio">
-                    <input type="radio" name="status_meta" value="abaixo">
-                    <span>Abaixo da Meta (&lt; 90%)</span>
-                </label>
-            </div>
-        </div>
-
-        <div class="filter-divider"></div>
-
-        <!-- Grupo: Performance -->
-        <div class="filter-group">
-            <h3 class="filter-group-title">
-                <i class="fas fa-chart-line"></i> Indicadores de Performance
-            </h3>
-            
-            <div class="filter-field">
-                <label class="filter-label">Margem Mínima (%)</label>
-                <div class="filter-range">
-                    <input type="range" id="sidebarMargemMin" name="margem_min" min="0" max="50" value="0" step="1">
-                    <div class="filter-range-values">
-                        <span>0%</span>
-                        <span id="margemMinValue">0%</span>
-                        <span>50%</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="filter-field">
-                <label class="filter-label" for="sidebarOrdenacao">Ordenar Por</label>
-                <select id="sidebarOrdenacao" name="ordenacao" class="filter-select">
-                    <option value="mes">Mês (Crescente)</option>
-                    <option value="receita_desc" selected>Receita (Maior → Menor)</option>
-                    <option value="receita_asc">Receita (Menor → Maior)</option>
-                    <option value="margem_desc">Margem (Maior → Menor)</option>
-                    <option value="meta_desc">% Meta (Maior → Menor)</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="filter-divider"></div>
-
-        <!-- Info Box -->
-        <div class="filter-info">
-            <p><i class="fas fa-lightbulb"></i> <strong>Dica:</strong> Use múltiplos filtros para análises mais específicas. Os filtros são aplicados em conjunto.</p>
-        </div>
-    </div>
-
-    <!-- Footer (botões fixos) -->
-    <div class="filter-sidebar-footer">
-        <div class="filter-actions">
-            <button id="btnClearFilters" class="btn btn-outline">
-                <i class="fas fa-redo"></i> Limpar
-            </button>
-            <button id="btnApplyFilters" class="btn btn-primary">
-                <i class="fas fa-check"></i> Aplicar Filtros
-            </button>
-        </div>
-    </div>
-</aside>
 
 {% endblock %}
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="{{ url_for('financeiro.static', filename='js/filtro-lateral.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 <script>
     // Configuração global dos gráficos
     Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -440,61 +219,16 @@
     // Dados
     const metasData = {{ metas.meses | tojson }};
     const dreData = {{ dre.detalhes | tojson }};
-    const receitas = dreData.filter(item => item.tipo === 'RECEITA');
+    
+    // Filtrar receitas com validação
+    const receitas = (dreData && Array.isArray(dreData)) 
+        ? dreData.filter(item => item && item.tipo === 'RECEITA')
+        : [];
 
     // Debug: Verificar dados
     console.log('📊 Dados de Metas:', metasData);
     console.log('💰 Dados de DRE:', dreData);
     console.log('✅ Receitas filtradas:', receitas);
-
-    // ============================================
-    // CONFIGURAR FILTRO LATERAL
-    // ============================================
-    
-    // Habilitar/desabilitar campos de mês quando período customizado for selecionado
-    document.getElementById('sidebarPeriodo').addEventListener('change', function() {
-        const mesInicio = document.getElementById('sidebarMesInicio');
-        const mesFim = document.getElementById('sidebarMesFim');
-        
-        if (this.value === 'customizado') {
-            mesInicio.disabled = false;
-            mesFim.disabled = false;
-        } else {
-            mesInicio.disabled = true;
-            mesFim.disabled = true;
-            mesInicio.value = '';
-            mesFim.value = '';
-        }
-    });
-
-    // Atualizar valor do range de margem
-    document.getElementById('sidebarMargemMin').addEventListener('input', function() {
-        document.getElementById('margemMinValue').textContent = this.value + '%';
-    });
-
-    // Callback quando aplicar filtros
-    filtroLateral.onApply(function(filtros) {
-        console.log('Filtros aplicados:', filtros);
-        
-        // Aqui você faria a requisição AJAX para atualizar os dados
-        // Por enquanto, apenas logamos os filtros
-        
-        // Exemplo de como seria a requisição:
-        /*
-        fetch('/financeiro/faturamento/filtrar', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(filtros)
-        })
-        .then(response => response.json())
-        .then(data => {
-            // Atualizar gráficos e tabelas com novos dados
-            atualizarDashboard(data);
-        });
-        */
-    });
 
     // ============================================
     // MINI GRÁFICOS SPARKLINE NOS CARTÕES KPI
@@ -626,131 +360,79 @@
     // GRÁFICOS PRINCIPAIS
     // ============================================
     
-    // Gráfico de Performance Mensal (Barras)
+    // Gráfico de Performance Mensal (Barras para Realizado + Linha Pontilhada para Meta)
     const performanceChartEl = document.getElementById('performanceChart');
     if (performanceChartEl && metasData && metasData.length > 0) {
         new Chart(performanceChartEl, {
             type: 'bar',
             data: {
                 labels: metasData.map(m => m.mes),
-                datasets: [{
-                    label: 'Meta',
-                    data: metasData.map(m => m.meta),
-                    backgroundColor: 'rgba(37, 99, 235, 0.2)',
-                    borderColor: 'rgba(37, 99, 235, 1)',
-                    borderWidth: 2
-                }, {
-                    label: 'Realizado',
-                    data: metasData.map(m => m.realizado),
-                    backgroundColor: 'rgba(16, 185, 129, 0.3)',
-                borderColor: 'rgba(16, 185, 129, 1)',
-                borderWidth: 2
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            aspectRatio: 2,
-            plugins: {
-                legend: { position: 'top' },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            return context.dataset.label + ': R$ ' + context.parsed.y.toLocaleString('pt-BR');
+                datasets: [
+                    {
+                        label: 'Realizado',
+                        data: metasData.map(m => m.realizado),
+                        backgroundColor: metasData.map(m => 
+                            m.realizado >= m.meta ? 'rgba(16, 185, 129, 0.7)' : 'rgba(249, 115, 22, 0.7)'
+                        ),
+                        borderColor: metasData.map(m => 
+                            m.realizado >= m.meta ? 'rgba(16, 185, 129, 1)' : 'rgba(249, 115, 22, 1)'
+                        ),
+                        borderWidth: 2,
+                        type: 'bar',
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'end',
+                            color: '#3C3C3C',
+                            font: {
+                                size: 10,
+                                weight: 'bold'
+                            },
+                            formatter: (value) => {
+                                if (value === 0) return '';
+                                return 'R$ ' + (value / 1000).toFixed(0) + 'k';
+                            }
+                        }
+                    },
+                    {
+                        label: 'Meta',
+                        data: metasData.map(m => m.meta),
+                        borderColor: 'rgba(37, 99, 235, 1)',
+                        borderWidth: 3,
+                        borderDash: [10, 5],
+                        fill: false,
+                        type: 'line',
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        datalabels: {
+                            display: false
                         }
                     }
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return 'R$ ' + (value/1000).toFixed(0) + 'k';
-                        }
-                    }
-                }
-            }
-        }
-    });
-        console.log('✅ Gráfico de Performance criado');
-    } else {
-        console.warn('⚠️ Elemento performanceChart não encontrado ou sem dados');
-    }
-
-    // Gráfico de Composição (Pizza)
-    const composicaoChartEl = document.getElementById('composicaoChart');
-    if (composicaoChartEl && receitas && receitas.length > 0) {
-        new Chart(composicaoChartEl, {
-            type: 'doughnut',
-            data: {
-                labels: receitas.map(r => r.classe),
-                datasets: [{
-                    data: receitas.map(r => r.valor),
-                    backgroundColor: [
-                        'rgba(37, 99, 235, 0.8)',
-                        'rgba(245, 158, 11, 0.8)',
-                        'rgba(16, 185, 129, 0.8)'
-                    ],
-                    borderWidth: 2,
-                    borderColor: '#fff'
-                }]
+                ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: true,
-                aspectRatio: 1.5,
+                aspectRatio: 2,
                 plugins: {
-                    legend: { position: 'bottom' },
+                    legend: { 
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 15
+                        }
+                    },
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                const value = context.parsed;
-                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                const percentage = ((value / total) * 100).toFixed(1);
-                                return context.label + ': R$ ' + value.toLocaleString('pt-BR') + ' (' + percentage + '%)';
+                                const value = context.parsed.y;
+                                const percentual = context.datasetIndex === 0 && metasData[context.dataIndex] ? 
+                                    ' (' + ((value / metasData[context.dataIndex].meta) * 100).toFixed(1) + '% da meta)' : '';
+                                return context.dataset.label + ': R$ ' + value.toLocaleString('pt-BR', {minimumFractionDigits: 0}) + percentual;
                             }
                         }
-                    }
-                }
-            }
-        });
-        console.log('✅ Gráfico de Composição criado');
-    } else {
-        console.warn('⚠️ Elemento composicaoChart não encontrado ou sem dados de receitas');
-    }
-
-    // Gráfico de Tendência (Linha)
-    const tendenciaChartEl = document.getElementById('tendenciaChart');
-    if (tendenciaChartEl && metasData && metasData.length > 0) {
-        new Chart(tendenciaChartEl, {
-            type: 'line',
-            data: {
-                labels: metasData.map(m => m.mes),
-                datasets: [{
-                    label: 'Realizado',
-                    data: metasData.map(m => m.realizado),
-                    borderColor: 'rgba(16, 185, 129, 1)',
-                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                    fill: true,
-                    tension: 0.4,
-                    borderWidth: 3,
-                    pointRadius: 4,
-                    pointHoverRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                aspectRatio: 1.5,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                return 'R$ ' + context.parsed.y.toLocaleString('pt-BR');
-                            }
-                        }
+                    },
+                    datalabels: {
+                        display: true
                     }
                 },
                 scales: {
@@ -763,11 +445,369 @@
                         }
                     }
                 }
-            }
+            },
+            plugins: [ChartDataLabels]
         });
-        console.log('✅ Gráfico de Tendência criado');
+        console.log('✅ Gráfico de Performance criado');
     } else {
-        console.warn('⚠️ Elemento tendenciaChart não encontrado ou sem dados');
+        console.warn('⚠️ Elemento performanceChart não encontrado ou sem dados');
     }
+
+    // Gráfico de Composição (Barras Horizontais) - Usando dados reais de desctpservico
+    const composicaoChartEl = document.getElementById('composicaoChart');
+    if (composicaoChartEl) {
+        // Dados de composição vindos do backend
+        const composicaoLabels = {{ composicao.labels | tojson }};
+        const composicaoValores = {{ composicao.valores | tojson }};
+        
+        if (composicaoLabels && composicaoLabels.length > 0) {
+            // Calcular percentuais
+            const total = composicaoValores.reduce((a, b) => a + b, 0);
+            const composicaoPercentuais = composicaoValores.map(v => ((v / total) * 100).toFixed(1));
+            
+            // Encontrar valor máximo para calcular threshold
+            const maxValor = Math.max(...composicaoValores);
+            const threshold = maxValor * 0.15; // 15% do valor máximo
+            
+            new Chart(composicaoChartEl, {
+                type: 'bar',
+                data: {
+                    labels: composicaoLabels,
+                    datasets: [{
+                        label: 'Receita por Tipo',
+                        data: composicaoValores,
+                        backgroundColor: [
+                            'rgba(0, 107, 63, 0.8)',   // Verde Cercargo
+                            'rgba(0, 148, 95, 0.8)',   // Verde Médio
+                            'rgba(16, 185, 129, 0.8)', // Verde Claro
+                            'rgba(52, 211, 153, 0.8)', // Verde Muito Claro
+                            'rgba(34, 197, 94, 0.8)',  // Verde Success
+                            'rgba(134, 239, 172, 0.8)', // Verde Pastel
+                            'rgba(74, 222, 128, 0.8)',  // Verde Lima
+                            'rgba(22, 163, 74, 0.8)',   // Verde Escuro 2
+                            'rgba(21, 128, 61, 0.8)',   // Verde Escuro 3
+                            'rgba(20, 83, 45, 0.8)'     // Verde Escuro 4
+                        ],
+                        borderWidth: 0,
+                        datalabels: {
+                            anchor: function(context) {
+                                const value = context.dataset.data[context.dataIndex];
+                                // Se valor >= 15% do máximo, coloca dentro (center)
+                                // Se valor < 15% do máximo, coloca fora (end)
+                                return value >= threshold ? 'center' : 'end';
+                            },
+                            align: function(context) {
+                                const value = context.dataset.data[context.dataIndex];
+                                return value >= threshold ? 'center' : 'end';
+                            },
+                            color: function(context) {
+                                const value = context.dataset.data[context.dataIndex];
+                                // Dentro da barra: branco
+                                // Fora da barra: verde escuro
+                                return value >= threshold ? '#FFFFFF' : '#006B3F';
+                            },
+                            backgroundColor: function(context) {
+                                const value = context.dataset.data[context.dataIndex];
+                                // Dentro: sem fundo (transparente)
+                                // Fora: fundo semi-transparente para contraste
+                                return value >= threshold ? 'transparent' : 'rgba(255, 255, 255, 0.9)';
+                            },
+                            borderRadius: 4,
+                            padding: 4,
+                            font: {
+                                size: 10,
+                                weight: 'bold'
+                            },
+                            formatter: (value, context) => {
+                                if (value === 0) return '';
+                                const percent = composicaoPercentuais[context.dataIndex];
+                                return 'R$ ' + (value / 1000).toFixed(0) + 'k (' + percent + '%)';
+                            }
+                        }
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 1.2,
+                    plugins: {
+                        legend: { 
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.parsed.x;
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return context.label + ': R$ ' + value.toLocaleString('pt-BR', {minimumFractionDigits: 0}) + ' (' + percentage + '%)';
+                                }
+                            }
+                        },
+                        datalabels: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'R$ ' + (value/1000).toFixed(0) + 'k';
+                                }
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+            console.log('✅ Gráfico de Composição (barras horizontais) criado com', composicaoLabels.length, 'tipos de serviço');
+        } else {
+            console.warn('⚠️ Sem dados de composição disponíveis');
+        }
+    } else {
+        console.warn('⚠️ Elemento composicaoChart não encontrado');
+    }
+
+    // Gráfico de Tendência (Linha) - Com Regressão Linear e Projeção
+    const tendenciaChartEl = document.getElementById('tendenciaChart');
+    if (tendenciaChartEl) {
+        // Dados de tendência vindos do backend
+        const mesesHistoricos = {{ tendencia.meses_historicos | tojson }};
+        const valoresHistoricos = {{ tendencia.valores_historicos | tojson }};
+        const mesesProjecao = {{ tendencia.meses_projecao | tojson }};
+        const valoresProjecao = {{ tendencia.valores_projecao | tojson }};
+        
+        if (mesesHistoricos && mesesHistoricos.length > 0) {
+            // Combinar labels (histórico + projeção)
+            const allLabels = [...mesesHistoricos, ...mesesProjecao];
+            
+            // Preparar dados históricos (preencher projeção com null)
+            const dadosHistoricos = [...valoresHistoricos, ...Array(mesesProjecao.length).fill(null)];
+            
+            // Preparar dados projeção (preencher histórico com null, exceto último ponto)
+            const dadosProjecao = [
+                ...Array(mesesHistoricos.length - 1).fill(null),
+                valoresHistoricos[valoresHistoricos.length - 1], // Conectar com último ponto real
+                ...valoresProjecao
+            ];
+            
+            new Chart(tendenciaChartEl, {
+                type: 'line',
+                data: {
+                    labels: allLabels,
+                    datasets: [
+                        {
+                            label: 'Realizado',
+                            data: dadosHistoricos,
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true,
+                            tension: 0.3,
+                            borderWidth: 3,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: 'rgba(16, 185, 129, 1)',
+                            datalabels: {
+                                align: 'top',
+                                anchor: 'end',
+                                color: '#10B981',
+                                backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                                borderRadius: 4,
+                                padding: 4,
+                                font: {
+                                    size: 9,
+                                    weight: 'bold'
+                                },
+                                formatter: (value, context) => {
+                                    if (value === null || value === 0) return '';
+                                    // Mostrar apenas pontos específicos (cada 2 meses)
+                                    if (context.dataIndex % 2 !== 0) return '';
+                                    return 'R$ ' + (value / 1000).toFixed(0) + 'k';
+                                }
+                            }
+                        },
+                        {
+                            label: 'Projetado (6 meses)',
+                            data: dadosProjecao,
+                            borderColor: 'rgba(249, 115, 22, 1)',
+                            backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                            fill: false,
+                            tension: 0.3,
+                            borderWidth: 3,
+                            borderDash: [10, 5],
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: 'rgba(249, 115, 22, 1)',
+                            pointStyle: 'circle',
+                            datalabels: {
+                                align: 'top',
+                                anchor: 'end',
+                                color: '#F97316',
+                                backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                                borderRadius: 4,
+                                padding: 4,
+                                font: {
+                                    size: 9,
+                                    weight: 'bold'
+                                },
+                                formatter: (value, context) => {
+                                    if (value === null || value === 0) return '';
+                                    // Mostrar todos os pontos projetados
+                                    return 'R$ ' + (value / 1000).toFixed(0) + 'k';
+                                }
+                            }
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 1.5,
+                    plugins: {
+                        legend: { 
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    if (context.parsed.y === null) return '';
+                                    return context.dataset.label + ': R$ ' + context.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits: 0});
+                                }
+                            }
+                        },
+                        datalabels: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'R$ ' + (value/1000).toFixed(0) + 'k';
+                                }
+                            }
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+            console.log('✅ Gráfico de Tendência criado com', mesesHistoricos.length, 'meses históricos e', mesesProjecao.length, 'meses projetados');
+        } else {
+            console.warn('⚠️ Sem dados de tendência disponíveis');
+        }
+    } else {
+        console.warn('⚠️ Elemento tendenciaChart não encontrado');
+    }
+
+    // Gráfico de Faturamento Mensal por Tipo de Serviço (Linhas)
+    const servicosMensalChartEl = document.getElementById('servicosMensalChart');
+    if (servicosMensalChartEl) {
+        const servicosMensalData = {{ servicos_mensal | tojson }};
+        
+        if (servicosMensalData && servicosMensalData.datasets && servicosMensalData.datasets.length > 0) {
+            // Preparar datasets com configuração de linhas
+            const datasets = servicosMensalData.datasets.map(ds => ({
+                label: ds.label,
+                data: ds.data,
+                borderColor: ds.borderColor,
+                backgroundColor: ds.backgroundColor,
+                fill: false,
+                tension: 0.4,
+                borderWidth: 3,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                pointBackgroundColor: ds.borderColor,
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+            }));
+            
+            new Chart(servicosMensalChartEl, {
+                type: 'line',
+                data: {
+                    labels: servicosMensalData.meses,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 2.5,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 15,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': R$ ' + context.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits: 0});
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'R$ ' + (value/1000).toFixed(0) + 'k';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            console.log('✅ Gráfico de Faturamento Mensal por Serviço criado com', servicosMensalData.datasets.length, 'tipos de serviço');
+        } else {
+            console.warn('⚠️ Sem dados de serviços mensais disponíveis');
+        }
+    } else {
+        console.warn('⚠️ Elemento servicosMensalChart não encontrado');
+    }
+
+    // ========================================
+    // SKELETON LOADING - Remover ao carregar
+    // ========================================
+    window.addEventListener('load', function() {
+        // Remover skeleton de todos os elementos após renderização completa
+        setTimeout(function() {
+            document.querySelectorAll('.skeleton').forEach(function(el) {
+                el.classList.remove('skeleton');
+                el.classList.add('skeleton-loaded');
+            });
+            document.querySelectorAll('.skeleton-chart').forEach(function(el) {
+                el.classList.remove('skeleton-chart');
+            });
+            console.log('✅ Skeleton loading removido - conteúdo exibido');
+        }, 100); // Pequeno delay para garantir que gráficos renderizaram
+    });
 </script>
 {% endblock %}
+

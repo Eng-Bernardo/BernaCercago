@@ -3,7 +3,8 @@
 {% block title %}Fluxo de Caixa - Portal Cercargo{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skeleton.css') }}">
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro_new.css') }}">
 <link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/filtro-lateral.css') }}">
 {% endblock %}
 
@@ -15,23 +16,27 @@
             <h1><i class="fas fa-money-bill-wave"></i> Fluxo de Caixa</h1>
             <p class="subtitle">Análise de entradas, saídas e projeções financeiras - {{ ano_filtro }}</p>
         </div>
-        <button id="btnOpenFilters" class="btn-open-filters">
-            <i class="fas fa-filter"></i> Filtros
-            <span id="filterBadge" class="filter-badge" style="display: none;">0</span>
-        </button>
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+            {% if mes_inicial_filtro or mes_final_filtro %}
+            <button id="btnResetFilters" class="btn-reset-filters" title="Limpar filtros e voltar ao padrão">
+                <i class="fas fa-redo"></i> Resetar
+            </button>
+            {% endif %}
+            <button id="btnOpenFilters" class="btn-open-filters">
+                <i class="fas fa-filter"></i> Filtros
+                {% if mes_inicial_filtro or mes_final_filtro %}
+                <span id="filterBadge" class="filter-badge">1</span>
+                {% else %}
+                <span id="filterBadge" class="filter-badge" style="display: none;">0</span>
+                {% endif %}
+            </button>
+        </div>
     </div>
 
     <!-- KPIs do Fluxo de Caixa com Mini Gráficos -->
-    <div class="grid-4 mb-4">
-        <!-- KPI 1: Saldo Anterior -->
-        <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-calendar-check"></i> Saldo Anterior</div>
-            <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(fluxo.saldo_anterior/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Saldo inicial do período</div>
-        </div>
-
-        <!-- KPI 2: Total Entradas -->
-        <div class="kpi-card">
+    <div class="grid-3 mb-4">
+        <!-- KPI 1: Total Entradas -->
+        <div class="kpi-card skeleton" id="kpiEntradas">
             <div class="kpi-label"><i class="fas fa-arrow-circle-down"></i> Total Entradas</div>
             <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(fluxo.total_receitas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             <div class="kpi-subtitle">Recebimentos do período</div>
@@ -41,8 +46,8 @@
             </div>
         </div>
 
-        <!-- KPI 3: Total Saídas -->
-        <div class="kpi-card">
+        <!-- KPI 2: Total Saídas -->
+        <div class="kpi-card skeleton" id="kpiSaidas">
             <div class="kpi-label"><i class="fas fa-arrow-circle-up"></i> Total Saídas</div>
             <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(fluxo.total_despesas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             <div class="kpi-subtitle">Pagamentos do período</div>
@@ -52,13 +57,13 @@
             </div>
         </div>
 
-        <!-- KPI 4: Saldo Atual -->
-        <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-wallet"></i> Saldo Atual</div>
-            <div class="kpi-value {% if fluxo.saldo_atual > fluxo.saldo_anterior %}text-success{% else %}text-warning{% endif %}">
-                R$ {{ "{:,.0f}".format(fluxo.saldo_atual/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+        <!-- KPI 3: Geração de Caixa -->
+        <div class="kpi-card skeleton" id="kpiGeracao">
+            <div class="kpi-label"><i class="fas fa-chart-line"></i> Geração de Caixa</div>
+            <div class="kpi-value {% if fluxo.geracao_caixa >= 0 %}text-success{% else %}text-danger{% endif %}">
+                R$ {{ "{:,.0f}".format(fluxo.geracao_caixa/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
             </div>
-            <div class="kpi-subtitle">Posição atual do caixa</div>
+            <div class="kpi-subtitle">Entradas - Saídas do período</div>
             <!-- Mini Gráfico Sparkline -->
             <div class="kpi-sparkline">
                 <canvas id="sparklineSaldo"></canvas>
@@ -67,7 +72,7 @@
     </div>
 
     <!-- Projeção de Fluxo de Caixa (30 dias) -->
-    {% set projecao_30d = fluxo.saldo_atual + receber.totais.a_vencer - pagar.totais.a_vencer %}
+    {% set projecao_30d = fluxo.geracao_caixa + receber.totais.a_vencer - pagar.totais.a_vencer %}
     <div class="card mb-4">
         <h2 class="card-header">
             <i class="fas fa-crystal-ball"></i> Projeção de Caixa (Próximos 30 Dias)
@@ -95,29 +100,44 @@
     </div>
 
     <!-- Gráfico de Cascata - Lucro Operacional Mensal -->
-    <div class="card mb-4">
+    <div class="card mb-4 skeleton" id="cardWaterfall">
         <h2 class="card-header">
             <i class="fas fa-chart-waterfall"></i> Lucro Operacional Mensal (Cascata)
         </h2>
-        <div class="chart-container" style="height: 420px;">
+        <div class="chart-container skeleton-chart" style="height: 420px;">
             <canvas id="waterfallChart"></canvas>
         </div>
     </div>
 
     <!-- Tabela Detalhada - Lucro por Mês -->
-    <div class="card mb-4">
+    <div class="card mb-4 skeleton" id="cardTabelaLucro">
         <h2 class="card-header">
             <i class="fas fa-table"></i> Análise Detalhada de Lucro por Mês
         </h2>
         <div class="table-responsive">
-            <table class="data-table">
+            <table class="data-table" style="table-layout: fixed; width: 100%;">
                 <thead>
                     <tr>
-                        <th>Métrica</th>
+                        <th style="width: 200px;">Métrica</th>
                         {% for mes_data in meses_dados %}
-                        <th style="text-align: right;">{{ mes_data.mes }}</th>
+                        <th style="text-align: right; width: 100px; white-space: nowrap;">
+                            {% set mes_num = mes_data.mes_numero %}
+                            {% if mes_num == 1 %}Jan
+                            {% elif mes_num == 2 %}Fev
+                            {% elif mes_num == 3 %}Mar
+                            {% elif mes_num == 4 %}Abr
+                            {% elif mes_num == 5 %}Mai
+                            {% elif mes_num == 6 %}Jun
+                            {% elif mes_num == 7 %}Jul
+                            {% elif mes_num == 8 %}Ago
+                            {% elif mes_num == 9 %}Set
+                            {% elif mes_num == 10 %}Out
+                            {% elif mes_num == 11 %}Nov
+                            {% elif mes_num == 12 %}Dez
+                            {% endif %}/{{ ano_filtro % 100 }}
+                        </th>
                         {% endfor %}
-                        <th style="text-align: right; background: var(--gray-200);">Total</th>
+                        <th style="text-align: right; width: 100px; background: var(--gray-200); white-space: nowrap;">Total</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -125,12 +145,12 @@
                     <tr>
                         <td><strong>Receita Operacional</strong></td>
                         {% for mes_data in meses_dados %}
-                        <td style="text-align: right;">
-                            R$ {{ "{:,.0f}".format(mes_data.receita_operacional/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                        <td style="text-align: right; white-space: nowrap;">
+                            {{ "{:,.0f}".format(mes_data.receita_operacional/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
                         </td>
                         {% endfor %}
-                        <td style="text-align: right; background: var(--gray-100); font-weight: 600;">
-                            R$ {{ "{:,.0f}".format(meses_dados|sum(attribute='receita_operacional')/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                        <td style="text-align: right; background: var(--gray-100); font-weight: 600; white-space: nowrap;">
+                            {{ "{:,.0f}".format(meses_dados|sum(attribute='receita_operacional')/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
                         </td>
                     </tr>
                     
@@ -138,12 +158,12 @@
                     <tr>
                         <td>(-) <strong>Custo Variável / Deduções</strong></td>
                         {% for mes_data in meses_dados %}
-                        <td style="text-align: right; color: var(--danger-color);">
-                            (R$ {{ "{:,.0f}".format(mes_data.custo_variavel/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k)
+                        <td style="text-align: right; color: var(--danger-color); white-space: nowrap;">
+                            ({{ "{:,.0f}".format(mes_data.custo_variavel/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k)
                         </td>
                         {% endfor %}
-                        <td style="text-align: right; background: var(--gray-100); font-weight: 600; color: var(--danger-color);">
-                            (R$ {{ "{:,.0f}".format(meses_dados|sum(attribute='custo_variavel')/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k)
+                        <td style="text-align: right; background: var(--gray-100); font-weight: 600; color: var(--danger-color); white-space: nowrap;">
+                            ({{ "{:,.0f}".format(meses_dados|sum(attribute='custo_variavel')/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k)
                         </td>
                     </tr>
                     
@@ -151,12 +171,12 @@
                     <tr style="background: var(--gray-50);">
                         <td><strong>= Margem Contribuição</strong></td>
                         {% for mes_data in meses_dados %}
-                        <td style="text-align: right; font-weight: 600; color: var(--info-color);">
-                            R$ {{ "{:,.0f}".format(mes_data.margem_contribuicao/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                        <td style="text-align: right; font-weight: 600; color: var(--info-color); white-space: nowrap;">
+                            {{ "{:,.0f}".format(mes_data.margem_contribuicao/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
                         </td>
                         {% endfor %}
-                        <td style="text-align: right; background: var(--gray-200); font-weight: 700; color: var(--info-color);">
-                            R$ {{ "{:,.0f}".format(meses_dados|sum(attribute='margem_contribuicao')/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                        <td style="text-align: right; background: var(--gray-200); font-weight: 700; color: var(--info-color); white-space: nowrap;">
+                            {{ "{:,.0f}".format(meses_dados|sum(attribute='margem_contribuicao')/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
                         </td>
                     </tr>
                     
@@ -164,12 +184,12 @@
                     <tr>
                         <td>(-) <strong>Despesas Fixas</strong></td>
                         {% for mes_data in meses_dados %}
-                        <td style="text-align: right; color: var(--danger-color);">
-                            (R$ {{ "{:,.0f}".format(mes_data.despesas_fixas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k)
+                        <td style="text-align: right; color: var(--danger-color); white-space: nowrap;">
+                            ({{ "{:,.0f}".format(mes_data.despesas_fixas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k)
                         </td>
                         {% endfor %}
-                        <td style="text-align: right; background: var(--gray-100); font-weight: 600; color: var(--danger-color);">
-                            (R$ {{ "{:,.0f}".format(meses_dados|sum(attribute='despesas_fixas')/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k)
+                        <td style="text-align: right; background: var(--gray-100); font-weight: 600; color: var(--danger-color); white-space: nowrap;">
+                            ({{ "{:,.0f}".format(meses_dados|sum(attribute='despesas_fixas')/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k)
                         </td>
                     </tr>
                     
@@ -177,13 +197,13 @@
                     <tr style="background: var(--gray-100); border-top: 2px solid var(--border-color);">
                         <td><strong>= Lucro Operacional</strong></td>
                         {% for mes_data in meses_dados %}
-                        <td style="text-align: right; font-weight: 700;" class="{% if mes_data.lucro_operacional >= 0 %}text-success{% else %}text-danger{% endif %}">
-                            R$ {{ "{:,.0f}".format(mes_data.lucro_operacional/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                        <td style="text-align: right; font-weight: 700; white-space: nowrap;" class="{% if mes_data.lucro_operacional >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            {{ "{:,.0f}".format(mes_data.lucro_operacional/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
                         </td>
                         {% endfor %}
-                        <td style="text-align: right; background: var(--gray-300); font-weight: 700; font-size: 1.1rem;" 
+                        <td style="text-align: right; background: var(--gray-300); font-weight: 700; font-size: 1.1rem; white-space: nowrap;" 
                             class="{% if meses_dados|sum(attribute='lucro_operacional') >= 0 %}text-success{% else %}text-danger{% endif %}">
-                            R$ {{ "{:,.0f}".format(meses_dados|sum(attribute='lucro_operacional')/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                            {{ "{:,.0f}".format(meses_dados|sum(attribute='lucro_operacional')/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
                         </td>
                     </tr>
                     
@@ -191,14 +211,14 @@
                     <tr style="background: var(--gray-50);">
                         <td><strong>% Lucro</strong></td>
                         {% for mes_data in meses_dados %}
-                        <td style="text-align: right; font-weight: 600;" class="{% if mes_data.percentual_lucro >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        <td style="text-align: right; font-weight: 600; white-space: nowrap;" class="{% if mes_data.percentual_lucro >= 0 %}text-success{% else %}text-danger{% endif %}">
                             {{ "{:.1f}".format(mes_data.percentual_lucro) }}%
                         </td>
                         {% endfor %}
                         {% set total_receita = meses_dados|sum(attribute='receita_operacional') %}
                         {% set total_lucro = meses_dados|sum(attribute='lucro_operacional') %}
                         {% set perc_total = (total_lucro / total_receita * 100) if total_receita > 0 else 0 %}
-                        <td style="text-align: right; background: var(--gray-200); font-weight: 700;" 
+                        <td style="text-align: right; background: var(--gray-200); font-weight: 700; white-space: nowrap;" 
                             class="{% if perc_total >= 0 %}text-success{% else %}text-danger{% endif %}">
                             {{ "{:.1f}".format(perc_total) }}%
                         </td>
@@ -327,75 +347,80 @@
 <!-- Sidebar de Filtros -->
 <div id="filterOverlay" class="filter-overlay"></div>
 <div id="filterSidebar" class="filter-sidebar">
-    <div class="filter-header">
-        <h3><i class="fas fa-filter"></i> Filtros Avançados</h3>
-        <button id="btnCloseFilters" class="btn-close-filters">
+    <div class="filter-sidebar-header">
+        <h3 class="filter-sidebar-title">
+            <i class="fas fa-filter"></i> Filtros Avançados
+        </h3>
+        <button id="btnCloseFilters" class="filter-sidebar-close">
             <i class="fas fa-times"></i>
         </button>
     </div>
     
-    <div class="filter-content">
+    <div class="filter-sidebar-content">
         <form id="formFiltros">
             <!-- Filtros de Período -->
             <div class="filter-group">
-                <h4><i class="fas fa-calendar-alt"></i> Período</h4>
+                <h4 class="filter-group-title">
+                    <i class="fas fa-calendar-alt"></i> Período
+                </h4>
                 <div class="filter-field">
-                    <label>Ano</label>
-                    <select name="ano" class="filter-select">
-                        <option value="">Todos</option>
+                    <label class="filter-label">Ano</label>
+                    <select id="filtroAno" name="ano" class="filter-select">
                         {% for year in range(2020, ano_atual + 2) %}
                         <option value="{{ year }}" {% if year == ano_filtro %}selected{% endif %}>{{ year }}</option>
                         {% endfor %}
                     </select>
                 </div>
                 <div class="filter-field">
-                    <label>Mês Inicial</label>
-                    <select name="mes_inicial" class="filter-select">
+                    <label class="filter-label">Mês Inicial</label>
+                    <select id="filtroMesInicial" name="mes_inicial" class="filter-select">
                         <option value="">Todos</option>
-                        <option value="1">Janeiro</option>
-                        <option value="2">Fevereiro</option>
-                        <option value="3">Março</option>
-                        <option value="4">Abril</option>
-                        <option value="5">Maio</option>
-                        <option value="6">Junho</option>
-                        <option value="7">Julho</option>
-                        <option value="8">Agosto</option>
-                        <option value="9">Setembro</option>
-                        <option value="10">Outubro</option>
-                        <option value="11">Novembro</option>
-                        <option value="12">Dezembro</option>
+                        <option value="1" {% if mes_inicial_filtro == 1 %}selected{% endif %}>Janeiro</option>
+                        <option value="2" {% if mes_inicial_filtro == 2 %}selected{% endif %}>Fevereiro</option>
+                        <option value="3" {% if mes_inicial_filtro == 3 %}selected{% endif %}>Março</option>
+                        <option value="4" {% if mes_inicial_filtro == 4 %}selected{% endif %}>Abril</option>
+                        <option value="5" {% if mes_inicial_filtro == 5 %}selected{% endif %}>Maio</option>
+                        <option value="6" {% if mes_inicial_filtro == 6 %}selected{% endif %}>Junho</option>
+                        <option value="7" {% if mes_inicial_filtro == 7 %}selected{% endif %}>Julho</option>
+                        <option value="8" {% if mes_inicial_filtro == 8 %}selected{% endif %}>Agosto</option>
+                        <option value="9" {% if mes_inicial_filtro == 9 %}selected{% endif %}>Setembro</option>
+                        <option value="10" {% if mes_inicial_filtro == 10 %}selected{% endif %}>Outubro</option>
+                        <option value="11" {% if mes_inicial_filtro == 11 %}selected{% endif %}>Novembro</option>
+                        <option value="12" {% if mes_inicial_filtro == 12 %}selected{% endif %}>Dezembro</option>
                     </select>
                 </div>
                 <div class="filter-field">
-                    <label>Mês Final</label>
-                    <select name="mes_final" class="filter-select">
+                    <label class="filter-label">Mês Final</label>
+                    <select id="filtroMesFinal" name="mes_final" class="filter-select">
                         <option value="">Todos</option>
-                        <option value="1">Janeiro</option>
-                        <option value="2">Fevereiro</option>
-                        <option value="3">Março</option>
-                        <option value="4">Abril</option>
-                        <option value="5">Maio</option>
-                        <option value="6">Junho</option>
-                        <option value="7">Julho</option>
-                        <option value="8">Agosto</option>
-                        <option value="9">Setembro</option>
-                        <option value="10">Outubro</option>
-                        <option value="11">Novembro</option>
-                        <option value="12">Dezembro</option>
+                        <option value="1" {% if mes_final_filtro == 1 %}selected{% endif %}>Janeiro</option>
+                        <option value="2" {% if mes_final_filtro == 2 %}selected{% endif %}>Fevereiro</option>
+                        <option value="3" {% if mes_final_filtro == 3 %}selected{% endif %}>Março</option>
+                        <option value="4" {% if mes_final_filtro == 4 %}selected{% endif %}>Abril</option>
+                        <option value="5" {% if mes_final_filtro == 5 %}selected{% endif %}>Maio</option>
+                        <option value="6" {% if mes_final_filtro == 6 %}selected{% endif %}>Junho</option>
+                        <option value="7" {% if mes_final_filtro == 7 %}selected{% endif %}>Julho</option>
+                        <option value="8" {% if mes_final_filtro == 8 %}selected{% endif %}>Agosto</option>
+                        <option value="9" {% if mes_final_filtro == 9 %}selected{% endif %}>Setembro</option>
+                        <option value="10" {% if mes_final_filtro == 10 %}selected{% endif %}>Outubro</option>
+                        <option value="11" {% if mes_final_filtro == 11 %}selected{% endif %}>Novembro</option>
+                        <option value="12" {% if mes_final_filtro == 12 %}selected{% endif %}>Dezembro</option>
                     </select>
                 </div>
             </div>
 
+            <div class="filter-divider"></div>
+
             <!-- Filtros de Tipo de Movimentação -->
             <div class="filter-group">
-                <h4><i class="fas fa-exchange-alt"></i> Tipo de Movimentação</h4>
-                <div class="filter-field">
+                <h4 class="filter-group-title">
+                    <i class="fas fa-exchange-alt"></i> Tipo de Movimentação
+                </h4>
+                <div class="filter-checkbox-group">
                     <label class="filter-checkbox">
                         <input type="checkbox" name="tipo_mov" value="receita" checked>
                         <span>Receitas</span>
                     </label>
-                </div>
-                <div class="filter-field">
                     <label class="filter-checkbox">
                         <input type="checkbox" name="tipo_mov" value="despesa" checked>
                         <span>Despesas</span>
@@ -403,22 +428,22 @@
                 </div>
             </div>
 
+            <div class="filter-divider"></div>
+
             <!-- Filtros de Banco -->
             <div class="filter-group">
-                <h4><i class="fas fa-university"></i> Bancos</h4>
-                <div class="filter-field">
+                <h4 class="filter-group-title">
+                    <i class="fas fa-university"></i> Bancos
+                </h4>
+                <div class="filter-checkbox-group">
                     <label class="filter-checkbox">
                         <input type="checkbox" name="banco" value="todos" checked>
                         <span>Todos os Bancos</span>
                     </label>
-                </div>
-                <div class="filter-field">
                     <label class="filter-checkbox">
                         <input type="checkbox" name="banco" value="banco1">
                         <span>Banco Principal</span>
                     </label>
-                </div>
-                <div class="filter-field">
                     <label class="filter-checkbox">
                         <input type="checkbox" name="banco" value="banco2">
                         <span>Banco Secundário</span>
@@ -426,22 +451,22 @@
                 </div>
             </div>
 
+            <div class="filter-divider"></div>
+
             <!-- Filtros de Status -->
             <div class="filter-group">
-                <h4><i class="fas fa-check-circle"></i> Status</h4>
-                <div class="filter-field">
+                <h4 class="filter-group-title">
+                    <i class="fas fa-check-circle"></i> Status
+                </h4>
+                <div class="filter-radio-group">
                     <label class="filter-radio">
                         <input type="radio" name="status" value="todos" checked>
                         <span>Todos</span>
                     </label>
-                </div>
-                <div class="filter-field">
                     <label class="filter-radio">
                         <input type="radio" name="status" value="realizado">
                         <span>Realizado</span>
                     </label>
-                </div>
-                <div class="filter-field">
                     <label class="filter-radio">
                         <input type="radio" name="status" value="previsto">
                         <span>Previsto</span>
@@ -449,34 +474,41 @@
                 </div>
             </div>
 
+            <div class="filter-divider"></div>
+
             <!-- Filtros de Valores -->
             <div class="filter-group">
-                <h4><i class="fas fa-dollar-sign"></i> Faixa de Valores</h4>
+                <h4 class="filter-group-title">
+                    <i class="fas fa-dollar-sign"></i> Faixa de Valores
+                </h4>
                 <div class="filter-field">
-                    <label>Valor Mínimo (R$)</label>
+                    <label class="filter-label">Valor Mínimo (R$)</label>
                     <input type="number" name="valor_min" class="filter-input" placeholder="0,00" step="0.01">
                 </div>
                 <div class="filter-field">
-                    <label>Valor Máximo (R$)</label>
+                    <label class="filter-label">Valor Máximo (R$)</label>
                     <input type="number" name="valor_max" class="filter-input" placeholder="0,00" step="0.01">
                 </div>
             </div>
         </form>
     </div>
 
-    <div class="filter-footer">
-        <button id="btnClearFilters" class="btn-clear">
-            <i class="fas fa-eraser"></i> Limpar
-        </button>
-        <button id="btnApplyFilters" class="btn-apply">
-            <i class="fas fa-check"></i> Aplicar
-        </button>
+    <div class="filter-sidebar-footer">
+        <div class="filter-actions">
+            <button id="btnClearFilters" class="btn btn-secondary">
+                <i class="fas fa-eraser"></i> Limpar
+            </button>
+            <button id="btnApplyFilters" class="btn btn-primary">
+                <i class="fas fa-check"></i> Aplicar
+            </button>
+        </div>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <script src="{{ url_for('financeiro.static', filename='js/filtro-lateral.js') }}"></script>
 <script>
     console.log('Fluxo de Caixa JS loaded');
@@ -536,32 +568,12 @@
     }
 
     // Dados dos sparklines (últimos 6 meses)
-    const sparklineDataEntradas = [
-        { mes: 'Jun', valor: 850000 },
-        { mes: 'Jul', valor: 920000 },
-        { mes: 'Ago', valor: 780000 },
-        { mes: 'Set', valor: 950000 },
-        { mes: 'Out', valor: 890000 },
-        { mes: 'Nov', valor: {{ fluxo.total_receitas }} }
-    ];
-
-    const sparklineDataSaidas = [
-        { mes: 'Jun', valor: 620000 },
-        { mes: 'Jul', valor: 680000 },
-        { mes: 'Ago', valor: 590000 },
-        { mes: 'Set', valor: 710000 },
-        { mes: 'Out', valor: 650000 },
-        { mes: 'Nov', valor: {{ fluxo.total_despesas }} }
-    ];
-
-    const sparklineDataSaldo = [
-        { mes: 'Jun', valor: 230000 },
-        { mes: 'Jul', valor: 240000 },
-        { mes: 'Ago', valor: 190000 },
-        { mes: 'Set', valor: 240000 },
-        { mes: 'Out', valor: 240000 },
-        { mes: 'Nov', valor: {{ fluxo.total_receitas - fluxo.total_despesas }} }
-    ];
+    // Dados dos sparklines (mini gráficos) - últimos 12 meses
+    const mesesDados = {{ meses_dados | tojson }};
+    
+    const sparklineDataEntradas = mesesDados.map(m => ({ mes: m.mes, valor: m.entradas }));
+    const sparklineDataSaidas = mesesDados.map(m => ({ mes: m.mes, valor: m.saidas }));
+    const sparklineDataSaldo = mesesDados.map(m => ({ mes: m.mes, valor: m.saldo }));
 
     // Criar os sparklines
     createSparkline('sparklineEntradas', sparklineDataEntradas);
@@ -572,7 +584,6 @@
     const waterfallCtx = document.getElementById('waterfallChart');
     if (waterfallCtx) {
         // Dados do backend (processados na rota)
-        const mesesDados = {{ meses_dados | tojson }};
         
         const labels = [];
         const lucros = [];
@@ -610,6 +621,7 @@
                     borderWidth: 2
                 }]
             },
+            plugins: [ChartDataLabels],
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
@@ -625,6 +637,20 @@
                                 return tipo + ': R$ ' + Math.abs(valor).toLocaleString('pt-BR', {minimumFractionDigits: 2});
                             }
                         }
+                    },
+                    datalabels: {
+                        display: true,
+                        color: '#fff',
+                        font: {
+                            size: 11,
+                            weight: '600'
+                        },
+                        formatter: function(value) {
+                            // Compacto e minimalista: apenas valor em k
+                            return (value/1000).toFixed(0) + 'k';
+                        },
+                        anchor: 'center',
+                        align: 'center'
                     }
                 },
                 scales: {
@@ -717,5 +743,52 @@
             }
         });
     }
+
+    // Funções para os filtros
+    document.getElementById('btnApplyFilters').addEventListener('click', function() {
+        const ano = document.getElementById('filtroAno').value;
+        const mesInicial = document.getElementById('filtroMesInicial').value;
+        const mesFinal = document.getElementById('filtroMesFinal').value;
+        
+        // Construir URL com parâmetros
+        const params = new URLSearchParams();
+        params.append('ano', ano);
+        if (mesInicial) params.append('mes_inicial', mesInicial);
+        if (mesFinal) params.append('mes_final', mesFinal);
+        
+        // Recarregar página com filtros
+        window.location.href = '/financeiro/fluxo-caixa?' + params.toString();
+    });
+
+    document.getElementById('btnClearFilters').addEventListener('click', function() {
+        // Recarregar página sem parâmetros
+        window.location.href = '/financeiro/fluxo-caixa';
+    });
+
+    // Botão de Reset (se existir)
+    const btnResetFilters = document.getElementById('btnResetFilters');
+    if (btnResetFilters) {
+        btnResetFilters.addEventListener('click', function() {
+            // Recarregar página sem parâmetros (volta ao padrão)
+            window.location.href = '/financeiro/fluxo-caixa';
+        });
+    }
+
+    // ========================================
+    // SKELETON LOADING - Remover ao carregar
+    // ========================================
+    window.addEventListener('load', function() {
+        // Remover skeleton de todos os elementos após renderização completa
+        setTimeout(function() {
+            document.querySelectorAll('.skeleton').forEach(function(el) {
+                el.classList.remove('skeleton');
+                el.classList.add('skeleton-loaded');
+            });
+            document.querySelectorAll('.skeleton-chart').forEach(function(el) {
+                el.classList.remove('skeleton-chart');
+            });
+            console.log('✅ Skeleton loading removido - conteúdo de Fluxo de Caixa exibido');
+        }, 100); // Pequeno delay para garantir que gráficos renderizaram
+    });
 </script>
 {% endblock %}

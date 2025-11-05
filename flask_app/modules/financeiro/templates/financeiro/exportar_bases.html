@@ -1,0 +1,464 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Exportar Bases - Portal Cercargo{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skeleton.css') }}">
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro_new.css') }}">
+<style>
+    .dev-badge {
+        display: inline-block;
+        background-color: #FF9800;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-left: 12px;
+    }
+
+    .dev-container {
+        background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+        border: 2px dashed #FF9800;
+        border-radius: 8px;
+        padding: 24px;
+        margin-bottom: 32px;
+    }
+
+    .dev-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .dev-header i {
+        font-size: 28px;
+        color: #FF9800;
+    }
+
+    .dev-title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        color: #E65100;
+    }
+
+    .dev-subtitle {
+        margin: 8px 0 0 40px;
+        color: #E65100;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .dev-subtitle strong {
+        font-weight: 600;
+    }
+
+    .dev-list {
+        margin-left: 40px;
+        margin-top: 12px;
+    }
+
+    .dev-list li {
+        color: #E65100;
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    .dev-list li strong {
+        font-weight: 600;
+    }
+
+    .export-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 32px;
+    }
+
+    .export-card {
+        background: white;
+        border: 1px solid #E0E0E0;
+        border-radius: 8px;
+        padding: 20px;
+        transition: all 0.3s ease;
+        opacity: 0.6;
+        pointer-events: none;
+    }
+
+    .export-card:hover {
+        border-color: #006B3F;
+        box-shadow: 0 4px 12px rgba(0, 107, 63, 0.2);
+    }
+
+    .export-card-icon {
+        font-size: 32px;
+        color: #006B3F;
+        margin-bottom: 12px;
+    }
+
+    .export-card-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #3C3C3C;
+        margin-bottom: 8px;
+    }
+
+    .export-card-desc {
+        font-size: 14px;
+        color: #666666;
+        margin-bottom: 16px;
+        line-height: 1.5;
+    }
+
+    .export-formats {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .format-badge {
+        display: inline-block;
+        background-color: #F5F5F5;
+        border: 1px solid #E0E0E0;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 500;
+        color: #666666;
+    }
+
+    .format-badge.active {
+        background-color: #E8F5E9;
+        border-color: #006B3F;
+        color: #006B3F;
+    }
+
+    .btn-export {
+        background-color: #006B3F;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 12px;
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .btn-export:hover:not(:disabled) {
+        background-color: #005C37;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 107, 63, 0.3);
+    }
+
+    .btn-export:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .timeline {
+        background: white;
+        border: 1px solid #E0E0E0;
+        border-radius: 8px;
+        padding: 24px;
+        margin-top: 32px;
+    }
+
+    .timeline-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #3C3C3C;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .timeline-title i {
+        color: #FF9800;
+    }
+
+    .timeline-item {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #F5F5F5;
+    }
+
+    .timeline-item:last-child {
+        border-bottom: none;
+    }
+
+    .timeline-marker {
+        min-width: 24px;
+        width: 24px;
+        height: 24px;
+        background-color: #FF9800;
+        border-radius: 50%;
+        margin-top: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .timeline-content h4 {
+        margin: 0 0 4px 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: #3C3C3C;
+    }
+
+    .timeline-content p {
+        margin: 0;
+        font-size: 13px;
+        color: #666666;
+        line-height: 1.5;
+    }
+
+    .coming-soon-badge {
+        display: inline-block;
+        background-color: #FF9800;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-left: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <!-- Título da Página -->
+    <div class="page-header">
+        <div>
+            <h1>
+                <i class="fas fa-download"></i> Exportar Bases
+                <span class="dev-badge"><i class="fas fa-wrench"></i> Em Desenvolvimento</span>
+            </h1>
+            <p class="subtitle">Exporte dados financeiros em diversos formatos para análise e compartilhamento</p>
+        </div>
+    </div>
+
+    <!-- Container de Aviso de Desenvolvimento -->
+    <div class="dev-container">
+        <div class="dev-header">
+            <i class="fas fa-tools"></i>
+            <h2 class="dev-title">Esta seção está em desenvolvimento!</h2>
+        </div>
+        <p class="dev-subtitle">
+            <strong>Funcionalidades planejadas:</strong>
+        </p>
+        <ul class="dev-list">
+            <li><strong>Exportação em múltiplos formatos:</strong> Excel, CSV, PDF, JSON</li>
+            <li><strong>Seleção de períodos:</strong> Por mês, trimestre, semestre ou ano</li>
+            <li><strong>Filtros avançados:</strong> Por cliente, fornecedor, categoria, status</li>
+            <li><strong>Bases disponíveis:</strong> Contas a Receber, Contas a Pagar, DRE, Fluxo de Caixa, Faturamento, Metas</li>
+            <li><strong>Agendamento de exportações:</strong> Agende exportações automáticas</li>
+            <li><strong>Histórico de exportações:</strong> Rastreie todas as exportações realizadas</li>
+        </ul>
+    </div>
+
+    <!-- Grid de Bases Disponíveis -->
+    <div class="export-grid">
+        <!-- Card: Contas a Receber -->
+        <div class="export-card">
+            <div class="export-card-icon">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <div class="export-card-title">
+                Contas a Receber
+                <span class="coming-soon-badge">Em breve</span>
+            </div>
+            <p class="export-card-desc">
+                Exporte dados de títulos a receber com detalhes de clientes, vencimentos e status de pagamento.
+            </p>
+            <div class="export-formats">
+                <span class="format-badge active">Excel</span>
+                <span class="format-badge active">CSV</span>
+                <span class="format-badge">PDF</span>
+            </div>
+            <button class="btn-export" disabled>
+                <i class="fas fa-download"></i> Exportar
+            </button>
+        </div>
+
+        <!-- Card: Contas a Pagar -->
+        <div class="export-card">
+            <div class="export-card-icon">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <div class="export-card-title">
+                Contas a Pagar
+                <span class="coming-soon-badge">Em breve</span>
+            </div>
+            <p class="export-card-desc">
+                Exporte dados de contas a pagar com informações de fornecedores, vencimentos e histórico.
+            </p>
+            <div class="export-formats">
+                <span class="format-badge active">Excel</span>
+                <span class="format-badge active">CSV</span>
+                <span class="format-badge">PDF</span>
+            </div>
+            <button class="btn-export" disabled>
+                <i class="fas fa-download"></i> Exportar
+            </button>
+        </div>
+
+        <!-- Card: DRE -->
+        <div class="export-card">
+            <div class="export-card-icon">
+                <i class="fas fa-chart-bar"></i>
+            </div>
+            <div class="export-card-title">
+                Demonstrativo de Resultado (DRE)
+                <span class="coming-soon-badge">Em breve</span>
+            </div>
+            <p class="export-card-desc">
+                Exporte a Demonstração de Resultado do Exercício com receitas, despesas e resultado líquido.
+            </p>
+            <div class="export-formats">
+                <span class="format-badge active">Excel</span>
+                <span class="format-badge">PDF</span>
+                <span class="format-badge">JSON</span>
+            </div>
+            <button class="btn-export" disabled>
+                <i class="fas fa-download"></i> Exportar
+            </button>
+        </div>
+
+        <!-- Card: Fluxo de Caixa -->
+        <div class="export-card">
+            <div class="export-card-icon">
+                <i class="fas fa-water"></i>
+            </div>
+            <div class="export-card-title">
+                Fluxo de Caixa
+                <span class="coming-soon-badge">Em breve</span>
+            </div>
+            <p class="export-card-desc">
+                Exporte dados de fluxo de caixa com entradas, saídas, saldos e projeções.
+            </p>
+            <div class="export-formats">
+                <span class="format-badge active">Excel</span>
+                <span class="format-badge active">CSV</span>
+                <span class="format-badge">PDF</span>
+            </div>
+            <button class="btn-export" disabled>
+                <i class="fas fa-download"></i> Exportar
+            </button>
+        </div>
+
+        <!-- Card: Faturamento -->
+        <div class="export-card">
+            <div class="export-card-icon">
+                <i class="fas fa-receipt"></i>
+            </div>
+            <div class="export-card-title">
+                Faturamento
+                <span class="coming-soon-badge">Em breve</span>
+            </div>
+            <p class="export-card-desc">
+                Exporte dados de faturamento com análise de receitas, metas e performance comercial.
+            </p>
+            <div class="export-formats">
+                <span class="format-badge active">Excel</span>
+                <span class="format-badge active">CSV</span>
+                <span class="format-badge">PDF</span>
+            </div>
+            <button class="btn-export" disabled>
+                <i class="fas fa-download"></i> Exportar
+            </button>
+        </div>
+
+        <!-- Card: Metas -->
+        <div class="export-card">
+            <div class="export-card-icon">
+                <i class="fas fa-bullseye"></i>
+            </div>
+            <div class="export-card-title">
+                Metas
+                <span class="coming-soon-badge">Em breve</span>
+            </div>
+            <p class="export-card-desc">
+                Exporte dados de metas com comparativo entre realizado e planejado.
+            </p>
+            <div class="export-formats">
+                <span class="format-badge active">Excel</span>
+                <span class="format-badge">CSV</span>
+                <span class="format-badge">JSON</span>
+            </div>
+            <button class="btn-export" disabled>
+                <i class="fas fa-download"></i> Exportar
+            </button>
+        </div>
+    </div>
+
+    <!-- Timeline de Desenvolvimento -->
+    <div class="timeline">
+        <h3 class="timeline-title">
+            <i class="fas fa-tasks"></i> Cronograma de Desenvolvimento
+        </h3>
+
+        <div class="timeline-item">
+            <div class="timeline-marker">1</div>
+            <div class="timeline-content">
+                <h4>Fase 1: Implementação de Exportação Básica</h4>
+                <p>Excel e CSV para todas as 6 bases de dados. Interface de seleção e filtros simples.</p>
+            </div>
+        </div>
+
+        <div class="timeline-item">
+            <div class="timeline-marker">2</div>
+            <div class="timeline-content">
+                <h4>Fase 2: Exportação em PDF e JSON</h4>
+                <p>Adicionar formatos PDF com relatórios formatados e JSON para integração com outros sistemas.</p>
+            </div>
+        </div>
+
+        <div class="timeline-item">
+            <div class="timeline-marker">3</div>
+            <div class="timeline-content">
+                <h4>Fase 3: Filtros Avançados e Período</h4>
+                <p>Seleção de períodos (mês, trimestre, semestre, ano) e filtros por cliente, fornecedor, categoria.</p>
+            </div>
+        </div>
+
+        <div class="timeline-item">
+            <div class="timeline-marker">4</div>
+            <div class="timeline-content">
+                <h4>Fase 4: Agendamento de Exportações</h4>
+                <p>Agende exportações automáticas para serem enviadas por e-mail em dias e horários específicos.</p>
+            </div>
+        </div>
+
+        <div class="timeline-item">
+            <div class="timeline-marker">5</div>
+            <div class="timeline-content">
+                <h4>Fase 5: Histórico e Auditoria</h4>
+                <p>Rastreie todas as exportações realizadas, quem exportou, quando e em qual formato.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Placeholder para scripts futuros
+    console.log('✅ Página de Exportar Bases carregada (Em desenvolvimento)');
+</script>
+{% endblock %}

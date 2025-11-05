@@ -3,7 +3,8 @@
 {% block title %}DRE - Portal Cercargo{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skeleton.css') }}">
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro_new.css') }}">
 <link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/filtro-lateral.css') }}">
 {% endblock %}
 
@@ -13,108 +14,122 @@
     <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
             <h1><i class="fas fa-file-invoice"></i> DRE - Demonstração do Resultado do Exercício</h1>
-            <p class="subtitle">Análise detalhada de receitas, custos e despesas - {{ dados.periodo }}</p>
+            <p class="subtitle">Análise detalhada de receitas, custos e despesas do período</p>
         </div>
         <button id="btnOpenFilters" class="btn-open-filters">
             <i class="fas fa-filter"></i> Filtros
+            {% if filtro_ativo %}
+            <span id="filterBadge" class="filter-badge">1</span>
+            {% else %}
             <span id="filterBadge" class="filter-badge" style="display: none;">0</span>
+            {% endif %}
         </button>
     </div>
 
     <!-- KPIs Principais -->
     <div class="grid-4 mb-4">
-        <!-- KPI 1: Receita Operacional -->
-        <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-arrow-up"></i> Receita Operacional</div>
-            <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(dados.receita_operacional/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Total de receitas</div>
+        <!-- KPI 1: Total Faturamento -->
+        <div class="kpi-card skeleton">
+            <div class="kpi-label"><i class="fas fa-arrow-up"></i> Total Faturamento</div>
+            <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(dre_data.total_faturamento/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">Receita bruta do período</div>
         </div>
 
-        <!-- KPI 2: Custos Operacionais -->
-        <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-box"></i> Custos Operacionais</div>
-            <div class="kpi-value text-warning">R$ {{ "{:,.0f}".format(dados.custos_operacionais/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Custos variáveis</div>
+        <!-- KPI 2: Total Agregados -->
+        <div class="kpi-card skeleton">
+            <div class="kpi-label"><i class="fas fa-box"></i> Total Agregados</div>
+            <div class="kpi-value text-warning">R$ {{ "{:,.0f}".format(dre_data.total_agregados/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">{{ "%.1f"|format(dre_data.perc_agregados) }}% do Faturamento</div>
         </div>
 
-        <!-- KPI 3: Despesas Operacionais -->
-        <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-money-bill-wave"></i> Despesas Operacionais</div>
-            <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(dados.despesas_operacionais/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Despesas fixas</div>
+        <!-- KPI 3: Desp. Funcionários -->
+        <div class="kpi-card skeleton">
+            <div class="kpi-label"><i class="fas fa-users"></i> Desp. Funcionários</div>
+            <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(dre_data.total_desp_funcionarios/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">Folha de pagamento</div>
         </div>
 
-        <!-- KPI 4: Resultado Operacional -->
-        <div class="kpi-card" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(37, 99, 235, 0.1) 100%); border: 2px solid var(--primary-color);">
-            <div class="kpi-label"><i class="fas fa-chart-line"></i> Resultado Operacional</div>
-            <div class="kpi-value" style="color: {% if dados.resultado_operacional >= 0 %}var(--success-color){% else %}var(--danger-color){% endif %};">
-                R$ {{ "{:,.0f}".format(dados.resultado_operacional/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
-            </div>
-            <div class="kpi-subtitle">Margem: {{ dados.margem_percentual }}%</div>
+        <!-- KPI 4: Impostos Faturamento -->
+        <div class="kpi-card skeleton">
+            <div class="kpi-label"><i class="fas fa-file-invoice-dollar"></i> Impostos s/ Faturamento</div>
+            <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(dre_data.total_impostos_faturamento/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">Tributos sobre receita</div>
         </div>
     </div>
 
-    <!-- Tabela DRE Detalhada -->
-    <div class="card mb-4">
-        <h2 class="card-header"><i class="fas fa-table"></i> Demonstração Detalhada do Resultado</h2>
-        <div class="table-responsive">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th style="width: 50px; text-align: center;">#</th>
-                        <th style="width: 40%;">CLASSE</th>
-                        <th style="width: 15%; text-align: center;">TIPO</th>
-                        <th style="width: 25%; text-align: right;">VALOR (R$)</th>
-                        <th style="width: 15%; text-align: right;">% RECEITA</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in dados.detalhes %}
-                    <tr>
-                        <td style="text-align: center; color: var(--text-secondary);">{{ item.ordem }}</td>
-                        <td><strong>{{ item.classe }}</strong></td>
-                        <td style="text-align: center;">
-                            <span class="badge {% if item.tipo == 'RECEITA' %}badge-success{% elif item.tipo == 'CUSTO' %}badge-warning{% elif item.tipo == 'DESPESA' %}badge-danger{% else %}badge-primary{% endif %}">
-                                {{ item.tipo }}
-                            </span>
-                        </td>
-                        <td style="text-align: right;" class="{% if item.valor >= 0 %}text-success{% else %}text-danger{% endif %}">
-                            <strong>R$ {{ "{:,.2f}".format(item.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}</strong>
-                        </td>
-                        <td style="text-align: right; color: var(--text-secondary);">
-                            {% if item.tipo != 'RESULTADO' %}
-                            {{ "%.1f"|format((item.valor|abs / dados.receita_operacional * 100) if dados.receita_operacional > 0 else 0) }}%
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <!-- Segunda linha de KPIs -->
+    <div class="grid-3 mb-4">
+        <!-- KPI 5: Despesas Fixas -->
+        <div class="kpi-card skeleton">
+            <div class="kpi-label"><i class="fas fa-money-bill-wave"></i> Despesas Fixas</div>
+            <div class="kpi-value text-secondary">R$ {{ "{:,.0f}".format(dre_data.total_despesas_fixas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">Custos recorrentes</div>
+        </div>
+
+        <!-- KPI 6: Despesas Variáveis -->
+        <div class="kpi-card skeleton">
+            <div class="kpi-label"><i class="fas fa-chart-line"></i> Despesas Variáveis</div>
+            <div class="kpi-value text-secondary">R$ {{ "{:,.0f}".format(dre_data.total_despesas_variaveis/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">Custos operacionais</div>
+        </div>
+
+        <!-- KPI 7: Total Despesas -->
+        <div class="kpi-card skeleton" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(37, 99, 235, 0.1) 100%); border: 2px solid var(--primary-color);">
+            <div class="kpi-label"><i class="fas fa-calculator"></i> Total Despesas</div>
+            <div class="kpi-value" style="color: var(--primary-color);">
+                R$ {{ "{:,.0f}".format((dre_data.total_despesas_fixas + dre_data.total_despesas_variaveis)/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+            </div>
+            <div class="kpi-subtitle">Fixas + Variáveis</div>
         </div>
     </div>
 
     <!-- Gráficos de Análise -->
     <div class="grid-2 mb-4">
-        <!-- Gráfico de Composição de Receitas -->
-        <div class="card">
-            <h2 class="card-header"><i class="fas fa-chart-pie"></i> Composição de Receitas</h2>
-            <canvas id="receitasChart"></canvas>
+        <!-- Gráfico de Despesas por Categoria -->
+        <div class="card skeleton">
+            <h2 class="card-header"><i class="fas fa-chart-bar"></i> Despesas por Categoria</h2>
+            <canvas id="despesasCategoriasChart" style="max-height: 400px;"></canvas>
         </div>
 
-        <!-- Gráfico de Custos e Despesas -->
-        <div class="card">
-            <h2 class="card-header"><i class="fas fa-chart-bar"></i> Custos e Despesas</h2>
-            <canvas id="custosChart"></canvas>
+        <!-- Gráfico de Evolução Despesas Fixas vs Variáveis -->
+        <div class="card skeleton">
+            <h2 class="card-header"><i class="fas fa-chart-line"></i> Evolução: Fixas vs Variáveis</h2>
+            <canvas id="despesasEvolucaoChart" style="max-height: 400px;"></canvas>
         </div>
     </div>
 
-    <!-- Comentários e Observações -->
-    <div class="card">
-        <h2 class="card-header"><i class="fas fa-comments"></i> Comentários e Observações</h2>
-        <div style="padding: 20px;">
-            <p style="color: var(--text-secondary); line-height: 1.6;">
-                {{ dados.comentarios }}
-            </p>
+    <!-- Tabela: Margem de Contribuição por Viagem -->
+    <div class="card mb-4 skeleton">
+        <h2 class="card-header"><i class="fas fa-shipping-fast"></i> Margem de Contribuição por Viagem (Top 20)</h2>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 15%;">PROCESSO</th>
+                        <th style="width: 30%;">CLIENTE</th>
+                        <th style="width: 15%; text-align: right;">RECEITA (R$)</th>
+                        <th style="width: 15%; text-align: right;">CUSTO AGREGADO (R$)</th>
+                        <th style="width: 15%; text-align: right;">MARGEM (R$)</th>
+                        <th style="width: 10%; text-align: right;">MARGEM (%)</th>
+                    </tr>
+                </thead>
+                <tbody class="skeleton-table">
+                    {% for viagem in dre_data.margem_viagens[:20] %}
+                    <tr>
+                        <td>{{ viagem.processo }}</td>
+                        <td>{{ viagem.cliente }}</td>
+                        <td style="text-align: right;">R$ {{ "{:,.2f}".format(viagem.receita).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        <td style="text-align: right;">R$ {{ "{:,.2f}".format(viagem.custo_agregado).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        <td style="text-align: right;" class="{% if viagem.margem >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            <strong>R$ {{ "{:,.2f}".format(viagem.margem).replace(',', 'X').replace('.', ',').replace('X', '.') }}</strong>
+                        </td>
+                        <td style="text-align: right;" class="{% if viagem.margem_perc >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            <strong>{{ "%.1f"|format(viagem.margem_perc) }}%</strong>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 
@@ -129,116 +144,63 @@
         </div>
 
         <div class="filter-content">
-            <!-- Grupo: Período -->
-            <div class="filter-group">
-                <label class="filter-label">
-                    <i class="fas fa-calendar"></i> Período
-                </label>
-                <div class="filter-field">
-                    <label class="field-label">Mês</label>
-                    <select class="filter-select" name="mes">
-                        <option value="">Todos os meses</option>
-                        <option value="1">Janeiro</option>
-                        <option value="2">Fevereiro</option>
-                        <option value="3">Março</option>
-                        <option value="4">Abril</option>
-                        <option value="5">Maio</option>
-                        <option value="6">Junho</option>
-                        <option value="7">Julho</option>
-                        <option value="8">Agosto</option>
-                        <option value="9">Setembro</option>
-                        <option value="10">Outubro</option>
-                        <option value="11">Novembro</option>
-                        <option value="12">Dezembro</option>
-                    </select>
+            <form id="filterForm" method="GET" action="{{ url_for('financeiro.dre') }}">
+                <!-- Grupo: Período -->
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-calendar"></i> Período
+                    </label>
+                    <div class="filter-field">
+                        <label class="field-label">Ano</label>
+                        <select class="filter-select" name="ano">
+                            <option value="2024" {% if request.args.get('ano', '2024') == '2024' %}selected{% endif %}>2024</option>
+                            <option value="2023" {% if request.args.get('ano', '2024') == '2023' %}selected{% endif %}>2023</option>
+                            <option value="2022" {% if request.args.get('ano', '2024') == '2022' %}selected{% endif %}>2022</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="field-label">Mês Inicial</label>
+                        <select class="filter-select" name="mes_inicial">
+                            <option value="1" {% if request.args.get('mes_inicial', '1') == '1' %}selected{% endif %}>Janeiro</option>
+                            <option value="2" {% if request.args.get('mes_inicial', '1') == '2' %}selected{% endif %}>Fevereiro</option>
+                            <option value="3" {% if request.args.get('mes_inicial', '1') == '3' %}selected{% endif %}>Março</option>
+                            <option value="4" {% if request.args.get('mes_inicial', '1') == '4' %}selected{% endif %}>Abril</option>
+                            <option value="5" {% if request.args.get('mes_inicial', '1') == '5' %}selected{% endif %}>Maio</option>
+                            <option value="6" {% if request.args.get('mes_inicial', '1') == '6' %}selected{% endif %}>Junho</option>
+                            <option value="7" {% if request.args.get('mes_inicial', '1') == '7' %}selected{% endif %}>Julho</option>
+                            <option value="8" {% if request.args.get('mes_inicial', '1') == '8' %}selected{% endif %}>Agosto</option>
+                            <option value="9" {% if request.args.get('mes_inicial', '1') == '9' %}selected{% endif %}>Setembro</option>
+                            <option value="10" {% if request.args.get('mes_inicial', '1') == '10' %}selected{% endif %}>Outubro</option>
+                            <option value="11" {% if request.args.get('mes_inicial', '1') == '11' %}selected{% endif %}>Novembro</option>
+                            <option value="12" {% if request.args.get('mes_inicial', '1') == '12' %}selected{% endif %}>Dezembro</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="field-label">Mês Final</label>
+                        <select class="filter-select" name="mes_final">
+                            <option value="1" {% if request.args.get('mes_final', '12') == '1' %}selected{% endif %}>Janeiro</option>
+                            <option value="2" {% if request.args.get('mes_final', '12') == '2' %}selected{% endif %}>Fevereiro</option>
+                            <option value="3" {% if request.args.get('mes_final', '12') == '3' %}selected{% endif %}>Março</option>
+                            <option value="4" {% if request.args.get('mes_final', '12') == '4' %}selected{% endif %}>Abril</option>
+                            <option value="5" {% if request.args.get('mes_final', '12') == '5' %}selected{% endif %}>Maio</option>
+                            <option value="6" {% if request.args.get('mes_final', '12') == '6' %}selected{% endif %}>Junho</option>
+                            <option value="7" {% if request.args.get('mes_final', '12') == '7' %}selected{% endif %}>Julho</option>
+                            <option value="8" {% if request.args.get('mes_final', '12') == '8' %}selected{% endif %}>Agosto</option>
+                            <option value="9" {% if request.args.get('mes_final', '12') == '9' %}selected{% endif %}>Setembro</option>
+                            <option value="10" {% if request.args.get('mes_final', '12') == '10' %}selected{% endif %}>Outubro</option>
+                            <option value="11" {% if request.args.get('mes_final', '12') == '11' %}selected{% endif %}>Novembro</option>
+                            <option value="12" {% if request.args.get('mes_final', '12') == '12' %}selected{% endif %}>Dezembro</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="filter-field">
-                    <label class="field-label">Ano</label>
-                    <select class="filter-select" name="ano">
-                        <option value="2024">2024</option>
-                        <option value="2023">2023</option>
-                        <option value="2022">2022</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Grupo: Centro de Custo -->
-            <div class="filter-group">
-                <label class="filter-label">
-                    <i class="fas fa-building"></i> Centro de Custo
-                </label>
-                <div class="filter-field">
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="centro_custo" value="operacional">
-                        <span>Operacional</span>
-                    </label>
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="centro_custo" value="administrativo">
-                        <span>Administrativo</span>
-                    </label>
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="centro_custo" value="comercial">
-                        <span>Comercial</span>
-                    </label>
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="centro_custo" value="financeiro">
-                        <span>Financeiro</span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Grupo: Tipo de Análise -->
-            <div class="filter-group">
-                <label class="filter-label">
-                    <i class="fas fa-chart-line"></i> Tipo de Análise
-                </label>
-                <div class="filter-field">
-                    <label class="filter-radio">
-                        <input type="radio" name="tipo_analise" value="mensal" checked>
-                        <span>Mensal</span>
-                    </label>
-                    <label class="filter-radio">
-                        <input type="radio" name="tipo_analise" value="trimestral">
-                        <span>Trimestral</span>
-                    </label>
-                    <label class="filter-radio">
-                        <input type="radio" name="tipo_analise" value="anual">
-                        <span>Anual</span>
-                    </label>
-                    <label class="filter-radio">
-                        <input type="radio" name="tipo_analise" value="comparativo">
-                        <span>Comparativo</span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Grupo: Visualização -->
-            <div class="filter-group">
-                <label class="filter-label">
-                    <i class="fas fa-eye"></i> Visualização
-                </label>
-                <div class="filter-field">
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="exibir" value="percentual" checked>
-                        <span>Exibir Percentual</span>
-                    </label>
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="exibir" value="graficos" checked>
-                        <span>Exibir Gráficos</span>
-                    </label>
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="exibir" value="detalhes">
-                        <span>Detalhamento Completo</span>
-                    </label>
-                </div>
-            </div>
+            </form>
         </div>
 
         <div class="filter-actions">
-            <button id="btnClearFilters" class="btn-secondary">
+            <button id="btnClearFilters" class="btn-secondary" type="button">
                 <i class="fas fa-eraser"></i> Limpar
             </button>
-            <button id="btnApplyFilters" class="btn-primary">
+            <button id="btnApplyFilters" class="btn-primary" type="button">
                 <i class="fas fa-check"></i> Aplicar Filtros
             </button>
         </div>
@@ -249,48 +211,46 @@
 {% block extra_js %}
 <script src="{{ url_for('financeiro.static', filename='js/filtro-lateral.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <script>
-    const dreData = {{ dados.detalhes | tojson }};
+    // Dados do backend
+    const topCategorias = {{ dre_data.top_categorias | tojson }};
+    const mesesDados = {{ dre_data.meses_dados | tojson }};
 
-    // Gráfico de Receitas (Doughnut)
-    const receitasCtx = document.getElementById('receitasChart');
-    if (receitasCtx) {
-        const receitas = dreData.filter(item => item.tipo === 'RECEITA');
-        
-        new Chart(receitasCtx, {
-            type: 'doughnut',
+    // Gráfico de Despesas por Categoria (Top 10)
+    const despesasCategoriasCtx = document.getElementById('despesasCategoriasChart');
+    if (despesasCategoriasCtx) {
+        new Chart(despesasCategoriasCtx, {
+            type: 'bar',
             data: {
-                labels: receitas.map(item => item.classe),
+                labels: topCategorias.map(item => item.categoria),
                 datasets: [{
-                    data: receitas.map(item => Math.abs(item.valor)),
-                    backgroundColor: [
-                        'rgba(37, 99, 235, 0.8)',
-                        'rgba(16, 185, 129, 0.8)',
-                        'rgba(245, 158, 11, 0.8)',
-                        'rgba(139, 92, 246, 0.8)'
-                    ],
-                    borderWidth: 2,
-                    borderColor: '#fff'
+                    label: 'Valor (R$)',
+                    data: topCategorias.map(item => item.valor),
+                    backgroundColor: 'rgba(37, 99, 235, 0.8)',
+                    borderWidth: 0
                 }]
             },
             options: {
+                indexAxis: 'y',
                 responsive: true,
-                maintainAspectRatio: true,
+                maintainAspectRatio: false,
                 plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            padding: 15,
-                            font: { size: 12 }
-                        }
-                    },
+                    legend: { display: false },
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                const value = context.parsed;
-                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                const percentage = ((value / total) * 100).toFixed(1);
-                                return `${context.label}: R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (${percentage}%)`;
+                                return `Valor: R$ ${context.parsed.x.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'R$ ' + (value / 1000).toFixed(0) + 'k';
                             }
                         }
                     }
@@ -299,41 +259,47 @@
         });
     }
 
-    // Gráfico de Custos e Despesas (Bar)
-    const custosCtx = document.getElementById('custosChart');
-    if (custosCtx) {
-        const custos = dreData.filter(item => item.tipo === 'CUSTO');
-        const despesas = dreData.filter(item => item.tipo === 'DESPESA');
-        
-        new Chart(custosCtx, {
-            type: 'bar',
+    // Gráfico de Evolução Despesas Fixas vs Variáveis
+    const despesasEvolucaoCtx = document.getElementById('despesasEvolucaoChart');
+    if (despesasEvolucaoCtx) {
+        new Chart(despesasEvolucaoCtx, {
+            type: 'line',
             data: {
-                labels: [...custos.map(item => item.classe), ...despesas.map(item => item.classe)],
-                datasets: [{
-                    label: 'Valores',
-                    data: [...custos.map(item => Math.abs(item.valor)), ...despesas.map(item => Math.abs(item.valor))],
-                    backgroundColor: function(context) {
-                        const index = context.dataIndex;
-                        if (index < custos.length) {
-                            return 'rgba(245, 158, 11, 0.8)'; // Custos em amarelo
-                        } else {
-                            return 'rgba(239, 68, 68, 0.8)'; // Despesas em vermelho
-                        }
+                labels: mesesDados.map(item => item.mes),
+                datasets: [
+                    {
+                        label: 'Despesas Fixas',
+                        data: mesesDados.map(item => item.despesas_fixas),
+                        borderColor: 'rgba(239, 68, 68, 0.8)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4,
+                        fill: true
                     },
-                    borderWidth: 0
-                }]
+                    {
+                        label: 'Despesas Variáveis',
+                        data: mesesDados.map(item => item.despesas_variaveis),
+                        borderColor: 'rgba(245, 158, 11, 0.8)',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
             },
             options: {
                 responsive: true,
-                maintainAspectRatio: true,
+                maintainAspectRatio: false,
                 plugins: {
                     legend: {
-                        display: false
+                        position: 'top',
+                        labels: {
+                            padding: 15,
+                            font: { size: 12 }
+                        }
                     },
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                return `Valor: R$ ${context.parsed.y.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+                                return `${context.dataset.label}: R$ ${context.parsed.y.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
                             }
                         }
                     }
@@ -351,5 +317,30 @@
             }
         });
     }
+
+    // Aplicar filtros
+    document.getElementById('btnApplyFilters').addEventListener('click', function() {
+        document.getElementById('filterForm').submit();
+    });
+
+    // Limpar filtros
+    document.getElementById('btnClearFilters').addEventListener('click', function() {
+        window.location.href = "{{ url_for('financeiro.dre') }}";
+    });
+
+    // Remover skeleton loading após carregamento completo
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            document.querySelectorAll('.skeleton').forEach(function(el) {
+                el.classList.remove('skeleton');
+                el.classList.add('skeleton-loaded');
+            });
+
+            document.querySelectorAll('.skeleton-table').forEach(function(el) {
+                el.classList.remove('skeleton-table');
+                el.classList.add('skeleton-loaded');
+            });
+        }, 150);
+    });
 </script>
 {% endblock %}

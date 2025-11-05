@@ -96,7 +96,6 @@ def main():
         'fluxo_caixa.html',
         'posicao_financeira.html',
         'dre.html',
-        'receitas_metas.html',
         'despesas_custos.html',
         'motoristas.html'
     ]

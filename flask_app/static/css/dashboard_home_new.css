@@ -1,0 +1,401 @@
+/* ============================================
+   Portal Cercargo - Dashboard Home (Design System Minimalista)
+   Modo Claro | Versão 2.0
+   ============================================ */
+
+/* ============================================
+   1. Paleta de Cores (Modo Claro)
+   ============================================ */
+:root {
+    /* Fundos */
+    --bg-page: #F9F9F9;           /* Branco Suave - Fundo da página */
+    --bg-card: #FFFFFF;           /* Branco Puro - Cards e widgets */
+    
+    /* Textos */
+    --text-primary: #111111;      /* Grafite - Títulos e dados principais */
+    --text-secondary: #5e5e5e;    /* Cinza Escuro - Subtítulos e labels */
+    
+    /* Bordas */
+    --border-subtle: #efefef;     /* Cinza Claro - Bordas sutis */
+    
+    /* Verde Cercargo */
+    --verde-principal: #0f4122;   /* Verde Escuro - Financeiro */
+    --verde-destaque: #0c8341;    /* Verde Brilhante - Operacional e CTAs */
+    
+    /* Status */
+    --status-error: #D9534F;      /* Vermelho - Erro */
+    --status-warning: #F0AD4E;    /* Amarelo - Alerta */
+    
+    /* Ícones por Tipo */
+    --icon-primary: linear-gradient(135deg, #0f4122, #0c8341);
+    --icon-success: linear-gradient(135deg, #059669, #10b981);
+    --icon-warning: linear-gradient(135deg, #d97706, #f59e0b);
+    --icon-info: linear-gradient(135deg, #2563eb, #3b82f6);
+    --icon-money: linear-gradient(135deg, #047857, #059669);
+    --icon-users: linear-gradient(135deg, #7c3aed, #8b5cf6);
+    
+    /* Sombras */
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.04);
+    --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.05);
+    --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.08);
+    
+    /* Raios */
+    --radius-card: 12px;
+    --radius-badge: 12px;
+    --radius-icon: 10px;
+    
+    /* Espaçamentos */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    
+    /* Tipografia */
+    --font-xs: 11px;
+    --font-sm: 13px;
+    --font-base: 15px;
+    --font-lg: 18px;
+    --font-xl: 24px;
+    --font-2xl: 32px;
+    --font-3xl: 40px;
+    
+    --font-regular: 400;
+    --font-medium: 500;
+    --font-semibold: 600;
+    --font-bold: 700;
+    
+    /* Transições */
+    --transition-normal: 0.3s ease;
+}
+
+/* ============================================
+   2. Container Principal
+   ============================================ */
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: var(--space-xl) var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+}
+
+/* ============================================
+   3. Grid de Cards
+   ============================================ */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-lg);
+}
+
+/* ============================================
+   4. Cards (Widgets) - O Elemento Principal
+   ============================================ */
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    position: relative;
+    overflow: hidden;
+    transition: all var(--transition-normal);
+}
+
+/* Barra superior verde animada no hover */
+.card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--verde-principal), var(--verde-destaque));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--transition-normal);
+}
+
+.card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-4px);
+}
+
+.card:hover::before {
+    transform: scaleX(1);
+}
+
+/* ============================================
+   5. Header do Card
+   ============================================ */
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-md);
+}
+
+.card-header > div:first-child {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+/* ============================================
+   6. Elementos do Card
+   ============================================ */
+.card-title {
+    font-size: var(--font-sm);
+    font-weight: var(--font-semibold);
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.card-value {
+    font-size: var(--font-3xl);
+    font-weight: var(--font-bold);
+    color: var(--verde-destaque);
+    line-height: 1.2;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.card-label {
+    font-size: var(--font-xs);
+    color: var(--text-secondary);
+    font-weight: var(--font-medium);
+}
+
+/* ============================================
+   7. Ícones do Card
+   ============================================ */
+.card-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-icon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+    transition: transform var(--transition-normal);
+}
+
+.card:hover .card-icon {
+    transform: scale(1.1) rotate(-5deg);
+}
+
+.card-icon i {
+    font-size: 24px;
+    color: #FFFFFF;
+}
+
+/* Gradientes por tipo de ícone */
+.icon-primary { 
+    background: var(--icon-primary);
+    box-shadow: 0 4px 12px rgba(15, 65, 34, 0.3);
+}
+
+.icon-success { 
+    background: var(--icon-success);
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+}
+
+.icon-warning { 
+    background: var(--icon-warning);
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+}
+
+.icon-info { 
+    background: var(--icon-info);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.icon-money { 
+    background: var(--icon-money);
+    box-shadow: 0 4px 12px rgba(4, 120, 87, 0.3);
+}
+
+.icon-users { 
+    background: var(--icon-users);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+}
+
+/* ============================================
+   8. Badges (Status Pills)
+   ============================================ */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 6px 12px;
+    font-size: var(--font-xs);
+    font-weight: var(--font-semibold);
+    border-radius: var(--radius-badge);
+    white-space: nowrap;
+    align-self: flex-start;
+}
+
+.badge i {
+    font-size: var(--font-xs);
+}
+
+/* Badge Success - Status Positivo */
+.badge-success {
+    background-color: rgba(12, 131, 65, 0.1);
+    color: #0c8341;
+    border: 1px solid rgba(12, 131, 65, 0.2);
+}
+
+/* Badge Warning - Status Alerta */
+.badge-warning {
+    background-color: rgba(240, 173, 78, 0.1);
+    color: #E2B100;
+    border: 1px solid rgba(240, 173, 78, 0.2);
+}
+
+/* Badge Info - Status Informativo */
+.badge-info {
+    background-color: rgba(37, 99, 235, 0.1);
+    color: #2563eb;
+    border: 1px solid rgba(37, 99, 235, 0.2);
+}
+
+/* Badge Money - Financeiro */
+.badge-money {
+    background-color: rgba(4, 120, 87, 0.1);
+    color: #047857;
+    border: 1px solid rgba(4, 120, 87, 0.2);
+}
+
+/* Badge Users - Usuários */
+.badge-users {
+    background-color: rgba(124, 58, 237, 0.1);
+    color: #7c3aed;
+    border: 1px solid rgba(124, 58, 237, 0.2);
+}
+
+/* Badge Error - Status Negativo */
+.badge-error {
+    background-color: rgba(217, 83, 79, 0.1);
+    color: #D9534F;
+    border: 1px solid rgba(217, 83, 79, 0.2);
+}
+
+/* ============================================
+   9. Dashboard Footer
+   ============================================ */
+.dashboard-footer {
+    text-align: center;
+    padding: var(--space-xl) var(--space-lg);
+    border-top: 1px solid var(--border-subtle);
+    margin-top: var(--space-lg);
+}
+
+.dashboard-footer p {
+    font-size: var(--font-sm);
+    color: var(--text-secondary);
+    margin-bottom: var(--space-sm);
+}
+
+.dashboard-footer a {
+    color: var(--verde-destaque);
+    text-decoration: none;
+    font-weight: var(--font-semibold);
+    transition: color var(--transition-normal);
+}
+
+.dashboard-footer a:hover {
+    color: var(--verde-principal);
+    text-decoration: underline;
+}
+
+/* ============================================
+   10. Responsividade
+   ============================================ */
+@media (max-width: 1024px) {
+    .container {
+        padding: var(--space-lg) var(--space-md);
+    }
+    
+    .cards-grid {
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: var(--space-md);
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: var(--space-md);
+    }
+    
+    .cards-grid {
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: var(--space-md);
+    }
+    
+    .card {
+        padding: var(--space-md);
+    }
+    
+    .card-value {
+        font-size: var(--font-2xl);
+    }
+    
+    .card-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+    }
+    
+    .card-icon i {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: var(--space-sm);
+    }
+    
+    .cards-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-sm);
+    }
+    
+    .card-value {
+        font-size: var(--font-xl);
+    }
+}
+
+/* ============================================
+   11. Animações Adicionais
+   ============================================ */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card {
+    animation: fadeIn 0.4s ease-out backwards;
+}
+
+/* Delay progressivo para cada card */
+.card:nth-child(1) { animation-delay: 0.05s; }
+.card:nth-child(2) { animation-delay: 0.1s; }
+.card:nth-child(3) { animation-delay: 0.15s; }
+.card:nth-child(4) { animation-delay: 0.2s; }
+.card:nth-child(5) { animation-delay: 0.25s; }
+.card:nth-child(6) { animation-delay: 0.3s; }

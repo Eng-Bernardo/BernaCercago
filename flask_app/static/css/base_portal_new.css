@@ -1,0 +1,418 @@
+/* ============================================
+   Portal Cercargo - Layout Base (Design System Minimalista)
+   Navbar, Sidebar e Estrutura Geral
+   Modo Claro | Versão 2.0
+   ============================================ */
+
+/* ============================================
+   1. Variáveis Globais (Design System)
+   ============================================ */
+:root {
+    /* Fundos */
+    --bg-page: #F9F9F9;           /* Branco Suave - Fundo da página */
+    --bg-card: #FFFFFF;           /* Branco Puro - Cards e widgets */
+    
+    /* Textos */
+    --text-primary: #111111;      /* Grafite - Títulos e dados principais */
+    --text-secondary: #5e5e5e;    /* Cinza Escuro - Subtítulos e labels */
+    
+    /* Bordas */
+    --border-subtle: #efefef;     /* Cinza Claro - Bordas sutis */
+    
+    /* Verde Cercargo */
+    --verde-principal: #0f4122;   /* Verde Escuro - Financeiro */
+    --verde-destaque: #0c8341;    /* Verde Brilhante - Operacional e CTAs */
+    
+    /* Status */
+    --status-error: #D9534F;
+    --status-warning: #F0AD4E;
+    
+    /* Sombras */
+    --shadow-navbar: 0 2px 8px rgba(0, 0, 0, 0.04);
+    --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.05);
+    
+    /* Raios */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    
+    /* Espaçamentos */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    
+    /* Tipografia */
+    --font-xs: 11px;
+    --font-sm: 13px;
+    --font-base: 15px;
+    --font-lg: 18px;
+    --font-xl: 24px;
+    
+    --font-regular: 400;
+    --font-medium: 500;
+    --font-semibold: 600;
+    --font-bold: 700;
+    
+    /* Transições */
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.3s ease;
+}
+
+/* ============================================
+   2. Reset e Base
+   ============================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    line-height: 1.6;
+    font-size: var(--font-base);
+}
+
+a {
+    color: var(--verde-destaque);
+    text-decoration: none;
+    transition: color var(--transition-normal);
+}
+
+a:hover {
+    color: var(--verde-principal);
+}
+
+/* ============================================
+   3. Navbar (Header)
+   ============================================ */
+.navbar {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-navbar);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--space-lg);
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+/* Brand */
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    font-size: var(--font-lg);
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: color var(--transition-normal);
+}
+
+.navbar-brand i {
+    font-size: 24px;
+    color: var(--verde-destaque);
+}
+
+.navbar-brand:hover {
+    color: var(--verde-destaque);
+}
+
+/* Menu Toggle (Mobile) */
+.menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: var(--text-primary);
+    cursor: pointer;
+    padding: var(--space-sm);
+    transition: color var(--transition-normal);
+}
+
+.menu-toggle:hover {
+    color: var(--verde-destaque);
+}
+
+/* Navbar Menu */
+.navbar-menu {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    list-style: none;
+    flex: 1;
+    padding: 0 var(--space-xl);
+}
+
+.menu-item {
+    position: relative;
+}
+
+/* Menu Link */
+.menu-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    font-size: var(--font-sm);
+    font-weight: var(--font-medium);
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-normal);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.menu-link i:first-child {
+    font-size: 16px;
+    width: 18px;
+    text-align: center;
+}
+
+.menu-link:hover {
+    background: rgba(12, 131, 65, 0.08);
+    color: var(--verde-destaque);
+}
+
+.menu-link.is-active,
+.menu-item.active > .menu-link {
+    background: rgba(12, 131, 65, 0.12);
+    color: var(--verde-destaque);
+    font-weight: var(--font-semibold);
+}
+
+/* Chevron para submenus */
+.menu-toggle-link .fa-chevron-down {
+    margin-left: auto;
+    font-size: var(--font-xs);
+    transition: transform var(--transition-normal);
+}
+
+.menu-item.active > .menu-toggle-link .fa-chevron-down {
+    transform: rotate(180deg);
+}
+
+/* Submenu */
+.submenu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    min-width: 240px;
+    padding: var(--space-sm);
+    padding-top: calc(var(--space-sm) + 4px); /* Adiciona espaço extra no topo */
+    margin-top: -4px; /* Move o submenu para cima para fechar o gap */
+    list-style: none;
+    z-index: 1001;
+    animation: slideDown 0.2s ease-out;
+    pointer-events: none; /* Impede interação enquanto escondido */
+    opacity: 0;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.menu-item:hover .submenu {
+    display: block;
+    pointer-events: auto; /* Permite interação quando visível */
+    opacity: 1;
+}
+
+.submenu li {
+    margin: 0;
+}
+
+.submenu a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    font-size: var(--font-sm);
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-normal);
+}
+
+.submenu a i {
+    font-size: 14px;
+    width: 16px;
+    text-align: center;
+}
+
+.submenu a:hover {
+    background: rgba(12, 131, 65, 0.08);
+    color: var(--verde-destaque);
+}
+
+.submenu a.is-active {
+    background: rgba(12, 131, 65, 0.12);
+    color: var(--verde-destaque);
+    font-weight: var(--font-semibold);
+}
+
+/* User Profile */
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.user-greeting {
+    font-size: var(--font-sm);
+    color: var(--text-secondary);
+    font-weight: var(--font-medium);
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--verde-principal), var(--verde-destaque));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform var(--transition-normal);
+}
+
+.avatar:hover {
+    transform: scale(1.1);
+}
+
+.logout-btn {
+    padding: var(--space-sm);
+    color: var(--text-secondary);
+    font-size: 18px;
+    transition: color var(--transition-normal);
+}
+
+.logout-btn:hover {
+    color: var(--status-error);
+}
+
+/* ============================================
+   4. Main Content Area
+   ============================================ */
+.portal-content {
+    min-height: calc(100vh - 64px);
+    background: var(--bg-page);
+}
+
+/* ============================================
+   5. Responsividade
+   ============================================ */
+@media (max-width: 1024px) {
+    .navbar-menu {
+        padding: 0 var(--space-md);
+        gap: var(--space-xs);
+    }
+    
+    .menu-link {
+        padding: var(--space-sm);
+    }
+    
+    .menu-link span {
+        display: none;
+    }
+    
+    .user-greeting {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .menu-toggle {
+        display: block;
+    }
+    
+    .navbar-menu {
+        position: fixed;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border-subtle);
+        box-shadow: var(--shadow-card);
+        flex-direction: column;
+        align-items: stretch;
+        padding: var(--space-md);
+        gap: var(--space-sm);
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height var(--transition-normal);
+    }
+    
+    .navbar-menu.active {
+        max-height: calc(100vh - 64px);
+        overflow-y: auto;
+    }
+    
+    .menu-link span {
+        display: inline;
+    }
+    
+    .submenu {
+        position: static;
+        box-shadow: none;
+        border: none;
+        border-left: 2px solid var(--verde-destaque);
+        margin: var(--space-sm) 0 0 var(--space-lg);
+        padding-left: var(--space-md);
+    }
+    
+    .menu-item:hover .submenu {
+        display: none;
+    }
+    
+    .menu-item.active .submenu {
+        display: block;
+    }
+}
+
+@media (max-width: 480px) {
+    .navbar {
+        padding: 0 var(--space-md);
+    }
+    
+    .navbar-brand span {
+        font-size: var(--font-base);
+    }
+    
+    .avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+    }
+}

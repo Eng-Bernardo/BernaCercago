@@ -1,0 +1,268 @@
+﻿{% extends "base_portal.html" %}
+
+{% block title %}Dashboard Executivo - Portal Cercargo{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skeleton.css') }}">
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro_new.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <!-- Título e Filtro -->
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1><i class="fas fa-tachometer-alt"></i> Dashboard Executivo Financeiro</h1>
+            <p class="subtitle">Visão consolidada estratégica - {{ dados.periodo }}</p>
+        </div>
+        <div class="filter-controls" style="display: flex; align-items: center; gap: 10px;">
+            <label for="anoFiltro" style="font-weight: 600; color: #475569;">Ano:</label>
+            <select id="anoFiltro" class="form-control" style="width: 120px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: white; cursor: pointer;">
+                {% for ano in anos_disponiveis %}
+                <option value="{{ ano }}" {% if ano == ano_filtro %}selected{% endif %}>{{ ano }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    {% if dados.kpis.faturamento_total == 0 %}
+    <!-- Alerta de Sem Dados -->
+    <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 16px; border-radius: 8px; margin-bottom: 24px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <i class="fas fa-exclamation-triangle" style="color: #f59e0b; font-size: 24px;"></i>
+            <div>
+                <strong style="color: #92400e; font-size: 16px;">Sem dados para {{ dados.ano }}</strong>
+                <p style="color: #78350f; margin: 4px 0 0 0; font-size: 14px;">
+                    Não há registros financeiros disponíveis para o ano selecionado. 
+                    Selecione outro ano no filtro acima.
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- KPIs Principais - Linha 1 -->
+    <div class="grid-4 mb-4">
+        <!-- KPI 1: Faturamento Total -->
+        <div class="kpi-card skeleton" id="kpiFaturamento">
+            <div class="kpi-label"><i class="fas fa-chart-line"></i> Faturamento Total</div>
+            <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(dados.kpis.faturamento_total/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">Receita bruta {{ dados.ano }}</div>
+        </div>
+
+        <!-- KPI 2: Resultado Operacional -->
+        <div class="kpi-card skeleton" id="kpiResultado">
+            <div class="kpi-label"><i class="fas fa-calculator"></i> Resultado Operacional</div>
+            <div class="kpi-value {% if dados.kpis.resultado_operacional >= 0 %}text-success{% else %}text-danger{% endif %}">
+                R$ {{ "{:,.0f}".format(dados.kpis.resultado_operacional/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+            </div>
+            <div class="kpi-subtitle">Lucro/Prejuízo do período</div>
+        </div>
+
+        <!-- KPI 3: Margem Operacional -->
+        <div class="kpi-card skeleton" id="kpiMargem">
+            <div class="kpi-label"><i class="fas fa-percentage"></i> Margem Operacional</div>
+            <div class="kpi-value" style="color: {% if dados.kpis.margem_percentual >= 20 %}var(--success-color){% elif dados.kpis.margem_percentual >= 10 %}var(--warning-color){% else %}var(--danger-color){% endif %};">
+                {{ "%.1f"|format(dados.kpis.margem_percentual) }}%
+            </div>
+            <div class="kpi-subtitle">Resultado / Faturamento</div>
+        </div>
+
+        <!-- KPI 4: Saldo de Caixa -->
+        <div class="kpi-card skeleton" id="kpiCaixa" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(37, 99, 235, 0.1) 100%); border: 2px solid var(--primary-color);">
+            <div class="kpi-label"><i class="fas fa-wallet"></i> Saldo de Caixa</div>
+            <div class="kpi-value" style="color: var(--primary-color);">R$ {{ "{:,.0f}".format(dados.kpis.saldo_caixa/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">Disponibilidade imediata</div>
+        </div>
+    </div>
+
+    <!-- KPIs Financeiros - Linha 2 -->
+    <div class="grid-3 mb-4">
+        <!-- KPI 5: Contas a Receber -->
+        <div class="kpi-card skeleton" id="kpiReceber">
+            <div class="kpi-label"><i class="fas fa-arrow-down"></i> Contas a Receber</div>
+            <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(dados.kpis.contas_receber/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">
+                Vencido: R$ {{ "{:,.0f}".format(dados.kpis.receber_vencido/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+            </div>
+        </div>
+
+        <!-- KPI 6: Contas a Pagar -->
+        <div class="kpi-card skeleton" id="kpiPagar">
+            <div class="kpi-label"><i class="fas fa-arrow-up"></i> Contas a Pagar</div>
+            <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(dados.kpis.contas_pagar/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">
+                Vencido: R$ {{ "{:,.0f}".format(dados.kpis.pagar_vencido/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+            </div>
+        </div>
+
+        <!-- KPI 7: Índice de Liquidez -->
+        <div class="kpi-card skeleton" id="kpiLiquidez">
+            <div class="kpi-label"><i class="fas fa-balance-scale"></i> Índice de Liquidez</div>
+            <div class="kpi-value" style="color: {% if dados.kpis.indice_liquidez >= 1.5 %}var(--success-color){% elif dados.kpis.indice_liquidez >= 1 %}var(--warning-color){% else %}var(--danger-color){% endif %};">
+                {{ "%.2f"|format(dados.kpis.indice_liquidez) }}
+            </div>
+            <div class="kpi-subtitle">Capacidade de pagamento</div>
+        </div>
+    </div>
+
+    <!-- Gráfico Principal: Faturamento x Custos Mensal (Largura Completa) -->
+    <div class="card skeleton mb-4" id="cardFaturamentoMensal">
+        <h2 class="card-header"><i class="fas fa-chart-bar"></i> Faturamento x Custos Mensais - {{ dados.ano }}</h2>
+        <div class="chart-container" style="height: 400px;">
+            <canvas id="faturamentoMensalChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Grid 2 Colunas: Composição Receita + Margem Mensal -->
+    <div class="grid-2 mb-4">
+        <!-- Composição da Receita -->
+        <div class="card skeleton" id="cardComposicao">
+            <h2 class="card-header"><i class="fas fa-chart-pie"></i> Composição da Receita por Tipo</h2>
+            <div class="chart-container" style="height: 350px;">
+                <canvas id="composicaoReceitaChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Evolução da Margem Operacional -->
+        <div class="card skeleton" id="cardMargemMensal">
+            <h2 class="card-header"><i class="fas fa-chart-line"></i> Evolução da Margem Operacional (%)</h2>
+            <div class="chart-container" style="height: 350px;">
+                <canvas id="margemMensalChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grid 2 Colunas: Top Clientes + Top Despesas -->
+    <div class="grid-2 mb-4">
+        <!-- Top 10 Clientes -->
+        <div class="card skeleton" id="cardTopClientes">
+            <h2 class="card-header"><i class="fas fa-users"></i> Top 10 Clientes - Faturamento</h2>
+            <div class="chart-container" style="height: 400px;">
+                <canvas id="topClientesChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Top Categorias de Despesas -->
+        <div class="card skeleton" id="cardTopDespesas">
+            <h2 class="card-header"><i class="fas fa-coins"></i> Principais Categorias de Despesas</h2>
+            <div class="chart-container" style="height: 400px;">
+                <canvas id="topDespesasChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grid 2 Colunas: Top Motoristas + Top Trechos -->
+    <div class="grid-2 mb-4">
+        <!-- Top 5 Motoristas -->
+        <div class="card skeleton" id="cardTopMotoristas">
+            <h2 class="card-header"><i class="fas fa-truck-moving"></i> Top 5 Motoristas Mais Rentáveis</h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Motorista</th>
+                            <th style="text-align: center;">Viagens</th>
+                            <th style="text-align: right;">Faturamento</th>
+                            <th style="text-align: right;">Ticket Médio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for motorista in dados.top_motoristas %}
+                        <tr>
+                            <td><strong>{{ motorista.nome }}</strong></td>
+                            <td style="text-align: center;">{{ motorista.viagens }}</td>
+                            <td style="text-align: right;">R$ {{ "{:,.0f}".format(motorista.faturamento).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td style="text-align: right;">R$ {{ "{:,.0f}".format(motorista.ticket_medio).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-secondary);">Nenhum motorista encontrado</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Top 5 Trechos -->
+        <div class="card skeleton" id="cardTopTrechos">
+            <h2 class="card-header"><i class="fas fa-route"></i> Top 5 Trechos Mais Movimentados</h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Trecho (Origem → Destino)</th>
+                            <th style="text-align: center;">Viagens</th>
+                            <th style="text-align: right;">Faturamento Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for trecho in dados.top_trechos %}
+                        <tr>
+                            <td><strong>{{ trecho.trecho }}</strong></td>
+                            <td style="text-align: center;">{{ trecho.viagens }}</td>
+                            <td style="text-align: right;">R$ {{ "{:,.0f}".format(trecho.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" style="text-align: center; color: var(--text-secondary);">Nenhum trecho encontrado</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPIs Operacionais -->
+    <div class="grid-2 mb-4">
+        <!-- Total de Viagens -->
+        <div class="kpi-card skeleton" id="kpiViagens">
+            <div class="kpi-label"><i class="fas fa-truck-moving"></i> Total de Viagens</div>
+            <div class="kpi-value text-primary">{{ "{:,}".format(dados.kpis.total_viagens).replace(',', '.') }}</div>
+            <div class="kpi-subtitle">Operações realizadas no ano</div>
+        </div>
+
+        <!-- Ticket Médio -->
+        <div class="kpi-card skeleton" id="kpiTicket">
+            <div class="kpi-label"><i class="fas fa-receipt"></i> Ticket Médio por Viagem</div>
+            <div class="kpi-value text-warning">R$ {{ "{:,.0f}".format(dados.kpis.ticket_medio).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            <div class="kpi-subtitle">Faturamento / Viagens</div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script>
+    // Passar dados do backend para o JavaScript
+    const dashboardData = {
+        faturamentoMensal: {
+            labels: {{ dados.faturamento_mensal.labels | tojson }},
+            valores: {{ dados.faturamento_mensal.valores | tojson }},
+            custos: {{ dados.faturamento_mensal.custos | tojson }}
+        },
+        margemMensal: {
+            labels: {{ dados.margem_mensal.labels | tojson }},
+            valores: {{ dados.margem_mensal.valores | tojson }}
+        },
+        composicaoReceita: {
+            labels: {{ dados.composicao_receita.labels | tojson }},
+            valores: {{ dados.composicao_receita.valores | tojson }}
+        },
+        topClientes: {{ dados.top_clientes | tojson }},
+        topDespesas: {{ dados.despesas_categoria | tojson }}
+    };
+
+    // Listener para filtro de ano
+    document.getElementById('anoFiltro').addEventListener('change', function() {
+        const anoSelecionado = this.value;
+        window.location.href = `{{ url_for('financeiro.dashboard') }}?ano=${anoSelecionado}`;
+    });
+</script>
+<script src="{{ url_for('financeiro.static', filename='js/dashboard_executivo.js') }}"></script>
+{% endblock %}

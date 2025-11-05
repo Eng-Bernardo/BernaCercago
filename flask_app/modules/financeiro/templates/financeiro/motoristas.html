@@ -1,14 +1,303 @@
-{% extends "base_portal.html" %}
+﻿{% extends "base_portal.html" %}
 
 {% block title %}Análise de Motoristas - Portal Cercargo{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro.css') }}">
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro_new.css') }}">
 <link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/filtro-lateral.css') }}">
+<style>
+    .ranking-table tbody tr.ranking-row:hover {
+        background: var(--gray-50);
+    }
+
+    .ranking-table tbody tr.ranking-row {
+        cursor: pointer;
+    }
+
+    .rank-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        background: var(--gray-200);
+        color: var(--text-secondary);
+    }
+
+    .rank-pill.rank-gold {
+        background: linear-gradient(135deg, #FFD700, #FFA500);
+        color: #fff;
+    }
+
+    .rank-pill.rank-silver {
+        background: linear-gradient(135deg, #C0C0C0, #A8A8A8);
+        color: #fff;
+    }
+
+    .rank-pill.rank-bronze {
+        background: linear-gradient(135deg, #CD7F32, #B8860B);
+        color: #fff;
+    }
+
+    .badge-motorista {
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        background: rgba(59, 130, 246, 0.15);
+        color: var(--info-color);
+    }
+
+    .badge-motorista.agregado {
+        background: rgba(0, 107, 63, 0.12);
+        color: #006B3F;
+    }
+
+    .motorista-detalhes-row td {
+        padding: 0;
+        border-top: none;
+    }
+
+    .motorista-detalhes-row .data-table thead th {
+        background: var(--gray-100);
+    }
+
+    .badge-na {
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    /* Tabela de Ticket Médio */
+    .ticket-medio-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+    }
+
+    .ticket-medio-table thead th {
+        padding: 12px 16px;
+        background: var(--gray-50);
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .ticket-medio-table tbody td {
+        padding: 16px;
+        border-bottom: 1px solid var(--gray-100);
+    }
+
+    .ticket-medio-table tbody tr:hover {
+        background: var(--gray-50);
+    }
+
+    .ticket-medio-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .ticket-medio-icon.agregado {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.25));
+        color: #059669;
+    }
+
+    .ticket-medio-icon.frota {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.25));
+        color: #2563eb;
+    }
+
+    .ticket-medio-tipo {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 1rem;
+    }
+
+    .ticket-medio-valor {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--primary-color);
+    }
+
+    /* Filtro de Motoristas com Autocomplete */
+    .motorista-search-wrapper {
+        position: relative;
+    }
+
+    .motorista-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-sm);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        margin-top: 4px;
+        max-height: 320px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .motorista-dropdown-header {
+        display: flex;
+        gap: 8px;
+        padding: 8px;
+        border-bottom: 1px solid var(--gray-200);
+        background: var(--gray-50);
+    }
+
+    .motorista-select-all,
+    .motorista-clear-all {
+        flex: 1;
+        padding: 6px 12px;
+        border: none;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .motorista-select-all {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .motorista-select-all:hover {
+        background: var(--primary-hover);
+    }
+
+    .motorista-clear-all {
+        background: white;
+        color: var(--text-secondary);
+        border: 1px solid var(--border-color);
+    }
+
+    .motorista-clear-all:hover {
+        background: var(--gray-100);
+        color: var(--text-primary);
+    }
+
+    .motorista-dropdown-list {
+        overflow-y: auto;
+        max-height: 260px;
+    }
+
+    .motorista-dropdown-list::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .motorista-dropdown-list::-webkit-scrollbar-track {
+        background: var(--gray-100);
+    }
+
+    .motorista-dropdown-list::-webkit-scrollbar-thumb {
+        background: var(--gray-300);
+        border-radius: 3px;
+    }
+
+    .motorista-checkbox-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 12px;
+        cursor: pointer;
+        transition: background 0.2s;
+        border-bottom: 1px solid var(--gray-100);
+    }
+
+    .motorista-checkbox-item:hover {
+        background: var(--gray-50);
+    }
+
+    .motorista-checkbox-item input[type="checkbox"] {
+        margin-right: 10px;
+        cursor: pointer;
+        width: 16px;
+        height: 16px;
+        accent-color: var(--primary-color);
+    }
+
+    .motorista-name {
+        flex: 1;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+    }
+
+    .motorista-badge {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+
+    .motorista-badge i.fa-user-tie {
+        color: #059669;
+    }
+
+    .motorista-badge i.fa-truck {
+        color: #2563eb;
+    }
+
+    .motorista-selected-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+        min-height: 24px;
+    }
+
+    .motorista-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        background: var(--primary-color);
+        color: white;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .motorista-tag-remove {
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+        padding: 0;
+        font-size: 0.9rem;
+        opacity: 0.8;
+        transition: opacity 0.2s;
+        display: flex;
+        align-items: center;
+    }
+
+    .motorista-tag-remove:hover {
+        opacity: 1;
+    }
+
+    .motorista-checkbox-item[style*="display: none"] {
+        display: none !important;
+    }
+</style>
 {% endblock %}
 
 {% block content %}
 <div class="content-wrapper">
+    {% set meses_pt = {
+        1: 'Janeiro', 2: 'Fevereiro', 3: 'Março', 4: 'Abril',
+        5: 'Maio', 6: 'Junho', 7: 'Julho', 8: 'Agosto',
+        9: 'Setembro', 10: 'Outubro', 11: 'Novembro', 12: 'Dezembro'
+    } %}
     <!-- Título e Botão de Filtro -->
     <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
@@ -31,292 +320,418 @@
         <div class="kpi-card">
             <div class="kpi-label"><i class="fas fa-dollar-sign"></i> Faturamento Total</div>
             <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(dados.total_faturado/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Receita gerada</div>
+            <div class="kpi-subtitle">Receita consolidada no período</div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-money-bill-wave"></i> Custo Agregados</div>
+            <div class="kpi-label"><i class="fas fa-money-bill-wave"></i> Custo Total (Agregados)</div>
             <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(dados.total_custo_agregados/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Pagamentos realizados</div>
+            <div class="kpi-subtitle">Pagamentos realizados aos agregados</div>
         </div>
-        <div class="kpi-card" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(37, 99, 235, 0.1) 100%); border: 2px solid var(--primary-color);">
-            <div class="kpi-label"><i class="fas fa-percent"></i> Margem Total</div>
-            <div class="kpi-value text-primary">{{ dados.margem_percentual }}%</div>
-            <div class="kpi-subtitle">R$ {{ "{:,.0f}".format(dados.margem_total/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+        <div class="kpi-card" style="background: linear-gradient(135deg, rgba(0, 107, 63, 0.08) 0%, rgba(0, 148, 95, 0.18) 100%); border: 2px solid #00945F;">
+            <div class="kpi-label"><i class="fas fa-hand-holding-usd"></i> Margem Bruta</div>
+            <div class="kpi-value" style="color: #006B3F;">R$ {{ "{:,.0f}".format(dados.margem_total/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle">Receita - custo agregado</div>
         </div>
     </div>
 
-    <!-- Filtros Rápidos -->
+    <div class="grid-3 mb-4">
+        <div class="kpi-card">
+            <div class="kpi-label"><i class="fas fa-chart-line"></i> Margem Média</div>
+            <div class="kpi-value text-primary">{{ "{:.1f}".format(dados.margem_media_percentual) }}%</div>
+            <div class="kpi-subtitle">Entre motoristas agregados</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label"><i class="fas fa-ticket-alt"></i> Ticket Médio</div>
+            <div class="kpi-value text-info">R$ {{ "{:,.2f}".format(dados.ticket_medio_global).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
+            <div class="kpi-subtitle">Receita média por viagem</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label"><i class="fas fa-truck-loading"></i> Custo Médio Viagem</div>
+            <div class="kpi-value text-danger">
+                {% if dados.custo_medio_viagem is not none %}
+                R$ {{ "{:,.2f}".format(dados.custo_medio_viagem).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                {% else %}
+                N/A
+                {% endif %}
+            </div>
+            <div class="kpi-subtitle">Somente agregados com custo registrado</div>
+        </div>
+    </div>
+
+    <!-- Evolução Mensal (Largura Completa) - Altura aumentada em 25% -->
     <div class="card mb-4">
-        <div style="padding: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
-            <button class="filtro-btn active" data-filter="todos" style="padding: 8px 16px; border: 2px solid var(--primary-color); background: var(--primary-color); color: white; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: all 0.3s;">
-                <i class="fas fa-users"></i> Todos
-            </button>
-            <button class="filtro-btn" data-filter="agregado" style="padding: 8px 16px; border: 2px solid var(--border-color); background: white; color: var(--text-primary); border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: all 0.3s;">
-                <i class="fas fa-handshake"></i> Agregados
-            </button>
-            <button class="filtro-btn" data-filter="frota" style="padding: 8px 16px; border: 2px solid var(--border-color); background: white; color: var(--text-primary); border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: all 0.3s;">
-                <i class="fas fa-warehouse"></i> Frota Própria
-            </button>
-            <button class="filtro-btn" data-filter="top10" style="padding: 8px 16px; border: 2px solid var(--border-color); background: white; color: var(--text-primary); border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: all 0.3s;">
-                <i class="fas fa-trophy"></i> Top 10
-            </button>
+        <h2 class="card-header"><i class="fas fa-chart-line"></i> Evolução Mensal da Frota</h2>
+        <div style="padding: 20px; height: 440px;">
+            <canvas id="evolucaoChart"></canvas>
         </div>
     </div>
 
-    <!-- Ranking e Gráficos -->
-    <div class="grid-2 mb-4">
-        <!-- Ranking de Motoristas -->
+    <!-- Grid de Gráficos - Altura aumentada -->
+    <div class="grid-3 mb-4">
+        <!-- Top 10 Faturamento -->
         <div class="card">
-            <h2 class="card-header"><i class="fas fa-ranking-star"></i> Ranking de Motoristas</h2>
-            <div style="padding: 15px; max-height: 600px; overflow-y: auto;">
-                <div id="motoristas-list">
-                    {% for motorista in dados.motoristas %}
-                    <div class="motorista-card" data-tipo="{{ motorista.tipo }}" data-motorista-id="{{ motorista.id }}" onclick="toggleDetalhes({{ motorista.id }})" style="display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: all 0.3s;">
-                        <div style="min-width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: bold; font-size: 0.9rem; {% if loop.index == 1 %}background: linear-gradient(135deg, #FFD700, #FFA500); color: #fff;{% elif loop.index == 2 %}background: linear-gradient(135deg, #C0C0C0, #A8A8A8); color: #fff;{% elif loop.index == 3 %}background: linear-gradient(135deg, #CD7F32, #B8860B); color: #fff;{% else %}background: var(--gray-200); color: var(--text-secondary);{% endif %}">
-                            {{ loop.index }}
-                        </div>
-
-                        <div style="flex: 1; min-width: 0;">
-                            <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
-                                <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ motorista.nome }}</span>
-                                <span style="padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; {% if motorista.tipo == 'Agregado' %}background: rgba(245, 158, 11, 0.1); color: var(--warning-color);{% else %}background: rgba(37, 99, 235, 0.1); color: var(--primary-color);{% endif %}">
-                                    {{ motorista.tipo }}
-                                </span>
-                            </div>
-                            <div style="display: flex; gap: 15px; font-size: 0.85rem; color: var(--text-secondary);">
-                                <span><i class="fas fa-route"></i> {{ motorista.qtd_viagens }} viagens</span>
-                                <span><i class="fas fa-calculator"></i> R$ {{ "{:,.0f}".format(motorista.ticket_medio).replace(',', 'X').replace('.', ',').replace('X', '.') }}/viagem</span>
-                            </div>
-                        </div>
-
-                        <div style="text-align: right;">
-                            <div style="font-weight: 700; color: var(--success-color); font-size: 1rem;">
-                                R$ {{ "{:,.0f}".format(motorista.total_faturado/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
-                            </div>
-                            <div style="font-size: 0.85rem; padding: 3px 8px; border-radius: 4px; margin-top: 4px; {% if motorista.margem_percentual >= 58 %}background: rgba(16, 185, 129, 0.1); color: var(--success-color);{% elif motorista.margem_percentual >= 56 %}background: rgba(59, 130, 246, 0.1); color: var(--info-color);{% elif motorista.margem_percentual >= 54 %}background: rgba(245, 158, 11, 0.1); color: var(--warning-color);{% else %}background: rgba(239, 68, 68, 0.1); color: var(--danger-color);{% endif %}">
-                                <i class="fas fa-chart-line"></i> {{ "%.1f"|format(motorista.margem_percentual) }}%
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Detalhes do Motorista -->
-                    {% if motorista.id|string in dados.viagens_detalhadas.keys() %}
-                    <div id="detalhes-{{ motorista.id }}" style="display: none; margin-bottom: 15px; padding: 15px; background: var(--gray-50); border-radius: 8px; border-left: 4px solid var(--primary-color);">
-                        <div style="font-weight: 600; margin-bottom: 10px; color: var(--text-primary);">
-                            <i class="fas fa-list-ul"></i> Últimas Viagens - {{ motorista.nome }}
-                        </div>
-                        <div class="table-responsive">
-                            <table class="data-table" style="font-size: 0.85rem;">
-                                <thead>
-                                    <tr>
-                                        <th>Nº Processo</th>
-                                        <th>Data</th>
-                                        <th>Cliente</th>
-                                        <th>Rota</th>
-                                        <th style="text-align: right;">Valor</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for viagem in dados.viagens_detalhadas[motorista.id|string][:5] %}
-                                    <tr>
-                                        <td><strong>{{ viagem.processo }}</strong></td>
-                                        <td>{{ viagem.data }}</td>
-                                        <td>{{ viagem.cliente }}</td>
-                                        <td style="font-size: 0.8rem;">
-                                            <i class="fas fa-map-marker-alt" style="color: var(--success-color);"></i> {{ viagem.origem }} 
-                                            <i class="fas fa-arrow-right" style="color: var(--text-secondary);"></i> 
-                                            <i class="fas fa-map-marker-alt" style="color: var(--danger-color);"></i> {{ viagem.destino }}
-                                        </td>
-                                        <td style="text-align: right; font-weight: 600; color: var(--success-color);">
-                                            R$ {{ "{:,.2f}".format(viagem.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}
-                                        </td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    {% endif %}
-                    {% endfor %}
-                </div>
+            <h2 class="card-header"><i class="fas fa-chart-bar"></i> Top 10 Faturamento</h2>
+            <div style="padding: 15px; height: 440px;">
+                <canvas id="faturamentoChart"></canvas>
             </div>
         </div>
 
-        <!-- Gráficos Lado a Lado -->
-        <div style="display: flex; flex-direction: column; gap: 16px; height: 100%;">
-            <!-- Top 10 por Faturamento -->
-            <div class="card" style="flex: 1; display: flex; flex-direction: column;">
-                <h2 class="card-header"><i class="fas fa-chart-bar"></i> Top 10 Faturamento</h2>
-                <div style="padding: 15px; flex: 1; min-height: 0;">
-                    <canvas id="faturamentoChart" style="height: 100%;"></canvas>
-                </div>
-            </div>
-
-            <!-- Margem por Motorista -->
-            <div class="card" style="flex: 1; display: flex; flex-direction: column;">
-                <h2 class="card-header"><i class="fas fa-percent"></i> Margem por Motorista</h2>
-                <div style="padding: 15px; flex: 1; min-height: 0;">
-                    <canvas id="margemChart" style="height: 100%;"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Performance Mensal e Rotas -->
-    <div class="grid-2 mb-4">
-        <!-- Evolução Mensal -->
+        <!-- Margem por Motorista -->
         <div class="card">
-            <h2 class="card-header"><i class="fas fa-chart-line"></i> Evolução Mensal da Frota</h2>
-            <div style="padding: 20px;">
-                <canvas id="evolucaoChart" style="max-height: 300px;"></canvas>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid var(--border-color);">
+                <h2 class="card-header" style="margin: 0;"><i class="fas fa-percent"></i> Margem por Motorista</h2>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 0.85rem; color: var(--text-secondary);">Positivos</span>
+                    <label style="position: relative; display: inline-block; width: 50px; height: 24px;">
+                        <input type="checkbox" id="toggleMargemNegativa" style="opacity: 0; width: 0; height: 0;">
+                        <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--gray-300); border-radius: 24px; transition: 0.3s; display: flex; align-items: center;">
+                            <span style="content: ''; position: absolute; height: 20px; width: 20px; left: 2px; bottom: 2px; background-color: white; border-radius: 50%; transition: 0.3s;"></span>
+                        </span>
+                    </label>
+                    <span style="font-size: 0.85rem; color: var(--text-secondary);">Negativos</span>
+                </div>
+            </div>
+            <div style="padding: 15px; height: 440px;">
+                <canvas id="margemChart"></canvas>
             </div>
         </div>
 
-        <!-- Top Rotas -->
+        <!-- Top 5 Rotas - Agora horizontal -->
         <div class="card">
             <h2 class="card-header"><i class="fas fa-route"></i> Top 5 Rotas Mais Rentáveis</h2>
-            <div style="padding: 20px;">
-                <canvas id="rotasChart" style="max-height: 300px;"></canvas>
+            <div style="padding: 15px; height: 440px;">
+                <canvas id="rotasChart"></canvas>
             </div>
         </div>
     </div>
 
-    <!-- Comentários -->
-    <div class="card">
-        <h2 class="card-header"><i class="fas fa-comment-dots"></i> Análise e Observações</h2>
-        <div style="padding: 20px;">
-            <p style="color: var(--text-secondary); line-height: 1.6;">
-                {{ dados.comentarios }}
-            </p>
+    <!-- Grid de Gráficos Adicionais -->
+    <div class="grid-2 mb-4">
+        <!-- Distribuição Agregados vs Frota -->
+        <div class="card">
+            <h2 class="card-header"><i class="fas fa-chart-pie"></i> Distribuição: Agregados vs Frota Própria</h2>
+            <div style="padding: 20px;">
+                <canvas id="distribuicaoChart" style="max-height: 300px;"></canvas>
+            </div>
+        </div>
+
+        <!-- Ticket Médio por Tipo - Tabela -->
+        <div class="card">
+            <h2 class="card-header"><i class="fas fa-ticket-alt"></i> Ticket Médio por Tipo de Motorista</h2>
+            <div style="padding: 20px;">
+                <table class="ticket-medio-table" id="ticketMedioTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;"></th>
+                            <th>Tipo de Motorista</th>
+                            <th style="text-align: right;">Quantidade</th>
+                            <th style="text-align: right;">Ticket Médio</th>
+                            <th style="text-align: right;">Total Faturado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Preenchido via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ranking de Motoristas (Movido para o Final) -->
+    <div class="card mb-4">
+        <h2 class="card-header"><i class="fas fa-ranking-star"></i> Ranking Completo de Motoristas</h2>
+        <div style="padding: 15px; max-height: 600px; overflow-y: auto;">
+            <div class="table-responsive">
+                <table class="data-table ranking-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">#</th>
+                            <th>Motorista</th>
+                            <th style="text-align: right;">Qtd. Viagens</th>
+                            <th style="text-align: right;">Total Faturado (R$)</th>
+                            <th style="text-align: right;">Custo Total (R$)</th>
+                            <th style="text-align: right;">Margem (R$)</th>
+                            <th style="text-align: right;">Margem (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if dados.motoristas %}
+                            {% for motorista in dados.motoristas %}
+                            <tr class="ranking-row" data-tipo="{{ motorista.tipo }}" data-motorista-id="{{ motorista.id }}" data-tem-margem="{{ 'true' if motorista.tem_margem else 'false' }}" onclick="toggleDetalhes({{ motorista.id }})">
+                                <td>
+                                    <span class="rank-pill {% if loop.index == 1 %}rank-gold{% elif loop.index == 2 %}rank-silver{% elif loop.index == 3 %}rank-bronze{% endif %}">
+                                        {{ loop.index }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                                        <span style="font-weight: 600; color: var(--text-primary);">{{ motorista.nome }}</span>
+                                        <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--text-secondary);">
+                                            <span class="badge-motorista {% if motorista.tipo == 'Agregado' %}agregado{% else %}frota{% endif %}">
+                                                {{ motorista.tipo }}
+                                            </span>
+                                            <span><i class="fas fa-ticket-alt"></i> R$ {{ "{:,.2f}".format(motorista.ticket_medio).replace(',', 'X').replace('.', ',').replace('X', '.') }}/viagem</span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td style="text-align: right; font-weight: 600;">{{ motorista.qtd_viagens }}</td>
+                                <td style="text-align: right; color: var(--success-color); font-weight: 600;">R$ {{ "{:,.2f}".format(motorista.total_faturado).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                                <td style="text-align: right;">
+                                    {% if motorista.custo_total is not none %}
+                                        R$ {{ "{:,.2f}".format(motorista.custo_total).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                                    {% else %}
+                                        <span class="badge-na">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td style="text-align: right;">
+                                    {% if motorista.margem_bruta is not none %}
+                                        <span style="color: #006B3F; font-weight: 600;">R$ {{ "{:,.2f}".format(motorista.margem_bruta).replace(',', 'X').replace('.', ',').replace('X', '.') }}</span>
+                                    {% else %}
+                                        <span class="badge-na">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td style="text-align: right;">
+                                    {% if motorista.margem_percentual is not none %}
+                                        {{ "{:.1f}".format(motorista.margem_percentual) }}%
+                                    {% else %}
+                                        <span class="badge-na">N/A</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% set viagens = dados.viagens_detalhadas.get(motorista.id|string, []) %}
+                            <tr id="detalhes-{{ motorista.id }}" class="motorista-detalhes-row" style="display: none;">
+                                <td colspan="7" style="background: var(--gray-50);">
+                                    <div style="padding: 16px 20px; border-left: 4px solid var(--primary-color); border-radius: 6px; background: white;">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                            <div style="font-weight: 600; color: var(--text-primary);">
+                                                <i class="fas fa-list-ul"></i> Viagens de {{ motorista.nome }}
+                                            </div>
+                                            {% if not motorista.tem_margem %}
+                                            <span style="font-size: 0.8rem; color: var(--text-secondary);">
+                                                Custo e margem indisponíveis para frota própria (dados centralizados em DRE).
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="table-responsive" style="max-height: 320px; overflow-y: auto;">
+                                            {% if viagens %}
+                                            <table class="data-table" style="font-size: 0.85rem;">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width: 140px;">Nº Processo</th>
+                                                        <th style="width: 110px;">Data</th>
+                                                        <th>Cliente</th>
+                                                        <th>Origem</th>
+                                                        <th>Destino</th>
+                                                        <th style="text-align: right;">Receita (R$)</th>
+                                                        <th style="text-align: right;">Custo (R$)</th>
+                                                        <th style="text-align: right;">Margem (R$)</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for viagem in viagens %}
+                                                    <tr>
+                                                        <td><strong>{{ viagem.processo }}</strong></td>
+                                                        <td>{{ viagem.data }}</td>
+                                                        <td>{{ viagem.cliente }}</td>
+                                                        <td>{{ viagem.origem }}</td>
+                                                        <td>{{ viagem.destino }}</td>
+                                                        <td style="text-align: right; font-weight: 600; color: var(--success-color);">
+                                                            R$ {{ "{:,.2f}".format(viagem.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                                                        </td>
+                                                        <td style="text-align: right;">
+                                                            {% if viagem.custo is not none %}
+                                                                R$ {{ "{:,.2f}".format(viagem.custo).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                                                            {% else %}
+                                                                <span class="badge-na">N/A</span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td style="text-align: right;">
+                                                            {% if viagem.margem is not none %}
+                                                                <span style="color: #006B3F; font-weight: 600;">R$ {{ "{:,.2f}".format(viagem.margem).replace(',', 'X').replace('.', ',').replace('X', '.') }}</span>
+                                                            {% else %}
+                                                                <span class="badge-na">N/A</span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                            {% else %}
+                                            <div style="padding: 12px 0; color: var(--text-secondary); font-size: 0.9rem;">
+                                                Nenhuma viagem encontrada para o período selecionado.
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 32px; color: var(--text-secondary);">
+                                    Nenhum motorista com dados para o período selecionado.
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 
     <!-- Sidebar de Filtros -->
     <div id="filterOverlay" class="filter-overlay"></div>
     <div id="filterSidebar" class="filter-sidebar">
-        <div class="filter-header">
-            <h2><i class="fas fa-filter"></i> Filtros Avançados</h2>
-            <button id="btnCloseFilters" class="btn-close-filters">
+        <div class="filter-sidebar-header">
+            <h3 class="filter-sidebar-title">
+                <i class="fas fa-filter"></i> Filtros Avançados
+            </h3>
+            <button id="btnCloseFilters" class="filter-sidebar-close">
                 <i class="fas fa-times"></i>
             </button>
         </div>
 
-        <div class="filter-content">
-            <!-- Grupo: Período -->
-            <div class="filter-group">
-                <label class="filter-label">
-                    <i class="fas fa-calendar"></i> Período
-                </label>
-                <div class="filter-field">
-                    <label class="field-label">Mês</label>
-                    <select class="filter-select" name="mes">
-                        <option value="">Todos os meses</option>
-                        <option value="1">Janeiro</option>
-                        <option value="2">Fevereiro</option>
-                        <option value="3">Março</option>
-                        <option value="4">Abril</option>
-                        <option value="5">Maio</option>
-                        <option value="6">Junho</option>
-                        <option value="7">Julho</option>
-                        <option value="8">Agosto</option>
-                        <option value="9">Setembro</option>
-                        <option value="10">Outubro</option>
-                        <option value="11">Novembro</option>
-                        <option value="12">Dezembro</option>
-                    </select>
+        <div class="filter-sidebar-content">
+            <form id="formFiltros">
+                <!-- Grupo: Período -->
+                <div class="filter-group">
+                    <h4 class="filter-group-title">
+                        <i class="fas fa-calendar-alt"></i> Período
+                    </h4>
+                    <div class="filter-field">
+                        <label class="filter-label">Ano</label>
+                        <select class="filter-select" name="ano" id="filtroAno">
+                            {% for ano in anos_disponiveis %}
+                            <option value="{{ ano }}" {% if ano == ano_filtro %}selected{% endif %}>{{ ano }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Mês Inicial</label>
+                        <select class="filter-select" name="mes_inicial" id="filtroMesInicial">
+                            <option value="">Todos os meses</option>
+                            {% for mes in range(1, 13) %}
+                            <option value="{{ mes }}" {% if mes_inicial_filtro and mes == mes_inicial_filtro %}selected{% endif %}>{{ meses_pt[mes] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label class="filter-label">Mês Final</label>
+                        <select class="filter-select" name="mes_final" id="filtroMesFinal">
+                            <option value="">Todos os meses</option>
+                            {% for mes in range(1, 13) %}
+                            <option value="{{ mes }}" {% if mes_final_filtro and mes == mes_final_filtro %}selected{% endif %}>{{ meses_pt[mes] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
                 </div>
-                <div class="filter-field">
-                    <label class="field-label">Ano</label>
-                    <select class="filter-select" name="ano">
-                        <option value="2024">2024</option>
-                        <option value="2023">2023</option>
-                        <option value="2022">2022</option>
-                    </select>
-                </div>
-            </div>
 
-            <!-- Grupo: Tipo de Motorista -->
-            <div class="filter-group">
-                <label class="filter-label">
-                    <i class="fas fa-user-tag"></i> Tipo de Motorista
-                </label>
-                <div class="filter-field">
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="tipo" value="agregado" checked>
-                        <span>Agregados</span>
-                    </label>
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="tipo" value="frota" checked>
-                        <span>Frota Própria</span>
-                    </label>
-                </div>
-            </div>
+                <div class="filter-divider"></div>
 
-            <!-- Grupo: Faixa de Margem -->
-            <div class="filter-group">
-                <label class="filter-label">
-                    <i class="fas fa-percent"></i> Faixa de Margem
-                </label>
-                <div class="filter-field">
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="margem" value="excelente">
-                        <span>Excelente (≥ 58%)</span>
-                    </label>
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="margem" value="boa">
-                        <span>Boa (56% - 58%)</span>
-                    </label>
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="margem" value="regular">
-                        <span>Regular (54% - 56%)</span>
-                    </label>
-                    <label class="filter-checkbox">
-                        <input type="checkbox" name="margem" value="baixa">
-                        <span>Baixa (< 54%)</span>
-                    </label>
+                <!-- Grupo: Motoristas -->
+                <div class="filter-group">
+                    <h4 class="filter-group-title">
+                        <i class="fas fa-user"></i> Motoristas
+                    </h4>
+                    <div class="filter-field">
+                        <label class="filter-label">Pesquisar Motoristas</label>
+                        <div class="motorista-search-wrapper">
+                            <input 
+                                type="text" 
+                                id="motoristaSearchInput" 
+                                class="filter-input"
+                                placeholder="Digite para buscar..."
+                                autocomplete="off"
+                            >
+                            <div id="motoristaDropdown" class="motorista-dropdown" style="display: none;">
+                                <div class="motorista-dropdown-header">
+                                    <button type="button" class="motorista-select-all" id="selectAllMotoristas">
+                                        <i class="fas fa-check-double"></i> Selecionar Todos
+                                    </button>
+                                    <button type="button" class="motorista-clear-all" id="clearAllMotoristas">
+                                        <i class="fas fa-times"></i> Limpar
+                                    </button>
+                                </div>
+                                <div class="motorista-dropdown-list" id="motoristaList">
+                                    {% for motorista in dados.motoristas | sort(attribute='nome') %}
+                                    <label class="motorista-checkbox-item" data-motorista-name="{{ motorista.nome|lower }}">
+                                        <input 
+                                            type="checkbox" 
+                                            name="motorista" 
+                                            value="{{ motorista.nome }}"
+                                            {% if motoristas_filtro and motorista.nome in motoristas_filtro %}checked{% endif %}
+                                        >
+                                        <span class="motorista-name">{{ motorista.nome }}</span>
+                                        <span class="motorista-badge">
+                                            {% if motorista.tem_margem %}
+                                            <i class="fas fa-user-tie" title="Agregado"></i>
+                                            {% else %}
+                                            <i class="fas fa-truck" title="Frota Própria"></i>
+                                            {% endif %}
+                                        </span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="motorista-selected-tags" id="motoristaSelectedTags"></div>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Grupo: Quantidade de Viagens -->
-            <div class="filter-group">
-                <label class="filter-label">
-                    <i class="fas fa-route"></i> Quantidade de Viagens
-                </label>
-                <div class="filter-field">
-                    <label class="field-label">Mínimo de Viagens</label>
-                    <input type="number" class="filter-input" name="viagens_min" placeholder="0" min="0">
-                </div>
-            </div>
+                <div class="filter-divider"></div>
 
-            <!-- Grupo: Visualização -->
-            <div class="filter-group">
-                <label class="filter-label">
-                    <i class="fas fa-eye"></i> Visualização
-                </label>
-                <div class="filter-field">
-                    <label class="filter-radio">
-                        <input type="radio" name="exibir" value="todos" checked>
-                        <span>Todos os Motoristas</span>
-                    </label>
-                    <label class="filter-radio">
-                        <input type="radio" name="exibir" value="top10">
-                        <span>Top 10</span>
-                    </label>
-                    <label class="filter-radio">
-                        <input type="radio" value="top20">
-                        <span>Top 20</span>
-                    </label>
+                <!-- Grupo: Tipo de Motorista -->
+                <div class="filter-group">
+                    <h4 class="filter-group-title">
+                        <i class="fas fa-user-tag"></i> Tipo de Motorista
+                    </h4>
+                    <div class="filter-checkbox-group">
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="tipo" value="agregado" checked>
+                            <span>Agregados</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="tipo" value="frota" checked>
+                            <span>Frota Própria</span>
+                        </label>
+                    </div>
                 </div>
-            </div>
+
+                <div class="filter-divider"></div>
+
+                <!-- Grupo: Visualização -->
+                <div class="filter-group">
+                    <h4 class="filter-group-title">
+                        <i class="fas fa-eye"></i> Visualização
+                    </h4>
+                    <div class="filter-radio-group">
+                        <label class="filter-radio">
+                            <input type="radio" name="exibir" value="todos" checked>
+                            <span>Todos os Motoristas</span>
+                        </label>
+                        <label class="filter-radio">
+                            <input type="radio" name="exibir" value="top10">
+                            <span>Top 10</span>
+                        </label>
+                        <label class="filter-radio">
+                            <input type="radio" name="exibir" value="top20">
+                            <span>Top 20</span>
+                        </label>
+                    </div>
+                </div>
+            </form>
         </div>
 
-        <div class="filter-actions">
-            <button id="btnClearFilters" class="btn-secondary">
-                <i class="fas fa-eraser"></i> Limpar
-            </button>
-            <button id="btnApplyFilters" class="btn-primary">
-                <i class="fas fa-check"></i> Aplicar Filtros
-            </button>
+        <div class="filter-sidebar-footer">
+            <div class="filter-actions">
+                <button id="btnClearFilters" class="btn btn-secondary">
+                    <i class="fas fa-eraser"></i> Limpar
+                </button>
+                <button id="btnApplyFilters" class="btn btn-primary">
+                    <i class="fas fa-check"></i> Aplicar Filtros
+                </button>
+            </div>
         </div>
     </div>
 </div>
@@ -325,68 +740,155 @@
 {% block extra_js %}
 <script src="{{ url_for('financeiro.static', filename='js/filtro-lateral.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <script>
+    // Registra o plugin de rótulos de dados globalmente
+    Chart.register(ChartDataLabels);
+
     // Dados dos motoristas
     const motoristasData = {{ dados.motoristas | tojson }};
+    const agregadosData = motoristasData.filter(item => item.tem_margem);
+
+    // Ajusta badge de filtros na carga inicial
+    const filterBadgeEl = document.getElementById('filterBadge');
+    const initialFilterCount = {{ qtd_filtros | default(0) }};
+    if (filterBadgeEl) {
+        if (initialFilterCount > 0) {
+            filterBadgeEl.textContent = initialFilterCount;
+            filterBadgeEl.style.display = 'flex';
+        } else {
+            filterBadgeEl.style.display = 'none';
+        }
+    }
+    
+    // ========== Sistema de Filtro de Motoristas com Autocomplete ==========
+    const motoristaSearchInput = document.getElementById('motoristaSearchInput');
+    const motoristaDropdown = document.getElementById('motoristaDropdown');
+    const motoristaList = document.getElementById('motoristaList');
+    const motoristaSelectedTags = document.getElementById('motoristaSelectedTags');
+    const selectAllBtn = document.getElementById('selectAllMotoristas');
+    const clearAllBtn = document.getElementById('clearAllMotoristas');
+
+    // Mostrar dropdown ao focar
+    motoristaSearchInput.addEventListener('focus', () => {
+        motoristaDropdown.style.display = 'block';
+    });
+
+    // Fechar dropdown ao clicar fora
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.motorista-search-wrapper')) {
+            motoristaDropdown.style.display = 'none';
+        }
+    });
+
+    // Filtrar motoristas ao digitar
+    motoristaSearchInput.addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase();
+        const items = motoristaList.querySelectorAll('.motorista-checkbox-item');
+        
+        items.forEach(item => {
+            const motoristaName = item.getAttribute('data-motorista-name');
+            if (motoristaName.includes(searchTerm)) {
+                item.style.display = 'flex';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    });
+
+    // Atualizar tags quando checkbox muda
+    function updateMotoristaTags() {
+        const checkboxes = motoristaList.querySelectorAll('input[type="checkbox"]:checked');
+        motoristaSelectedTags.innerHTML = '';
+        
+        checkboxes.forEach(checkbox => {
+            const tag = document.createElement('div');
+            tag.className = 'motorista-tag';
+            tag.innerHTML = `
+                <span>${checkbox.value}</span>
+                <button type="button" class="motorista-tag-remove" data-value="${checkbox.value}">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            motoristaSelectedTags.appendChild(tag);
+        });
+
+        // Event listener para remover tag
+        motoristaSelectedTags.querySelectorAll('.motorista-tag-remove').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const value = btn.getAttribute('data-value');
+                const checkbox = motoristaList.querySelector(`input[value="${value}"]`);
+                if (checkbox) {
+                    checkbox.checked = false;
+                    updateMotoristaTags();
+                }
+            });
+        });
+    }
+
+    // Event listener para checkboxes
+    motoristaList.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+        checkbox.addEventListener('change', updateMotoristaTags);
+    });
+
+    // Selecionar todos
+    selectAllBtn.addEventListener('click', () => {
+        const visibleCheckboxes = motoristaList.querySelectorAll('.motorista-checkbox-item:not([style*="display: none"]) input[type="checkbox"]');
+        visibleCheckboxes.forEach(checkbox => checkbox.checked = true);
+        updateMotoristaTags();
+    });
+
+    // Limpar todos
+    clearAllBtn.addEventListener('click', () => {
+        motoristaList.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.checked = false;
+        });
+        updateMotoristaTags();
+        motoristaSearchInput.value = '';
+        // Mostrar todos novamente
+        motoristaList.querySelectorAll('.motorista-checkbox-item').forEach(item => {
+            item.style.display = 'flex';
+        });
+    });
+
+    // Inicializar tags se houver motoristas pré-selecionados
+    updateMotoristaTags();
+    
+    // ========== Fim do Sistema de Filtro de Motoristas ==========
     
     // Função para toggle de detalhes
     function toggleDetalhes(id) {
         const detalhes = document.getElementById('detalhes-' + id);
-        if (detalhes) {
-            if (detalhes.style.display === 'none') {
-                detalhes.style.display = 'block';
-            } else {
-                detalhes.style.display = 'none';
-            }
+        if (!detalhes) {
+            return;
+        }
+
+        const isVisible = detalhes.style.display === 'table-row';
+
+        document.querySelectorAll('.motorista-detalhes-row').forEach(row => {
+            row.style.display = 'none';
+        });
+
+        if (!isVisible) {
+            detalhes.style.display = 'table-row';
         }
     }
 
-    // Filtros rápidos
-    document.querySelectorAll('.filtro-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            // Atualizar botões ativos
-            document.querySelectorAll('.filtro-btn').forEach(b => {
-                b.style.background = 'white';
-                b.style.color = 'var(--text-primary)';
-                b.style.borderColor = 'var(--border-color)';
-            });
-            
-            this.style.background = 'var(--primary-color)';
-            this.style.color = 'white';
-            this.style.borderColor = 'var(--primary-color)';
-
-            const filter = this.getAttribute('data-filter');
-            const cards = document.querySelectorAll('.motorista-card');
-
-            cards.forEach(card => {
-                const tipo = card.getAttribute('data-tipo');
-                
-                if (filter === 'todos') {
-                    card.style.display = 'flex';
-                } else if (filter === 'agregado') {
-                    card.style.display = tipo === 'Agregado' ? 'flex' : 'none';
-                } else if (filter === 'frota') {
-                    card.style.display = tipo === 'Frota Própria' ? 'flex' : 'none';
-                } else if (filter === 'top10') {
-                    const index = Array.from(cards).indexOf(card);
-                    card.style.display = index < 10 ? 'flex' : 'none';
-                }
-            });
-        });
-    });
-
-    // Gráfico de Faturamento (Top 10) - Compacto
+    // Gráfico de Faturamento (Top 10) - Filtra motoristas não identificados
     const faturamentoCtx = document.getElementById('faturamentoChart');
     if (faturamentoCtx) {
-        const top10 = motoristasData.slice(0, 10);
+        const top10Faturamento = [...motoristasData]
+            .filter(m => !m.nome.toUpperCase().includes('NÃO IDENTIFICADO'))
+            .sort((a, b) => b.total_faturado - a.total_faturado)
+            .slice(0, 10);
         
         new Chart(faturamentoCtx, {
             type: 'bar',
             data: {
-                labels: top10.map(m => m.nome.split(' ')[0]),
+                labels: top10Faturamento.map(m => m.nome.split(' ')[0]),
                 datasets: [{
                     label: 'Faturamento',
-                    data: top10.map(m => m.total_faturado),
+                    data: top10Faturamento.map(m => m.total_faturado),
                     backgroundColor: 'rgba(245, 87, 108, 0.7)',
                     borderColor: 'rgba(245, 87, 108, 1)',
                     borderWidth: 0,
@@ -405,6 +907,15 @@
                                 return 'R$ ' + context.parsed.x.toLocaleString('pt-BR', {minimumFractionDigits: 2});
                             }
                         }
+                    },
+                    datalabels: {
+                        anchor: 'center',
+                        align: 'center',
+                        formatter: function(value) {
+                            return 'R$ ' + (value/1000).toFixed(0) + 'k';
+                        },
+                        font: { size: 11, weight: 'bold' },
+                        color: '#fff'
                     }
                 },
                 scales: {
@@ -427,26 +938,59 @@
         });
     }
 
-    // Gráfico de Margem - Compacto
+    // Gráfico de Margem - Ordenado (maior para menor) com toggle negativos
+    let margemChart = null;
     const margemCtx = document.getElementById('margemChart');
-    if (margemCtx) {
-        const top10 = motoristasData.slice(0, 10);
+    let mostrarMargensNegativas = false;
+    
+    function renderizarMargemChart() {
+        // Filtrar agregados e remover anomalias (margens extremas > 500% ou < -500%)
+        let margemData = agregadosData.filter(m => {
+            const margem = m.margem_percentual;
+            return margem !== null && 
+                   margem !== undefined && 
+                   margem >= -500 && 
+                   margem <= 500;
+        });
         
-        new Chart(margemCtx, {
+        if (mostrarMargensNegativas) {
+            // Mostrar apenas negativos, ordenados do menor para o maior (visualmente de cima para baixo)
+            margemData = margemData
+                .filter(m => m.margem_percentual < 0)
+                .sort((a, b) => a.margem_percentual - b.margem_percentual)
+                .slice(0, 10);
+        } else {
+            // Mostrar apenas positivos, ordenados do maior para o menor
+            margemData = margemData
+                .filter(m => m.margem_percentual >= 0)
+                .sort((a, b) => b.margem_percentual - a.margem_percentual)
+                .slice(0, 10);
+        }
+        
+        if (margemChart) {
+            margemChart.destroy();
+        }
+        
+        margemChart = new Chart(margemCtx, {
             type: 'bar',
             data: {
-                labels: top10.map(m => m.nome.split(' ')[0]),
+                labels: margemData.map(m => m.nome.split(' ')[0]),
                 datasets: [{
                     label: 'Margem',
-                    data: top10.map(m => m.margem_percentual),
-                    backgroundColor: top10.map(m => 
-                        m.margem_percentual >= 58 ? 'rgba(16, 185, 129, 0.7)' :
-                        m.margem_percentual >= 56 ? 'rgba(59, 130, 246, 0.7)' :
-                        m.margem_percentual >= 54 ? 'rgba(245, 158, 11, 0.7)' :
-                        'rgba(239, 68, 68, 0.7)'
-                    ),
+                    data: margemData.map(m => m.margem_percentual ?? 0),
+                    backgroundColor: margemData.map(m => {
+                        const valor = m.margem_percentual ?? 0;
+                        if (valor >= 58) return 'rgba(16, 185, 129, 0.7)';
+                        if (valor >= 56) return 'rgba(59, 130, 246, 0.7)';
+                        if (valor >= 54) return 'rgba(245, 158, 11, 0.7)';
+                        if (valor >= 0) return 'rgba(239, 68, 68, 0.7)';
+                        // Negativos em vermelho mais escuro
+                        return 'rgba(220, 38, 38, 0.8)';
+                    }),
                     borderWidth: 0,
-                    borderRadius: 4
+                    borderRadius: 4,
+                    barThickness: 'flex',
+                    maxBarThickness: 40
                 }]
             },
             options: {
@@ -461,12 +1005,22 @@
                                 return context.parsed.x.toFixed(1) + '%';
                             }
                         }
+                    },
+                    datalabels: {
+                        anchor: 'center',
+                        align: 'center',
+                        formatter: function(value) {
+                            return value.toFixed(1) + '%';
+                        },
+                        font: { size: 12, weight: 'bold' },
+                        color: '#fff'
                     }
                 },
                 scales: {
                     x: {
                         beginAtZero: true,
-                        max: 65,
+                        suggestedMax: Math.max(...margemData.map(m => m.margem_percentual ?? 0)) + 5,
+                        suggestedMin: mostrarMargensNegativas ? Math.min(...margemData.map(m => m.margem_percentual ?? 0)) - 5 : 0,
                         ticks: {
                             callback: function(value) {
                                 return value + '%';
@@ -482,6 +1036,31 @@
                 }
             }
         });
+    }
+    
+    // Toggle para negativos
+    const toggleMargemNegativa = document.getElementById('toggleMargemNegativa');
+    if (toggleMargemNegativa) {
+        toggleMargemNegativa.addEventListener('change', function() {
+            mostrarMargensNegativas = this.checked;
+            // Animar o toggle
+            const span = this.nextElementSibling;
+            if (span && span.querySelector('span')) {
+                const circle = span.querySelector('span');
+                if (this.checked) {
+                    circle.style.left = '28px';
+                    span.style.backgroundColor = 'rgba(16, 185, 129, 0.7)';
+                } else {
+                    circle.style.left = '2px';
+                    span.style.backgroundColor = 'var(--gray-300)';
+                }
+            }
+            renderizarMargemChart();
+        });
+    }
+    
+    if (margemCtx) {
+        renderizarMargemChart();
     }
 
     // Gráfico de Evolução Mensal - Compacto
@@ -530,6 +1109,9 @@
                             font: { size: 11 },
                             boxWidth: 12
                         }
+                    },
+                    datalabels: {
+                        display: false
                     }
                 },
                 scales: {
@@ -573,7 +1155,7 @@
         });
     }
 
-    // Gráfico de Rotas - Compacto
+    // Gráfico de Rotas - Horizontal com viagens e data labels
     const rotasCtx = document.getElementById('rotasChart');
     if (rotasCtx) {
         const rotasData = {{ dados.top_rotas | tojson }};
@@ -594,6 +1176,7 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                indexAxis: 'y',
                 plugins: {
                     legend: { display: false },
                     tooltip: {
@@ -601,15 +1184,25 @@
                             label: function(context) {
                                 const viagens = rotasData[context.dataIndex].viagens;
                                 return [
-                                    'Faturamento: R$ ' + context.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits: 2}),
+                                    'Faturamento: R$ ' + context.parsed.x.toLocaleString('pt-BR', {minimumFractionDigits: 2}),
                                     'Viagens: ' + viagens
                                 ];
                             }
                         }
+                    },
+                    datalabels: {
+                        anchor: 'center',
+                        align: 'center',
+                        formatter: function(value, context) {
+                            const viagens = rotasData[context.dataIndex].viagens;
+                            return (value/1000).toFixed(0) + 'k\n' + viagens + 'v';
+                        },
+                        font: { size: 11, weight: 'bold' },
+                        color: '#fff'
                     }
                 },
                 scales: {
-                    y: {
+                    x: {
                         beginAtZero: true,
                         ticks: {
                             callback: function(value) {
@@ -619,7 +1212,7 @@
                         },
                         grid: { color: 'rgba(0, 0, 0, 0.05)' }
                     },
-                    x: {
+                    y: {
                         ticks: { font: { size: 10 } },
                         grid: { display: false }
                     }
@@ -627,5 +1220,157 @@
             }
         });
     }
+
+    // Gráfico de Distribuição - Agregados vs Frota Própria
+    const distribuicaoCtx = document.getElementById('distribuicaoChart');
+    if (distribuicaoCtx) {
+        const agregados = motoristasData.filter(m => m.tem_margem);
+        const frotaPropria = motoristasData.filter(m => !m.tem_margem);
+        
+        const fatAgregados = agregados.reduce((sum, m) => sum + m.total_faturado, 0);
+        const fatFrota = frotaPropria.reduce((sum, m) => sum + m.total_faturado, 0);
+        
+        new Chart(distribuicaoCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Agregados', 'Frota Própria'],
+                datasets: [{
+                    data: [fatAgregados, fatFrota],
+                    backgroundColor: [
+                        'rgba(16, 185, 129, 0.7)',
+                        'rgba(59, 130, 246, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(16, 185, 129, 1)',
+                        'rgba(59, 130, 246, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: { size: 11 }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const value = context.parsed;
+                                const percent = ((value / total) * 100).toFixed(1);
+                                return context.label + ': R$ ' + value.toLocaleString('pt-BR', {minimumFractionDigits: 2}) + ' (' + percent + '%)';
+                            }
+                        }
+                    },
+                    datalabels: {
+                        formatter: function(value, context) {
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percent = ((value / total) * 100).toFixed(1);
+                            const valueFormatted = (value / 1000000).toFixed(1) + 'M';
+                            return percent + '%\nR$ ' + valueFormatted;
+                        },
+                        color: '#fff',
+                        font: { size: 13, weight: 'bold', lineHeight: 1.3 },
+                        textAlign: 'center'
+                    }
+                }
+            }
+        });
+    }
+
+    // Tabela de Ticket Médio - Agregados vs Frota Própria
+    const ticketMedioTable = document.getElementById('ticketMedioTable');
+    if (ticketMedioTable) {
+        const tbody = ticketMedioTable.querySelector('tbody');
+        const agregados = motoristasData.filter(m => m.tem_margem);
+        const frotaPropria = motoristasData.filter(m => !m.tem_margem);
+        
+        const ticketAgregados = agregados.length > 0
+            ? agregados.reduce((sum, m) => sum + m.ticket_medio, 0) / agregados.length
+            : 0;
+        const faturadoAgregados = agregados.reduce((sum, m) => sum + m.faturado, 0);
+        
+        const ticketFrota = frotaPropria.length > 0
+            ? frotaPropria.reduce((sum, m) => sum + m.ticket_medio, 0) / frotaPropria.length
+            : 0;
+        const faturadoFrota = frotaPropria.reduce((sum, m) => sum + m.faturado, 0);
+        
+        tbody.innerHTML = `
+            <tr>
+                <td>
+                    <div class="ticket-medio-icon agregado">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                </td>
+                <td>
+                    <div class="ticket-medio-tipo">Agregados</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);">Motoristas com margem registrada</div>
+                </td>
+                <td style="text-align: right;">
+                    <strong>${agregados.length}</strong> motoristas
+                </td>
+                <td style="text-align: right;">
+                    <div class="ticket-medio-valor">R$ ${ticketAgregados.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                </td>
+                <td style="text-align: right;">
+                    <strong>R$ ${(faturadoAgregados/1000).toFixed(1)}k</strong>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <div class="ticket-medio-icon frota">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                </td>
+                <td>
+                    <div class="ticket-medio-tipo">Frota Própria</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);">Veículos da empresa</div>
+                </td>
+                <td style="text-align: right;">
+                    <strong>${frotaPropria.length}</strong> motoristas
+                </td>
+                <td style="text-align: right;">
+                    <div class="ticket-medio-valor">R$ ${ticketFrota.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                </td>
+                <td style="text-align: right;">
+                    <strong>R$ ${(faturadoFrota/1000).toFixed(1)}k</strong>
+                </td>
+            </tr>
+        `;
+    }
+
+    // Callback do filtro lateral para aplicar parâmetros na URL
+    filtroLateral.onApply(() => {
+        const params = new URLSearchParams();
+        const anoSelect = document.getElementById('filtroAno');
+        const mesInicialSelect = document.getElementById('filtroMesInicial');
+        const mesFinalSelect = document.getElementById('filtroMesFinal');
+
+        if (anoSelect && anoSelect.value) {
+            params.set('ano', anoSelect.value);
+        }
+        if (mesInicialSelect && mesInicialSelect.value) {
+            params.set('mes_inicial', mesInicialSelect.value);
+        }
+        if (mesFinalSelect && mesFinalSelect.value) {
+            params.set('mes_final', mesFinalSelect.value);
+        }
+
+        // Coleta motoristas selecionados dos checkboxes
+        const motoristaCheckboxes = document.querySelectorAll('#motoristaList input[type="checkbox"]:checked');
+        motoristaCheckboxes.forEach(checkbox => {
+            params.append('motorista', checkbox.value);
+        });
+
+        const query = params.toString();
+        const baseUrl = window.location.pathname;
+        window.location.href = query ? `${baseUrl}?${query}` : baseUrl;
+    });
 </script>
 {% endblock %}

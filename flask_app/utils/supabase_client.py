@@ -82,21 +82,51 @@ class SupabaseClient:
             params['limit'] = limit
         
         return self._make_request('GET', table, params=params)
+
+    def select(
+        self,
+        table: str,
+        select: str = "*",
+        filters: Optional[Dict] = None,
+        order: Optional[str] = None,
+        limit: Optional[int] = None,
+        **kwargs
+    ) -> List[Dict]:
+        """Alias de compatibilidade para :meth:`query`.
+
+        Aceita os mesmos parâmetros de ``query`` e também extrai filtros
+        opcionais passados via ``kwargs`` (ex.: ``status="eq.ativo"``).
+        """
+        combined_filters: Dict[str, Any] = {}
+
+        if filters:
+            combined_filters.update(filters)
+
+        for chave, valor in kwargs.items():
+            if chave in {"order", "limit", "select"}:
+                continue
+            if valor is not None:
+                combined_filters[chave] = valor
+
+        return self.query(
+            table=table,
+            select=select,
+            filters=combined_filters or None,
+            order=order or kwargs.get("order"),
+            limit=limit or kwargs.get("limit")
+        )
     
-    def insert(self, table: str, data: Dict, schema: str = "cercargo") -> Dict:
+    def insert(self, table: str, data: Dict) -> Dict:
         """Insere um registro na tabela."""
-        table_with_schema = f"{schema}.{table}" if schema else table
-        return self._make_request('POST', table_with_schema, data=data)
+        return self._make_request('POST', table, data=data)
     
-    def update(self, table: str, data: Dict, filters: Dict, schema: str = "cercargo") -> List[Dict]:
+    def update(self, table: str, data: Dict, filters: Dict) -> List[Dict]:
         """Atualiza registros na tabela."""
-        table_with_schema = f"{schema}.{table}" if schema else table
-        return self._make_request('PATCH', table_with_schema, params=filters, data=data)
+        return self._make_request('PATCH', table, params=filters, data=data)
     
-    def delete(self, table: str, filters: Dict, schema: str = "cercargo") -> List[Dict]:
+    def delete(self, table: str, filters: Dict) -> List[Dict]:
         """Deleta registros da tabela."""
-        table_with_schema = f"{schema}.{table}" if schema else table
-        return self._make_request('DELETE', table_with_schema, params=filters)
+        return self._make_request('DELETE', table, params=filters)
     
     def rpc(self, function_name: str, params: Optional[Dict] = None) -> Any:
         """Chama uma função RPC no Supabase."""
