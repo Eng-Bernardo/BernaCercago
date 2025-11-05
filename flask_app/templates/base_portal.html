@@ -6,8 +6,8 @@
     <title>{% block title %}Portal Cercargo{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚛</text></svg>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/portal_modules.css') }}">
+    <!-- Design System Minimalista Cercargo -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base_portal_new.css') }}">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
