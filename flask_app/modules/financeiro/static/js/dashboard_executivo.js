@@ -395,7 +395,23 @@ function renderTopClientesChart() {
                 legend: {
                     display: false
                 },
-                tooltip: defaultTooltipConfig,
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    titleFont: { size: 13, weight: 'bold' },
+                    bodyFont: { size: 12 },
+                    padding: 12,
+                    cornerRadius: 8,
+                    displayColors: true,
+                    callbacks: {
+                        label: function(context) {
+                            const value = context.parsed.x;
+                            return 'Faturamento: R$ ' + value.toLocaleString('pt-BR', {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 0
+                            });
+                        }
+                    }
+                },
                 datalabels: {
                     ...defaultDatalabelsConfig,
                     anchor: 'end',
@@ -469,7 +485,23 @@ function renderTopDespesasChart() {
                 legend: {
                     display: false
                 },
-                tooltip: defaultTooltipConfig,
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    titleFont: { size: 13, weight: 'bold' },
+                    bodyFont: { size: 12 },
+                    padding: 12,
+                    cornerRadius: 8,
+                    displayColors: true,
+                    callbacks: {
+                        label: function(context) {
+                            const value = context.parsed.x;
+                            return 'Despesa: R$ ' + value.toLocaleString('pt-BR', {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 0
+                            });
+                        }
+                    }
+                },
                 datalabels: {
                     ...defaultDatalabelsConfig,
                     anchor: 'end',

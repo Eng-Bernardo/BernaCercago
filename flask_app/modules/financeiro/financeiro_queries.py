@@ -249,7 +249,7 @@ def consolidar_dados_executivo(ano: int = None) -> Dict[str, Any]:
         indice_liquidez = (posicao_total / contas_pagar) if contas_pagar > 0 else 0
         
         # ====================
-        # 8. ANÁLISE DE MOTORISTAS
+        # 8. ANÁLISE DE MOTORISTAS E TRECHOS
         # ====================
         # Buscar viagens e performance de motoristas
         try:
@@ -257,9 +257,68 @@ def consolidar_dados_executivo(ano: int = None) -> Dict[str, Any]:
             motoristas_data = calcular_analise_motoristas(ano=ano, mes_inicial=1, mes_final=12, motoristas_filtro=None)
             total_viagens = motoristas_data.get('total_viagens', 0)
             ticket_medio = motoristas_data.get('ticket_medio_global', 0)
-        except:
+            
+            # Top 5 motoristas - vem da lista 'motoristas'
+            motoristas_lista = motoristas_data.get('motoristas', [])
+            top_motoristas = []
+            
+            for m in motoristas_lista[:5]:
+                top_motoristas.append({
+                    'nome': m.get('nome', 'Não identificado'),
+                    'viagens': m.get('qtd_viagens', 0),
+                    'faturamento': m.get('total_faturado', 0),
+                    'ticket_medio': m.get('ticket_medio', 0)
+                })
+            
+            logger.info(f"Top motoristas: {len(top_motoristas)} encontrados de {len(motoristas_lista)} total")
+        except Exception as e:
+            logger.warning(f"Erro ao buscar motoristas: {e}", exc_info=True)
             total_viagens = 0
             ticket_medio = 0
+            top_motoristas = []
+        
+        # Buscar top trechos (origem-destino) da posicao_container_bi
+        try:
+            posicao_data = supabase.query(
+                table="posicao_container_bi",
+                select="origem,destino,vlrtotal,emissao",
+                filters={},
+                limit=10000
+            )
+            
+            trechos_count = defaultdict(lambda: {'viagens': 0, 'valor': 0})
+            
+            for registro in posicao_data:
+                emissao = registro.get('emissao')
+                if not emissao:
+                    continue
+                
+                if isinstance(emissao, str):
+                    ano_reg = int(emissao[:4])
+                else:
+                    ano_reg = emissao.year
+                
+                if ano_reg != ano:
+                    continue
+                
+                origem = registro.get('origem', 'N/A')
+                destino = registro.get('destino', 'N/A')
+                
+                if origem and destino and origem != 'N/A' and destino != 'N/A':
+                    trecho = f"{origem} → {destino}"
+                    trechos_count[trecho]['viagens'] += 1
+                    trechos_count[trecho]['valor'] += float(registro.get('vlrtotal', 0) or 0)
+            
+            # Top 5 trechos
+            top_trechos = sorted(
+                [{'trecho': k, 'viagens': v['viagens'], 'valor': v['valor']} 
+                 for k, v in trechos_count.items()],
+                key=lambda x: x['viagens'],
+                reverse=True
+            )[:5]
+        except Exception as e:
+            logger.warning(f"Erro ao buscar trechos: {e}")
+            top_trechos = []
         
         # ====================
         # 9. PREPARAR DADOS MENSAIS
@@ -358,7 +417,11 @@ def consolidar_dados_executivo(ano: int = None) -> Dict[str, Any]:
             'despesas_categoria': [
                 {'categoria': cat, 'valor': round(valor, 2)}
                 for cat, valor in top_despesas
-            ]
+            ],
+            
+            'top_motoristas': top_motoristas,
+            
+            'top_trechos': top_trechos
         }
     
     except Exception as e:
@@ -385,5 +448,7 @@ def consolidar_dados_executivo(ano: int = None) -> Dict[str, Any]:
             'margem_mensal': {'labels': [], 'valores': []},
             'composicao_receita': {'labels': [], 'valores': []},
             'top_clientes': [],
-            'despesas_categoria': []
+            'despesas_categoria': [],
+            'top_motoristas': [],
+            'top_trechos': []
         }

@@ -126,6 +126,69 @@
         </div>
     </div>
 
+    <!-- Grid 2 Colunas: Top Motoristas + Top Trechos -->
+    <div class="grid-2 mb-4">
+        <!-- Top 5 Motoristas -->
+        <div class="card skeleton" id="cardTopMotoristas">
+            <h2 class="card-header"><i class="fas fa-truck-moving"></i> Top 5 Motoristas Mais Rentáveis</h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Motorista</th>
+                            <th style="text-align: center;">Viagens</th>
+                            <th style="text-align: right;">Faturamento</th>
+                            <th style="text-align: right;">Ticket Médio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for motorista in dados.top_motoristas %}
+                        <tr>
+                            <td><strong>{{ motorista.nome }}</strong></td>
+                            <td style="text-align: center;">{{ motorista.viagens }}</td>
+                            <td style="text-align: right;">R$ {{ "{:,.0f}".format(motorista.faturamento).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                            <td style="text-align: right;">R$ {{ "{:,.0f}".format(motorista.ticket_medio).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-secondary);">Nenhum motorista encontrado</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Top 5 Trechos -->
+        <div class="card skeleton" id="cardTopTrechos">
+            <h2 class="card-header"><i class="fas fa-route"></i> Top 5 Trechos Mais Movimentados</h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Trecho (Origem → Destino)</th>
+                            <th style="text-align: center;">Viagens</th>
+                            <th style="text-align: right;">Faturamento Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for trecho in dados.top_trechos %}
+                        <tr>
+                            <td><strong>{{ trecho.trecho }}</strong></td>
+                            <td style="text-align: center;">{{ trecho.viagens }}</td>
+                            <td style="text-align: right;">R$ {{ "{:,.0f}".format(trecho.valor).replace(',', 'X').replace('.', ',').replace('X', '.') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" style="text-align: center; color: var(--text-secondary);">Nenhum trecho encontrado</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <!-- KPIs Operacionais -->
     <div class="grid-2 mb-4">
         <!-- Total de Viagens -->
