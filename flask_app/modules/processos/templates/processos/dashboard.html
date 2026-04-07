@@ -1,0 +1,204 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Dashboard Operacional - Portal Cercargo{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skeleton.css') }}">
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro_new.css') }}">
+<style>
+    /* Usando os estilos gerais de financeiro_new.css e skeleton.css para consistência */
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <!-- Título e Período -->
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h1><i class="fas fa-boxes"></i> <span data-i18n="dash_processos.title">Dashboard Operacional</span></h1>
+            <p class="subtitle"><span data-i18n="dash_processos.subtitle">Visão consolidada das operações</span> - {{ dados.periodo }}</p>
+        </div>
+    </div>
+
+    <!-- KPIs Principais -->
+    <div class="grid-4 mb-4">
+        <!-- KPI 1: Processos Totais -->
+        <div class="kpi-card skeleton" id="kpiProcessos">
+            <div class="kpi-label"><i class="fas fa-clipboard-list"></i> <span data-i18n="dash_processos.total_processes">Processos Totais</span></div>
+            <div class="kpi-value text-primary">{{ dados.totais.processos }}</div>
+            <div class="kpi-subtitle"><span data-i18n="dash_processos.period">No período de</span> {{ dados.periodo }}</div>
+        </div>
+
+        <!-- KPI 2: Containers -->
+        <div class="kpi-card skeleton" id="kpiContainers">
+            <div class="kpi-label"><i class="fas fa-box"></i> <span data-i18n="dash_processos.containers">Containers Movimentados</span></div>
+            <div class="kpi-value text-info">{{ dados.totais.containers }}</div>
+            <div class="kpi-subtitle"><span data-i18n="dash_processos.period">No período de</span> {{ dados.periodo }}</div>
+        </div>
+
+        <!-- KPI 3: Clientes Ativos -->
+        <div class="kpi-card skeleton" id="kpiClientes">
+            <div class="kpi-label"><i class="fas fa-users"></i> <span data-i18n="dash_processos.active_clients">Clientes Atendidos</span></div>
+            <div class="kpi-value text-warning">{{ dados.totais.clientes }}</div>
+            <div class="kpi-subtitle"><span data-i18n="dash_processos.period">No período de</span> {{ dados.periodo }}</div>
+        </div>
+
+        <!-- KPI 4: Receita Operacional -->
+        <div class="kpi-card skeleton" id="kpiReceita">
+            <div class="kpi-label"><i class="fas fa-dollar-sign"></i> <span data-i18n="dash_processos.revenue">Receita Operacional</span></div>
+            <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(dados.totais.receita_total/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
+            <div class="kpi-subtitle"><span data-i18n="dash_processos.period">No período de</span> {{ dados.periodo }}</div>
+        </div>
+    </div>
+
+    <!-- Gráficos: Status e Processos por Cliente -->
+    <div class="grid-2 mb-4">
+        <div class="chart-card skeleton" id="chartCardStatus">
+            <div class="chart-header">
+                <h3 class="chart-title"><i class="fas fa-tasks"></i> <span data-i18n="dash_processos.status_chart">Demanda por Status</span></h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card skeleton" id="chartCardProcessosCliente">
+            <div class="chart-header">
+                <h3 class="chart-title"><i class="fas fa-chart-bar"></i> <span data-i18n="dash_processos.processes_client">Top Clientes (Volume)</span></h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="processosClienteChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráficos: Receita por Cliente -->
+    <div class="grid-1 mb-4">
+        <div class="chart-card skeleton" id="chartCardReceitaCliente">
+            <div class="chart-header">
+                <h3 class="chart-title"><i class="fas fa-hand-holding-usd"></i> <span data-i18n="dash_processos.revenue_client">Top Clientes (Receita)</span></h3>
+            </div>
+            <div class="chart-container" style="height: 350px;">
+                <canvas id="receitaClienteChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Dados injetados do backend
+    const dashboardData = {{ dados | tojson }};
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Remover estado de carregamento dos skeleton
+        setTimeout(() => {
+            document.querySelectorAll('.skeleton').forEach(el => el.classList.remove('skeleton'));
+            initCharts();
+        }, 500);
+    });
+
+    function initCharts() {
+        // Cores padrão
+        const colors = ['#006B3F', '#0ea5e9', '#f59e0b', '#8b5cf6', '#ef4444', '#10b981'];
+
+        // 1. Gráfico de Status (Doughnut)
+        const ctxStatus = document.getElementById('statusChart').getContext('2d');
+        const labelsStatus = dashboardData.status_processos.map(item => item.status);
+        const dataStatus = dashboardData.status_processos.map(item => item.quantidade);
+
+        new Chart(ctxStatus, {
+            type: 'doughnut',
+            data: {
+                labels: labelsStatus,
+                datasets: [{
+                    data: dataStatus,
+                    backgroundColor: colors,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right' }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // 2. Gráfico Processos por Cliente (Bar)
+        const ctxProcCliente = document.getElementById('processosClienteChart').getContext('2d');
+        const labelsProc = dashboardData.processos_por_cliente.map(item => item.cliente);
+        const dataProc = dashboardData.processos_por_cliente.map(item => item.processos);
+
+        new Chart(ctxProcCliente, {
+            type: 'bar',
+            data: {
+                labels: labelsProc,
+                datasets: [{
+                    label: 'Processos',
+                    data: dataProc,
+                    backgroundColor: '#0ea5e9',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // 3. Gráfico Receita por Cliente (Barra Horizontal)
+        const ctxRecCliente = document.getElementById('receitaClienteChart').getContext('2d');
+        const labelsRec = dashboardData.receita_por_cliente.map(item => item.cliente);
+        const dataRec = dashboardData.receita_por_cliente.map(item => item.valor);
+
+        new Chart(ctxRecCliente, {
+            type: 'bar',
+            data: {
+                labels: labelsRec,
+                datasets: [{
+                    label: 'Receita (R$)',
+                    data: dataRec,
+                    backgroundColor: '#006B3F',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let valor = context.raw;
+                                return 'R$ ' + valor.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { beginAtZero: true }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Consulta de Processos - Portal Cercargo{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skeleton.css') }}">
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro_new.css') }}">
+<style>
+    .consulta-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: var(--bg-primary);
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border-light);
+    }
+    
+    .consulta-table th {
+        background: var(--bg-secondary);
+        padding: 16px;
+        text-align: left;
+        font-weight: 600;
+        color: var(--text-secondary);
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid var(--border-light);
+    }
+    
+    .consulta-table td {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-light);
+        color: var(--text-primary);
+        font-size: 14px;
+        vertical-align: middle;
+    }
+    
+    .consulta-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .consulta-table tbody tr:hover {
+        background-color: var(--bg-tertiary);
+    }
+
+    .badge-status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+        white-space: nowrap;
+    }
+    
+    .status-execucao { background: #e0f2fe; color: #0284c7; }
+    .status-concluido { background: #dceaf5; color: #006B3F; } /* Changed to match success theme */
+    .status-aguardando { background: #fef3c7; color: #d97706; }
+    .status-pendente { background: #fee2e2; color: #dc2626; }
+    .status-default { background: #f1f5f9; color: #475569; }
+
+    .filter-bar {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 24px;
+        align-items: center;
+    }
+
+    .filter-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .filter-select {
+        padding: 8px 12px;
+        border: 1px solid var(--border-light);
+        border-radius: 6px;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        font-size: 14px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <!-- Header -->
+    <div class="page-header" style="margin-bottom: 24px;">
+        <h1><i class="fas fa-search"></i> <span data-i18n="dash_processos.consulta_title">Consulta de Processos</span></h1>
+        <p class="subtitle"><span data-i18n="dash_processos.consulta_subtitle">Acompanhamento e pesquisa detalhada de processos ativos e inativos</span></p>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filter-bar skeleton">
+        <div class="filter-item">
+            <span style="font-weight: 600; color: var(--text-secondary);" data-i18n="dash_processos.filter_status">Status:</span>
+            <select class="filter-select" id="statusFilter">
+                <option value="all" data-i18n="dash_processos.all_statuses">Todos os Status</option>
+                {% for st in dados.filtros.status %}
+                <option value="{{ st }}">{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-item" style="flex: 1; justify-content: flex-end;">
+            <div style="position: relative; width: 300px;">
+                <i class="fas fa-search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary);"></i>
+                <input type="text" id="searchInput" class="filter-select" style="width: 100%; padding-left: 36px;" placeholder="Buscar número ou cliente..." data-i18n-placeholder="dash_processos.search_placeholder">
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="skeleton" id="tableContainer">
+        <table class="consulta-table" id="processosTable">
+            <thead>
+                <tr>
+                    <th data-i18n="dash_processos.col_number">Nº Processo</th>
+                    <th data-i18n="dash_processos.col_client">Cliente</th>
+                    <th data-i18n="dash_processos.col_status">Status</th>
+                    <th data-i18n="dash_processos.col_containers">Containers</th>
+                    <th data-i18n="dash_processos.col_revenue">Receita (R$)</th>
+                    <th data-i18n="dash_processos.col_schedule">Agendamento</th>
+                    <th data-i18n="dash_processos.col_delivery">Entrega Prev.</th>
+                    <th data-i18n="dash_processos.col_doc">Documento</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for proc in dados.processos %}
+                <tr>
+                    <td style="font-family: monospace; font-weight: 600; color: var(--primary-color);">
+                        {{ proc.numero }}
+                    </td>
+                    <td style="font-weight: 600; color: var(--text-primary);">
+                        {{ proc.cliente }}
+                    </td>
+                    <td>
+                        <span class="badge-status 
+                            {% if proc.status == 'Em execução' %}status-execucao
+                            {% elif proc.status == 'Concluído' %}status-concluido
+                            {% elif proc.status == 'Aguardando documentações' %}status-aguardando
+                            {% elif proc.status == 'Pendente' %}status-pendente
+                            {% else %}status-default{% endif %}">
+                            <span data-i18n="dash_processos.status_{{ proc.status | lower | replace(' ', '_') }}">{{ proc.status }}</span>
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="background: var(--bg-secondary); padding: 4px 8px; border-radius: 4px; font-weight: 600;">{{ proc.containers }}</span>
+                    </td>
+                    <td>
+                        {{ "{:,.2f}".format(proc.receita).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                    </td>
+                    <td style="color: var(--text-secondary);">
+                        {{ proc.agendamento }}
+                    </td>
+                    <td style="color: var(--text-secondary);">
+                        {{ proc.entrega_prevista }}
+                    </td>
+                    <td style="font-family: monospace;">
+                        <i class="far fa-file-alt" style="color: var(--text-tertiary); margin-right: 4px;"></i> {{ proc.documento }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+            document.querySelectorAll('.skeleton').forEach(el => el.classList.remove('skeleton'));
+        }, 400);
+
+        const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        const rows = document.querySelectorAll('#processosTable tbody tr');
+
+        function filterTable() {
+            const term = searchInput.value.toLowerCase();
+            const status = statusFilter.value;
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const rowStatus = row.querySelector('.badge-status').textContent.trim();
+                
+                const matchSearch = text.includes(term);
+                const matchStatus = status === 'all' || rowStatus === status;
+
+                if(matchSearch && matchStatus) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        if(searchInput) searchInput.addEventListener('keyup', filterTable);
+        if(statusFilter) statusFilter.addEventListener('change', filterTable);
+    });
+</script>
+{% endblock %}

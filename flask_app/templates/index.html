@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Cercargo - Login</title>
+    <title data-i18n="login.title">Portal Cercargo - Login</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lang-switcher.css') }}">
     <style>
         * {
             margin: 0;
@@ -20,6 +21,7 @@
             align-items: center;
             justify-content: center;
             padding: 16px;
+            position: relative;
         }
 
         .login-container {
@@ -299,15 +301,36 @@
     </style>
 </head>
 <body>
+    <!-- Language Switcher -->
+    <div class="lang-switcher lang-switcher--login" id="langSwitcher">
+        <button class="lang-switcher-btn" id="langToggleBtn" type="button" aria-haspopup="true" aria-expanded="false">
+            <span class="lang-selected-flag">🇧🇷</span>
+            <span class="lang-selected-text">PT</span>
+            <i class="fas fa-chevron-down lang-chevron"></i>
+        </button>
+        <div class="lang-dropdown" role="menu">
+            <button class="lang-option active" data-lang="pt-BR" role="menuitem">
+                <span class="lang-option-flag">🇧🇷</span>
+                <span class="lang-option-label" data-i18n="lang.pt">Português (BR)</span>
+                <i class="fas fa-check lang-option-check"></i>
+            </button>
+            <button class="lang-option" data-lang="en" role="menuitem">
+                <span class="lang-option-flag">🇺🇸</span>
+                <span class="lang-option-label" data-i18n="lang.en">English</span>
+                <i class="fas fa-check lang-option-check"></i>
+            </button>
+        </div>
+    </div>
+
     <div class="login-container">
         <!-- Header -->
         <div class="login-header">
             <div class="logo-icon">
                 <i class="fas fa-truck"></i>
             </div>
-            <h1>Portal Cercargo</h1>
-            <p>Acesse sua conta</p>
-            <p class="tagline">Movendo o Sul com Agilidade, Segurança e Tecnologia</p>
+            <h1 data-i18n="login.title">Portal Cercargo</h1>
+            <p data-i18n="login.subtitle">Acesse sua conta</p>
+            <p class="tagline" data-i18n="login.tagline">Movendo o Sul com Agilidade, Segurança e Tecnologia</p>
         </div>
 
         <!-- Alert Messages -->
@@ -317,23 +340,25 @@
         <form id="loginForm">
             <!-- Email -->
             <div class="form-group">
-                <label for="email">Email</label>
+                <label for="email" data-i18n="login.email_label">Email</label>
                 <input 
                     type="email" 
                     id="email" 
                     name="email" 
+                    data-i18n-placeholder="login.email_placeholder"
                     placeholder="seu.email@exemplo.com"
                 />
             </div>
 
             <!-- Password -->
             <div class="form-group">
-                <label for="password">Senha</label>
+                <label for="password" data-i18n="login.password_label">Senha</label>
                 <div class="input-icon">
                     <input 
                         type="password" 
                         id="password" 
                         name="password" 
+                        data-i18n-placeholder="login.password_placeholder"
                         placeholder="Digite sua senha"
                     />
                     <i class="fas fa-eye-slash" id="togglePassword" style="cursor: pointer;"></i>
@@ -344,29 +369,31 @@
             <div class="form-remember">
                 <div class="checkbox-wrapper">
                     <input type="checkbox" id="remember" name="remember">
-                    <label for="remember">Lembrar-me</label>
+                    <label for="remember" data-i18n="login.remember">Lembrar-me</label>
                 </div>
-                <a href="#" class="forgot-password">Esqueceu a senha?</a>
+                <a href="#" class="forgot-password" data-i18n="login.forgot">Esqueceu a senha?</a>
             </div>
 
             <!-- Login Button -->
             <button type="submit" class="btn-login">
                 <i class="fas fa-sign-in-alt"></i>
-                <span>Entrar</span>
+                <span data-i18n="login.submit">Entrar</span>
             </button>
         </form>
 
         <!-- Divider -->
         <div class="divider">
-            <span>ou</span>
+            <span data-i18n="login.divider">ou</span>
         </div>
 
         <!-- Sign Up -->
         <div class="signup-footer">
-            Não tem uma conta? <a href="#">Criar uma agora</a>
+            <span data-i18n="login.no_account">Não tem uma conta?</span> <a href="#" data-i18n="login.create_account">Criar uma agora</a>
         </div>
     </div>
 
+    <!-- Translation system -->
+    <script src="{{ url_for('static', filename='js/translations.js') }}"></script>
     <script>
         // Toggle password visibility
         const togglePassword = document.getElementById('togglePassword');
@@ -407,7 +434,7 @@
 
             // Validation
             if (!email || !password) {
-                showAlert('Por favor, preencha todos os campos.', 'error');
+                showAlert(I18n.t('login.error_empty'), 'error');
                 return;
             }
 
@@ -416,7 +443,6 @@
             button.disabled = true;
 
             try {
-                // Aqui você enviará os dados para o servidor
                 const response = await fetch('/api/login', {
                     method: 'POST',
                     headers: {
@@ -428,21 +454,50 @@
                 const data = await response.json();
 
                 if (response.ok) {
-                    showAlert('Login realizado com sucesso!', 'success');
+                    showAlert(I18n.t('login.success'), 'success');
                     setTimeout(() => {
                         window.location.href = '/dashboard';
                     }, 1500);
                 } else {
-                    showAlert(data.message || 'Erro ao fazer login.', 'error');
+                    showAlert(data.message || I18n.t('login.error_default'), 'error');
                 }
             } catch (error) {
-                showAlert('Erro de conexão. Tente novamente.', 'error');
+                showAlert(I18n.t('login.error_connection'), 'error');
                 console.error('Error:', error);
             } finally {
                 button.classList.remove('loading');
                 button.disabled = false;
             }
         });
+
+        // Language Switcher logic
+        (function() {
+            const switcher = document.getElementById('langSwitcher');
+            const toggleBtn = document.getElementById('langToggleBtn');
+            const options = switcher.querySelectorAll('.lang-option');
+
+            toggleBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const isOpen = switcher.classList.toggle('open');
+                toggleBtn.setAttribute('aria-expanded', isOpen);
+            });
+
+            options.forEach(opt => {
+                opt.addEventListener('click', function() {
+                    const lang = this.dataset.lang;
+                    I18n.setLang(lang);
+                    switcher.classList.remove('open');
+                    toggleBtn.setAttribute('aria-expanded', 'false');
+                });
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!switcher.contains(e.target)) {
+                    switcher.classList.remove('open');
+                    toggleBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        })();
     </script>
 </body>
 </html>

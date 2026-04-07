@@ -447,11 +447,11 @@
 <div class="metas-container">
     <div class="page-header">
         <div>
-            <h1><i class="fas fa-bullseye"></i> Gestão de Metas</h1>
-            <p class="subtitle">Configure as metas mensais de receita para acompanhamento</p>
+            <h1><i class="fas fa-bullseye"></i> <span data-i18n="dash_metas.title">Gestão de Metas</span></h1>
+            <p class="subtitle" data-i18n="dash_metas.subtitle">Configure as metas mensais de receita para acompanhamento</p>
         </div>
         <button class="btn-add-meta" id="btn-add-meta">
-            <i class="fas fa-plus"></i> Nova Meta
+            <i class="fas fa-plus"></i> <span data-i18n="dash_metas.new_goal">Nova Meta</span>
         </button>
     </div>
 
@@ -459,7 +459,7 @@
 
     <div class="loading-spinner" id="loading">
         <i class="fas fa-circle-notch"></i>
-        <p>Carregando metas...</p>
+        <p data-i18n="dash_metas.loading">Carregando metas...</p>
     </div>
 
     <div id="metas-list">
@@ -468,9 +468,9 @@
 
     <div class="empty-state" id="empty-state" style="display: none;">
         <i class="fas fa-chart-line"></i>
-        <p>Nenhuma meta cadastrada ainda.</p>
+        <p data-i18n="dash_metas.empty_state_title">Nenhuma meta cadastrada ainda.</p>
         <button class="btn-add-meta" onclick="document.getElementById('btn-add-meta').click()">
-            <i class="fas fa-plus"></i> Cadastrar Primeira Meta
+            <i class="fas fa-plus"></i> <span data-i18n="dash_metas.empty_state_btn">Cadastrar Primeira Meta</span>
         </button>
     </div>
 </div>
@@ -479,7 +479,7 @@
 <div class="modal-overlay" id="modal-overlay"></div>
 <div class="modal" id="modal-meta">
     <div class="modal-header">
-        <h3 id="modal-title">Nova Meta</h3>
+        <h3 id="modal-title" data-i18n="dash_metas.new_goal">Nova Meta</h3>
         <button class="modal-close" id="modal-close">
             <i class="fas fa-times"></i>
         </button>
@@ -489,18 +489,18 @@
             <input type="hidden" id="meta-id">
             <div class="form-row">
                 <div class="form-group">
-                    <label for="meta-ano">Ano *</label>
+                    <label for="meta-ano" data-i18n="dash_metas.year">Ano *</label>
                     <select id="meta-ano" required>
-                        <option value="">Selecione o ano</option>
+                        <option value="" data-i18n="dash_metas.select_year">Selecione o ano</option>
                         {% for year in range(2020, 2031) %}
                         <option value="{{ year }}" {% if year == 2025 %}selected{% endif %}>{{ year }}</option>
                         {% endfor %}
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="meta-mes">Mês *</label>
+                    <label for="meta-mes" data-i18n="dash_metas.month">Mês *</label>
                     <select id="meta-mes" required>
-                        <option value="">Selecione o mês</option>
+                        <option value="" data-i18n="dash_metas.select_month">Selecione o mês</option>
                         <option value="1">Janeiro</option>
                         <option value="2">Fevereiro</option>
                         <option value="3">Março</option>
@@ -517,14 +517,14 @@
                 </div>
             </div>
             <div class="form-group">
-                <label for="meta-valor">Valor da Meta (R$) *</label>
+                <label for="meta-valor" data-i18n="dash_metas.goal_value">Valor da Meta (R$) *</label>
                 <input type="number" id="meta-valor" placeholder="Ex: 250000" min="0" step="1000" required>
             </div>
         </div>
         <div class="modal-footer">
-            <button type="button" class="btn-secondary" id="btn-cancel">Cancelar</button>
+            <button type="button" class="btn-secondary" id="btn-cancel" data-i18n="dash_metas.cancel">Cancelar</button>
             <button type="submit" class="btn-primary" id="btn-save">
-                <i class="fas fa-check"></i> Salvar
+                <i class="fas fa-check"></i> <span data-i18n="dash_metas.save">Salvar</span>
             </button>
         </div>
     </form>

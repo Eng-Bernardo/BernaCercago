@@ -13,11 +13,11 @@
     <!-- Título e Botão de Filtro -->
     <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
-            <h1><i class="fas fa-file-invoice"></i> DRE - Demonstração do Resultado do Exercício</h1>
-            <p class="subtitle">Análise detalhada de receitas, custos e despesas do período</p>
+            <h1><i class="fas fa-file-invoice"></i> <span data-i18n="dash_dre.title">DRE - Demonstração do Resultado do Exercício</span></h1>
+            <p class="subtitle"><span data-i18n="dash_dre.subtitle">Análise detalhada de receitas, custos e despesas do período</span></p>
         </div>
         <button id="btnOpenFilters" class="btn-open-filters">
-            <i class="fas fa-filter"></i> Filtros
+            <i class="fas fa-filter"></i> <span data-i18n="dash_dre.filters">Filtros</span>
             {% if filtro_ativo %}
             <span id="filterBadge" class="filter-badge">1</span>
             {% else %}
@@ -30,30 +30,30 @@
     <div class="grid-4 mb-4">
         <!-- KPI 1: Total Faturamento -->
         <div class="kpi-card skeleton">
-            <div class="kpi-label"><i class="fas fa-arrow-up"></i> Total Faturamento</div>
+            <div class="kpi-label"><i class="fas fa-arrow-up"></i> <span data-i18n="dash_dre.total_revenue">Total Faturamento</span></div>
             <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(dre_data.total_faturamento/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Receita bruta do período</div>
+            <div class="kpi-subtitle" data-i18n="dash_dre.gross_revenue_period">Receita bruta do período</div>
         </div>
 
         <!-- KPI 2: Total Agregados -->
         <div class="kpi-card skeleton">
-            <div class="kpi-label"><i class="fas fa-box"></i> Total Agregados</div>
+            <div class="kpi-label"><i class="fas fa-box"></i> <span data-i18n="dash_dre.total_aggregated">Total Agregados</span></div>
             <div class="kpi-value text-warning">R$ {{ "{:,.0f}".format(dre_data.total_agregados/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">{{ "%.1f"|format(dre_data.perc_agregados) }}% do Faturamento</div>
+            <div class="kpi-subtitle">{{ "%.1f"|format(dre_data.perc_agregados) }}<span data-i18n="dash_dre.perc_of_revenue">% do Faturamento</span></div>
         </div>
 
         <!-- KPI 3: Desp. Funcionários -->
         <div class="kpi-card skeleton">
-            <div class="kpi-label"><i class="fas fa-users"></i> Desp. Funcionários</div>
+            <div class="kpi-label"><i class="fas fa-users"></i> <span data-i18n="dash_dre.employee_expenses">Desp. Funcionários</span></div>
             <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(dre_data.total_desp_funcionarios/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Folha de pagamento</div>
+            <div class="kpi-subtitle" data-i18n="dash_dre.payroll">Folha de pagamento</div>
         </div>
 
         <!-- KPI 4: Impostos Faturamento -->
         <div class="kpi-card skeleton">
-            <div class="kpi-label"><i class="fas fa-file-invoice-dollar"></i> Impostos s/ Faturamento</div>
+            <div class="kpi-label"><i class="fas fa-file-invoice-dollar"></i> <span data-i18n="dash_dre.revenue_taxes">Impostos s/ Faturamento</span></div>
             <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(dre_data.total_impostos_faturamento/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Tributos sobre receita</div>
+            <div class="kpi-subtitle" data-i18n="dash_dre.revenue_taxes_desc">Tributos sobre receita</div>
         </div>
     </div>
 
@@ -61,25 +61,25 @@
     <div class="grid-3 mb-4">
         <!-- KPI 5: Despesas Fixas -->
         <div class="kpi-card skeleton">
-            <div class="kpi-label"><i class="fas fa-money-bill-wave"></i> Despesas Fixas</div>
+            <div class="kpi-label"><i class="fas fa-money-bill-wave"></i> <span data-i18n="dash_dre.fixed_expenses">Despesas Fixas</span></div>
             <div class="kpi-value text-secondary">R$ {{ "{:,.0f}".format(dre_data.total_despesas_fixas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Custos recorrentes</div>
+            <div class="kpi-subtitle" data-i18n="dash_dre.recurrent_costs">Custos recorrentes</div>
         </div>
 
         <!-- KPI 6: Despesas Variáveis -->
         <div class="kpi-card skeleton">
-            <div class="kpi-label"><i class="fas fa-chart-line"></i> Despesas Variáveis</div>
+            <div class="kpi-label"><i class="fas fa-chart-line"></i> <span data-i18n="dash_dre.variable_expenses">Despesas Variáveis</span></div>
             <div class="kpi-value text-secondary">R$ {{ "{:,.0f}".format(dre_data.total_despesas_variaveis/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Custos operacionais</div>
+            <div class="kpi-subtitle" data-i18n="dash_dre.operational_costs">Custos operacionais</div>
         </div>
 
         <!-- KPI 7: Total Despesas -->
         <div class="kpi-card skeleton" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(37, 99, 235, 0.1) 100%); border: 2px solid var(--primary-color);">
-            <div class="kpi-label"><i class="fas fa-calculator"></i> Total Despesas</div>
+            <div class="kpi-label"><i class="fas fa-calculator"></i> <span data-i18n="dash_dre.total_expenses">Total Despesas</span></div>
             <div class="kpi-value" style="color: var(--primary-color);">
                 R$ {{ "{:,.0f}".format((dre_data.total_despesas_fixas + dre_data.total_despesas_variaveis)/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
             </div>
-            <div class="kpi-subtitle">Fixas + Variáveis</div>
+            <div class="kpi-subtitle" data-i18n="dash_dre.fixed_plus_variable">Fixas + Variáveis</div>
         </div>
     </div>
 
@@ -87,30 +87,30 @@
     <div class="grid-2 mb-4">
         <!-- Gráfico de Despesas por Categoria -->
         <div class="card skeleton">
-            <h2 class="card-header"><i class="fas fa-chart-bar"></i> Despesas por Categoria</h2>
+            <h2 class="card-header"><i class="fas fa-chart-bar"></i> <span data-i18n="dash_dre.expenses_by_category">Despesas por Categoria</span></h2>
             <canvas id="despesasCategoriasChart" style="max-height: 400px;"></canvas>
         </div>
 
         <!-- Gráfico de Evolução Despesas Fixas vs Variáveis -->
         <div class="card skeleton">
-            <h2 class="card-header"><i class="fas fa-chart-line"></i> Evolução: Fixas vs Variáveis</h2>
+            <h2 class="card-header"><i class="fas fa-chart-line"></i> <span data-i18n="dash_dre.evolution_fixed_vs_variable">Evolução: Fixas vs Variáveis</span></h2>
             <canvas id="despesasEvolucaoChart" style="max-height: 400px;"></canvas>
         </div>
     </div>
 
     <!-- Tabela: Margem de Contribuição por Viagem -->
     <div class="card mb-4 skeleton">
-        <h2 class="card-header"><i class="fas fa-shipping-fast"></i> Margem de Contribuição por Viagem (Top 20)</h2>
+        <h2 class="card-header"><i class="fas fa-shipping-fast"></i> <span data-i18n="dash_dre.contribution_margin_trip">Margem de Contribuição por Viagem (Top 20)</span></h2>
         <div class="table-responsive">
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th style="width: 15%;">PROCESSO</th>
-                        <th style="width: 30%;">CLIENTE</th>
-                        <th style="width: 15%; text-align: right;">RECEITA (R$)</th>
-                        <th style="width: 15%; text-align: right;">CUSTO AGREGADO (R$)</th>
-                        <th style="width: 15%; text-align: right;">MARGEM (R$)</th>
-                        <th style="width: 10%; text-align: right;">MARGEM (%)</th>
+                        <th style="width: 15%;" data-i18n="dash_dre.process">PROCESSO</th>
+                        <th style="width: 30%;" data-i18n="dash_dre.client">CLIENTE</th>
+                        <th style="width: 15%; text-align: right;" data-i18n="dash_dre.revenue_value">RECEITA (R$)</th>
+                        <th style="width: 15%; text-align: right;" data-i18n="dash_dre.aggregated_cost">CUSTO AGREGADO (R$)</th>
+                        <th style="width: 15%; text-align: right;" data-i18n="dash_dre.margin_value">MARGEM (R$)</th>
+                        <th style="width: 10%; text-align: right;" data-i18n="dash_dre.margin_perc">MARGEM (%)</th>
                     </tr>
                 </thead>
                 <tbody class="skeleton-table">
@@ -137,7 +137,7 @@
     <div id="filterOverlay" class="filter-overlay"></div>
     <div id="filterSidebar" class="filter-sidebar">
         <div class="filter-header">
-            <h2><i class="fas fa-filter"></i> Filtros Avançados</h2>
+            <h2><i class="fas fa-filter"></i> <span data-i18n="dash_dre.advanced_filters">Filtros Avançados</span></h2>
             <button id="btnCloseFilters" class="btn-close-filters">
                 <i class="fas fa-times"></i>
             </button>
@@ -148,10 +148,10 @@
                 <!-- Grupo: Período -->
                 <div class="filter-group">
                     <label class="filter-label">
-                        <i class="fas fa-calendar"></i> Período
+                        <i class="fas fa-calendar"></i> <span data-i18n="dash_fluxo.period">Período</span>
                     </label>
                     <div class="filter-field">
-                        <label class="field-label">Ano</label>
+                        <label class="field-label" data-i18n="dash_fluxo.year">Ano</label>
                         <select class="filter-select" name="ano">
                             <option value="2024" {% if request.args.get('ano', '2024') == '2024' %}selected{% endif %}>2024</option>
                             <option value="2023" {% if request.args.get('ano', '2024') == '2023' %}selected{% endif %}>2023</option>
@@ -159,37 +159,37 @@
                         </select>
                     </div>
                     <div class="filter-field">
-                        <label class="field-label">Mês Inicial</label>
+                        <label class="field-label" data-i18n="dash_fluxo.start_month">Mês Inicial</label>
                         <select class="filter-select" name="mes_inicial">
-                            <option value="1" {% if request.args.get('mes_inicial', '1') == '1' %}selected{% endif %}>Janeiro</option>
-                            <option value="2" {% if request.args.get('mes_inicial', '1') == '2' %}selected{% endif %}>Fevereiro</option>
-                            <option value="3" {% if request.args.get('mes_inicial', '1') == '3' %}selected{% endif %}>Março</option>
-                            <option value="4" {% if request.args.get('mes_inicial', '1') == '4' %}selected{% endif %}>Abril</option>
-                            <option value="5" {% if request.args.get('mes_inicial', '1') == '5' %}selected{% endif %}>Maio</option>
-                            <option value="6" {% if request.args.get('mes_inicial', '1') == '6' %}selected{% endif %}>Junho</option>
-                            <option value="7" {% if request.args.get('mes_inicial', '1') == '7' %}selected{% endif %}>Julho</option>
-                            <option value="8" {% if request.args.get('mes_inicial', '1') == '8' %}selected{% endif %}>Agosto</option>
-                            <option value="9" {% if request.args.get('mes_inicial', '1') == '9' %}selected{% endif %}>Setembro</option>
-                            <option value="10" {% if request.args.get('mes_inicial', '1') == '10' %}selected{% endif %}>Outubro</option>
-                            <option value="11" {% if request.args.get('mes_inicial', '1') == '11' %}selected{% endif %}>Novembro</option>
-                            <option value="12" {% if request.args.get('mes_inicial', '1') == '12' %}selected{% endif %}>Dezembro</option>
+                            <option value="1" {% if request.args.get('mes_inicial', '1') == '1' %}selected{% endif %} data-i18n="dash_fluxo.months.jan">Janeiro</option>
+                            <option value="2" {% if request.args.get('mes_inicial', '1') == '2' %}selected{% endif %} data-i18n="dash_fluxo.months.feb">Fevereiro</option>
+                            <option value="3" {% if request.args.get('mes_inicial', '1') == '3' %}selected{% endif %} data-i18n="dash_fluxo.months.mar">Março</option>
+                            <option value="4" {% if request.args.get('mes_inicial', '1') == '4' %}selected{% endif %} data-i18n="dash_fluxo.months.apr">Abril</option>
+                            <option value="5" {% if request.args.get('mes_inicial', '1') == '5' %}selected{% endif %} data-i18n="dash_fluxo.months.may">Maio</option>
+                            <option value="6" {% if request.args.get('mes_inicial', '1') == '6' %}selected{% endif %} data-i18n="dash_fluxo.months.jun">Junho</option>
+                            <option value="7" {% if request.args.get('mes_inicial', '1') == '7' %}selected{% endif %} data-i18n="dash_fluxo.months.jul">Julho</option>
+                            <option value="8" {% if request.args.get('mes_inicial', '1') == '8' %}selected{% endif %} data-i18n="dash_fluxo.months.aug">Agosto</option>
+                            <option value="9" {% if request.args.get('mes_inicial', '1') == '9' %}selected{% endif %} data-i18n="dash_fluxo.months.sep">Setembro</option>
+                            <option value="10" {% if request.args.get('mes_inicial', '1') == '10' %}selected{% endif %} data-i18n="dash_fluxo.months.oct">Outubro</option>
+                            <option value="11" {% if request.args.get('mes_inicial', '1') == '11' %}selected{% endif %} data-i18n="dash_fluxo.months.nov">Novembro</option>
+                            <option value="12" {% if request.args.get('mes_inicial', '1') == '12' %}selected{% endif %} data-i18n="dash_fluxo.months.dec">Dezembro</option>
                         </select>
                     </div>
                     <div class="filter-field">
-                        <label class="field-label">Mês Final</label>
+                        <label class="field-label" data-i18n="dash_fluxo.end_month">Mês Final</label>
                         <select class="filter-select" name="mes_final">
-                            <option value="1" {% if request.args.get('mes_final', '12') == '1' %}selected{% endif %}>Janeiro</option>
-                            <option value="2" {% if request.args.get('mes_final', '12') == '2' %}selected{% endif %}>Fevereiro</option>
-                            <option value="3" {% if request.args.get('mes_final', '12') == '3' %}selected{% endif %}>Março</option>
-                            <option value="4" {% if request.args.get('mes_final', '12') == '4' %}selected{% endif %}>Abril</option>
-                            <option value="5" {% if request.args.get('mes_final', '12') == '5' %}selected{% endif %}>Maio</option>
-                            <option value="6" {% if request.args.get('mes_final', '12') == '6' %}selected{% endif %}>Junho</option>
-                            <option value="7" {% if request.args.get('mes_final', '12') == '7' %}selected{% endif %}>Julho</option>
-                            <option value="8" {% if request.args.get('mes_final', '12') == '8' %}selected{% endif %}>Agosto</option>
-                            <option value="9" {% if request.args.get('mes_final', '12') == '9' %}selected{% endif %}>Setembro</option>
-                            <option value="10" {% if request.args.get('mes_final', '12') == '10' %}selected{% endif %}>Outubro</option>
-                            <option value="11" {% if request.args.get('mes_final', '12') == '11' %}selected{% endif %}>Novembro</option>
-                            <option value="12" {% if request.args.get('mes_final', '12') == '12' %}selected{% endif %}>Dezembro</option>
+                            <option value="1" {% if request.args.get('mes_final', '12') == '1' %}selected{% endif %} data-i18n="dash_fluxo.months.jan">Janeiro</option>
+                            <option value="2" {% if request.args.get('mes_final', '12') == '2' %}selected{% endif %} data-i18n="dash_fluxo.months.feb">Fevereiro</option>
+                            <option value="3" {% if request.args.get('mes_final', '12') == '3' %}selected{% endif %} data-i18n="dash_fluxo.months.mar">Março</option>
+                            <option value="4" {% if request.args.get('mes_final', '12') == '4' %}selected{% endif %} data-i18n="dash_fluxo.months.apr">Abril</option>
+                            <option value="5" {% if request.args.get('mes_final', '12') == '5' %}selected{% endif %} data-i18n="dash_fluxo.months.may">Maio</option>
+                            <option value="6" {% if request.args.get('mes_final', '12') == '6' %}selected{% endif %} data-i18n="dash_fluxo.months.jun">Junho</option>
+                            <option value="7" {% if request.args.get('mes_final', '12') == '7' %}selected{% endif %} data-i18n="dash_fluxo.months.jul">Julho</option>
+                            <option value="8" {% if request.args.get('mes_final', '12') == '8' %}selected{% endif %} data-i18n="dash_fluxo.months.aug">Agosto</option>
+                            <option value="9" {% if request.args.get('mes_final', '12') == '9' %}selected{% endif %} data-i18n="dash_fluxo.months.sep">Setembro</option>
+                            <option value="10" {% if request.args.get('mes_final', '12') == '10' %}selected{% endif %} data-i18n="dash_fluxo.months.oct">Outubro</option>
+                            <option value="11" {% if request.args.get('mes_final', '12') == '11' %}selected{% endif %} data-i18n="dash_fluxo.months.nov">Novembro</option>
+                            <option value="12" {% if request.args.get('mes_final', '12') == '12' %}selected{% endif %} data-i18n="dash_fluxo.months.dec">Dezembro</option>
                         </select>
                     </div>
                 </div>
@@ -198,10 +198,10 @@
 
         <div class="filter-actions">
             <button id="btnClearFilters" class="btn-secondary" type="button">
-                <i class="fas fa-eraser"></i> Limpar
+                <i class="fas fa-eraser"></i> <span data-i18n="dash_fluxo.clear">Limpar</span>
             </button>
             <button id="btnApplyFilters" class="btn-primary" type="button">
-                <i class="fas fa-check"></i> Aplicar Filtros
+                <i class="fas fa-check"></i> <span data-i18n="dash_dre.apply_filters">Aplicar Filtros</span>
             </button>
         </div>
     </div>

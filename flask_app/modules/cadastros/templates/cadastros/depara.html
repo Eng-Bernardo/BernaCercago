@@ -1,0 +1,237 @@
+{% extends "base_portal.html" %}
+
+{% block title %}De-Para - Portal Cercargo{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skeleton.css') }}">
+<link rel="stylesheet" href="{{ url_for('financeiro.static', filename='css/financeiro_new.css') }}">
+<style>
+    .search-bar {
+        display: flex;
+        align-items: center;
+        margin-bottom: 24px;
+        gap: 16px;
+    }
+    
+    .search-input-wrapper {
+        position: relative;
+        flex: 1;
+    }
+    
+    .search-input-wrapper i {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-tertiary);
+    }
+    
+    .search-input {
+        width: 100%;
+        padding: 12px 16px 12px 48px;
+        border: 1px solid var(--border-light);
+        border-radius: 8px;
+        background: var(--bg-primary);
+        font-size: 15px;
+        transition: all 0.2s ease;
+    }
+    
+    .search-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(0, 107, 63, 0.1);
+    }
+
+    .depara-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: var(--bg-primary);
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border-light);
+    }
+    
+    .depara-table th {
+        background: var(--bg-secondary);
+        padding: 16px;
+        text-align: left;
+        font-weight: 600;
+        color: var(--text-secondary);
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid var(--border-light);
+    }
+    
+    .depara-table td {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-light);
+        color: var(--text-primary);
+        vertical-align: middle;
+    }
+    
+    .depara-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .depara-table tbody tr {
+        transition: background-color 0.2s ease;
+    }
+
+    .depara-table tbody tr:hover {
+        background-color: var(--bg-tertiary);
+    }
+
+    .badge-tipo {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .tipo-cliente { background: #e0f2fe; color: #0284c7; }
+    .tipo-fornecedor { background: #fef3c7; color: #d97706; }
+    .tipo-centro { background: #f3e8ff; color: #9333ea; }
+    .tipo-padrao { background: #f1f5f9; color: #475569; }
+
+    .btn-new {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-new:hover {
+        background-color: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+
+    .info-alert {
+        background: #e0f2fe;
+        border-left: 4px solid #0284c7;
+        padding: 16px;
+        border-radius: 8px;
+        margin-bottom: 24px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <!-- Header -->
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
+        <div>
+            <h1><i class="fas fa-exchange-alt"></i> <span data-i18n="dash_cadastros.depara_title">De-Para (Mapeamentos)</span></h1>
+            <p class="subtitle"><span data-i18n="dash_cadastros.depara_subtitle">Padronização de nomenclaturas para os painéis gerenciais</span></p>
+        </div>
+        <button class="btn-new">
+            <i class="fas fa-plus"></i> <span data-i18n="dash_cadastros.new_mapping">Novo Mapeamento</span>
+        </button>
+    </div>
+
+    <!-- Info Alert -->
+    <div class="info-alert skeleton" id="infoAlert">
+        <i class="fas fa-info-circle" style="color: #0284c7; font-size: 20px; margin-top: 2px;"></i>
+        <div>
+            <strong><span data-i18n="dash_cadastros.obs_title">Observações do Mapeamento</span>:</strong>
+            <p style="margin: 4px 0 0 0; color: #0369a1; font-size: 14px;">{{ dados.observacoes }}</p>
+            <p style="margin: 8px 0 0 0; color: #0284c7; font-size: 13px;">
+                <i class="far fa-clock"></i> <span data-i18n="dash_cadastros.last_update">Última atualização</span>: {{ dados.atualizado_em }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Search Tool -->
+    <div class="search-bar skeleton" id="searchBar">
+        <div class="search-input-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="Buscar por tipo, nome original ou padronizado..." data-i18n-placeholder="dash_cadastros.search_placeholder">
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="skeleton" id="tableContainer">
+        <table class="depara-table" id="deparaTable">
+            <thead>
+                <tr>
+                    <th width="15%" data-i18n="dash_cadastros.col_type">Tipo</th>
+                    <th width="40%" data-i18n="dash_cadastros.col_original">Nome Original (Sistemas)</th>
+                    <th width="35%" data-i18n="dash_cadastros.col_standard">Nome Padronizado (BI)</th>
+                    <th width="10%" style="text-align: center;" data-i18n="dash_cadastros.col_actions">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in dados.mapeamentos %}
+                <tr>
+                    <td>
+                        <span class="badge-tipo 
+                            {% if item.tipo == 'Cliente' %}tipo-cliente
+                            {% elif item.tipo == 'Fornecedor' %}tipo-fornecedor
+                            {% elif item.tipo == 'Centro de Custo' %}tipo-centro
+                            {% else %}tipo-padrao{% endif %}">
+                            <span data-i18n="dash_cadastros.type_{{ item.tipo | lower | replace(' ', '_') }}">{{ item.tipo }}</span>
+                        </span>
+                    </td>
+                    <td style="font-family: monospace; color: var(--text-secondary);">
+                        {{ item.original }}
+                    </td>
+                    <td style="font-weight: 600; color: var(--text-primary);">
+                        {{ item.padronizado }}
+                        <i class="fas fa-check-circle" style="color: #10b981; margin-left: 8px; font-size: 14px;" title="Mapeado"></i>
+                    </td>
+                    <td style="text-align: center;">
+                        <button style="background: none; border: none; color: var(--text-tertiary); cursor: pointer; padding: 8px; border-radius: 4px; transition: background 0.2s;" onmouseover="this.style.background='var(--bg-secondary)'; this.style.color='var(--primary-color)';" onmouseout="this.style.background='none'; this.style.color='var(--text-tertiary)';">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Remove skeleton loader after minor delay to simulate loading process
+        setTimeout(() => {
+            document.querySelectorAll('.skeleton').forEach(el => el.classList.remove('skeleton'));
+        }, 400);
+
+        // Simple search filtering
+        const searchInput = document.getElementById('searchInput');
+        const rows = document.querySelectorAll('#deparaTable tbody tr');
+
+        if(searchInput) {
+            searchInput.addEventListener('keyup', function(e) {
+                const term = e.target.value.toLowerCase();
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    if(text.includes(term)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

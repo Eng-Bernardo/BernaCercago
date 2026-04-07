@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <!-- Design System Minimalista Cercargo -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base_portal_new.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lang-switcher.css') }}">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -17,7 +18,7 @@
             <span>Portal Cercargo</span>
         </div>
 
-        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+        <button class="menu-toggle" id="menuToggle" data-i18n-aria="nav.open_menu" aria-label="Abrir menu">
             <i class="fas fa-bars"></i>
         </button>
 
@@ -25,60 +26,81 @@
             <li class="menu-item {% if module == 'dashboard' %}active{% endif %}">
                 <a href="{{ url_for('dashboard') }}" class="menu-link {% if module == 'dashboard' %}is-active{% endif %}">
                     <i class="fas fa-home"></i>
-                    <span>Dashboard</span>
+                    <span data-i18n="nav.dashboard">Dashboard</span>
                 </a>
             </li>
 
             <li class="menu-item {% if module == 'financeiro' %}active{% endif %}">
                 <a href="#" class="menu-link menu-toggle-link">
                     <i class="fas fa-wallet"></i>
-                    <span>Financeiro</span>
+                    <span data-i18n="nav.financeiro">Financeiro</span>
                     <i class="fas fa-chevron-down"></i>
                 </a>
                 <ul class="submenu">
-                    <li><a href="{{ url_for('financeiro.dashboard') }}" class="{% if active_page == 'dashboard' and module == 'financeiro' %}is-active{% endif %}"><i class="fas fa-tachometer-alt"></i> Dashboard Executivo</a></li>
-                    <li><a href="{{ url_for('financeiro.faturamento') }}" class="{% if active_page == 'faturamento' %}is-active{% endif %}"><i class="fas fa-dollar-sign"></i> Faturamento</a></li>
-                    <li><a href="{{ url_for('financeiro.fluxo_caixa') }}" class="{% if active_page == 'fluxo_caixa' %}is-active{% endif %}"><i class="fas fa-money-bill-wave"></i> Fluxo de Caixa</a></li>
-                    <li><a href="{{ url_for('financeiro.posicao_financeira') }}" class="{% if active_page == 'posicao_financeira' %}is-active{% endif %}"><i class="fas fa-balance-scale"></i> Posição Financeira</a></li>
-                    <li><a href="{{ url_for('financeiro.dre') }}" class="{% if active_page == 'dre' %}is-active{% endif %}"><i class="fas fa-chart-waterfall"></i> DRE</a></li>
-                    <li><a href="{{ url_for('financeiro.despesas_custos') }}" class="{% if active_page == 'despesas_custos' %}is-active{% endif %}"><i class="fas fa-coins"></i> Despesas &amp; Custos</a></li>
-                    <li><a href="{{ url_for('financeiro.motoristas') }}" class="{% if active_page == 'motoristas' %}is-active{% endif %}"><i class="fas fa-truck-moving"></i> Motoristas</a></li>
-                    <li><a href="{{ url_for('financeiro.exportar_bases') }}" class="{% if active_page == 'exportar_bases' %}is-active{% endif %}"><i class="fas fa-download"></i> Exportar Bases <span style="color: #FF9800; font-size: 10px; margin-left: 6px;">🔨</span></a></li>
+                    <li><a href="{{ url_for('financeiro.dashboard') }}" class="{% if active_page == 'dashboard' and module == 'financeiro' %}is-active{% endif %}"><i class="fas fa-tachometer-alt"></i> <span data-i18n="nav.fin.dashboard">Dashboard Executivo</span></a></li>
+                    <li><a href="{{ url_for('financeiro.faturamento') }}" class="{% if active_page == 'faturamento' %}is-active{% endif %}"><i class="fas fa-dollar-sign"></i> <span data-i18n="nav.fin.faturamento">Faturamento</span></a></li>
+                    <li><a href="{{ url_for('financeiro.fluxo_caixa') }}" class="{% if active_page == 'fluxo_caixa' %}is-active{% endif %}"><i class="fas fa-money-bill-wave"></i> <span data-i18n="nav.fin.fluxo_caixa">Fluxo de Caixa</span></a></li>
+                    <li><a href="{{ url_for('financeiro.posicao_financeira') }}" class="{% if active_page == 'posicao_financeira' %}is-active{% endif %}"><i class="fas fa-balance-scale"></i> <span data-i18n="nav.fin.posicao">Posição Financeira</span></a></li>
+                    <li><a href="{{ url_for('financeiro.dre') }}" class="{% if active_page == 'dre' %}is-active{% endif %}"><i class="fas fa-chart-waterfall"></i> <span data-i18n="nav.fin.dre">DRE</span></a></li>
+                    <li><a href="{{ url_for('financeiro.despesas_custos') }}" class="{% if active_page == 'despesas_custos' %}is-active{% endif %}"><i class="fas fa-coins"></i> <span data-i18n="nav.fin.despesas">Despesas &amp; Custos</span></a></li>
+                    <li><a href="{{ url_for('financeiro.motoristas') }}" class="{% if active_page == 'motoristas' %}is-active{% endif %}"><i class="fas fa-truck-moving"></i> <span data-i18n="nav.fin.motoristas">Motoristas</span></a></li>
+                    <li><a href="{{ url_for('financeiro.exportar_bases') }}" class="{% if active_page == 'exportar_bases' %}is-active{% endif %}"><i class="fas fa-download"></i> <span data-i18n="nav.fin.exportar">Exportar Bases</span></a> <span style="color: #FF9800; font-size: 10px; margin-left: 6px;">🔨</span></li>
                 </ul>
             </li>
 
             <li class="menu-item {% if module == 'processos' %}active{% endif %}">
                 <a href="#" class="menu-link menu-toggle-link">
                     <i class="fas fa-cogs"></i>
-                    <span>Processos</span>
+                    <span data-i18n="nav.processos">Processos</span>
                     <i class="fas fa-chevron-down"></i>
                 </a>
                 <ul class="submenu">
-                    <li><a href="{{ url_for('processos.dashboard') }}" class="{% if active_page == 'dashboard' and module == 'processos' %}is-active{% endif %}"><i class="fas fa-chart-line"></i> Visão Geral</a></li>
-                    <li><a href="{{ url_for('processos.consulta') }}" class="{% if active_page == 'consulta' %}is-active{% endif %}"><i class="fas fa-search"></i> Consulta de Processos</a></li>
+                    <li><a href="{{ url_for('processos.dashboard') }}" class="{% if active_page == 'dashboard' and module == 'processos' %}is-active{% endif %}"><i class="fas fa-chart-line"></i> <span data-i18n="nav.proc.overview">Visão Geral</span></a></li>
+                    <li><a href="{{ url_for('processos.consulta') }}" class="{% if active_page == 'consulta' %}is-active{% endif %}"><i class="fas fa-search"></i> <span data-i18n="nav.proc.consulta">Consulta de Processos</span></a></li>
                 </ul>
             </li>
 
             <li class="menu-item {% if module == 'cadastros' %}active{% endif %}">
                 <a href="#" class="menu-link menu-toggle-link">
                     <i class="fas fa-database"></i>
-                    <span>Cadastros</span>
+                    <span data-i18n="nav.cadastros">Cadastros</span>
                     <i class="fas fa-chevron-down"></i>
                 </a>
                 <ul class="submenu">
-                    <li><a href="{{ url_for('cadastros.depara') }}" class="{% if active_page == 'depara' %}is-active{% endif %}"><i class="fas fa-exchange-alt"></i> De-Para</a></li>
-                    <li><a href="{{ url_for('financeiro.metas') }}" class="{% if active_page == 'metas' %}is-active{% endif %}"><i class="fas fa-target"></i> Gestão de Metas</a></li>
+                    <li><a href="{{ url_for('cadastros.depara') }}" class="{% if active_page == 'depara' %}is-active{% endif %}"><i class="fas fa-exchange-alt"></i> <span data-i18n="nav.cad.depara">De-Para</span></a></li>
+                    <li><a href="{{ url_for('financeiro.metas') }}" class="{% if active_page == 'metas' %}is-active{% endif %}"><i class="fas fa-target"></i> <span data-i18n="nav.cad.metas">Gestão de Metas</span></a></li>
                 </ul>
             </li>
         </ul>
 
         <div class="navbar-right">
+            <!-- Language Switcher in Navbar -->
+            <div class="lang-switcher lang-switcher--navbar" id="langSwitcher">
+                <button class="lang-switcher-btn" id="langToggleBtn" type="button" aria-haspopup="true" aria-expanded="false">
+                    <span class="lang-selected-flag">🇧🇷</span>
+                    <span class="lang-selected-text">PT</span>
+                    <i class="fas fa-chevron-down lang-chevron"></i>
+                </button>
+                <div class="lang-dropdown" role="menu">
+                    <button class="lang-option active" data-lang="pt-BR" role="menuitem">
+                        <span class="lang-option-flag">🇧🇷</span>
+                        <span class="lang-option-label" data-i18n="lang.pt">Português (BR)</span>
+                        <i class="fas fa-check lang-option-check"></i>
+                    </button>
+                    <button class="lang-option" data-lang="en" role="menuitem">
+                        <span class="lang-option-flag">🇺🇸</span>
+                        <span class="lang-option-label" data-i18n="lang.en">English</span>
+                        <i class="fas fa-check lang-option-check"></i>
+                    </button>
+                </div>
+            </div>
+
             <div class="user-profile">
-                <span class="user-greeting">Bem-vindo(a), Equipe Cercargo</span>
+                <span class="user-greeting" data-i18n="nav.greeting">Bem-vindo(a), Equipe Cercargo</span>
                 <div class="avatar">
                     <i class="fas fa-user"></i>
                 </div>
-                <a href="/" title="Sair" class="logout-btn">
+                <a href="/" data-i18n-title="nav.logout_title" title="Sair" class="logout-btn">
                     <i class="fas fa-sign-out-alt"></i>
                 </a>
             </div>
@@ -89,7 +111,40 @@
         {% block content %}{% endblock %}
     </main>
 
-    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+    <!-- Translation system (must load before page-specific JS) -->
+    <script src="{{ url_for('static', filename='js/translations.js') }}"></script>
+    <script>
+        // Language Switcher logic for navbar
+        (function() {
+            const switcher = document.getElementById('langSwitcher');
+            if (!switcher) return;
+            const toggleBtn = document.getElementById('langToggleBtn');
+            const options = switcher.querySelectorAll('.lang-option');
+
+            toggleBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const isOpen = switcher.classList.toggle('open');
+                toggleBtn.setAttribute('aria-expanded', isOpen);
+            });
+
+            options.forEach(opt => {
+                opt.addEventListener('click', function() {
+                    const lang = this.dataset.lang;
+                    I18n.setLang(lang);
+                    switcher.classList.remove('open');
+                    toggleBtn.setAttribute('aria-expanded', 'false');
+                });
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!switcher.contains(e.target)) {
+                    switcher.classList.remove('open');
+                    toggleBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        })();
+    </script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

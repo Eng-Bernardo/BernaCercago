@@ -1,0 +1,184 @@
+/* ═══════════════════════════════════════════════
+   Language Switcher – Portal Cercargo
+   ═══════════════════════════════════════════════ */
+
+.lang-switcher {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    z-index: 1000;
+}
+
+.lang-switcher-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 24px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    transition: all 0.25s ease;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.lang-switcher-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.4);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.lang-switcher-btn:active {
+    transform: translateY(0);
+}
+
+.lang-selected-flag {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.lang-selected-text {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.lang-chevron {
+    font-size: 10px;
+    transition: transform 0.25s ease;
+    opacity: 0.8;
+}
+
+.lang-switcher.open .lang-chevron {
+    transform: rotate(180deg);
+}
+
+/* ─── Dropdown ─── */
+.lang-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 180px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    padding: 6px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.96);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+}
+
+.lang-switcher.open .lang-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: all;
+}
+
+.lang-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: #374151;
+    transition: all 0.15s ease;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+}
+
+.lang-option:hover {
+    background: #F0FDF4;
+    color: #006B3F;
+}
+
+.lang-option.active {
+    background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+    color: #006B3F;
+    font-weight: 600;
+}
+
+.lang-option-flag {
+    font-size: 20px;
+    line-height: 1;
+}
+
+.lang-option-label {
+    flex: 1;
+}
+
+.lang-option-check {
+    font-size: 12px;
+    color: #006B3F;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.lang-option.active .lang-option-check {
+    opacity: 1;
+}
+
+/* ─── Login page variant (absolute positioned, top-right) ─── */
+.lang-switcher--login {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+}
+
+/* ─── Navbar variant ─── */
+.lang-switcher--navbar {
+    margin-left: 12px;
+}
+
+.lang-switcher--navbar .lang-switcher-btn {
+    background: rgba(0, 107, 63, 0.08);
+    border-color: rgba(0, 107, 63, 0.15);
+    color: #374151;
+}
+
+.lang-switcher--navbar .lang-switcher-btn:hover {
+    background: rgba(0, 107, 63, 0.14);
+    border-color: rgba(0, 107, 63, 0.25);
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 640px) {
+    .lang-switcher--login {
+        top: 16px;
+        right: 16px;
+    }
+
+    .lang-switcher-btn {
+        padding: 5px 10px;
+        gap: 4px;
+    }
+
+    .lang-selected-flag {
+        font-size: 16px;
+    }
+
+    .lang-selected-text {
+        font-size: 11px;
+    }
+
+    .lang-dropdown {
+        right: -8px;
+        min-width: 160px;
+    }
+}

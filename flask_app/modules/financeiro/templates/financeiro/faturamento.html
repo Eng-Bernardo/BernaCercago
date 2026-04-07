@@ -13,8 +13,8 @@
     <!-- Título -->
     <div class="page-header">
         <div>
-            <h1><i class="fas fa-chart-line"></i> Faturamento</h1>
-            <p class="subtitle">Análise de receitas, metas e performance comercial - {{ metas.ano }}</p>
+            <h1><i class="fas fa-chart-line"></i> <span data-i18n="dash_fat.title">Faturamento</span></h1>
+            <p class="subtitle"><span data-i18n="dash_fat.subtitle">Análise de receitas, metas e performance comercial</span> - {{ metas.ano }}</p>
         </div>
     </div>
 
@@ -22,7 +22,7 @@
     <div class="grid-4 mb-4">
         <!-- KPI 1: Meta Anual -->
         <div class="kpi-card skeleton" id="kpi1">
-            <div class="kpi-label"><i class="fas fa-bullseye"></i> Meta Anual {{ ano_filtro }}</div>
+            <div class="kpi-label"><i class="fas fa-bullseye"></i> <span data-i18n="dash_fat.annual_target">Meta Anual</span> {{ ano_filtro }}</div>
             <div class="kpi-value text-primary">{{ metas.percentual_atingimento }}%</div>
             <div class="kpi-subtitle">
                 R$ {{ "{:,.0f}".format(metas.realizado_anual).replace(',', 'X').replace('.', ',').replace('X', '.') }} 
@@ -52,26 +52,26 @@
                         <i class="fas fa-minus"></i> 0%
                     </span>
                 {% endif %}
-                vs {{ kpis.mes_anterior.nome }}
+                <span data-i18n="dash_fat.vs">vs</span> {{ kpis.mes_anterior.nome }}
             </div>
         </div>
 
         <!-- KPI 3: Melhor Mês do Ano -->
         <div class="kpi-card skeleton" id="kpi3">
-            <div class="kpi-label"><i class="fas fa-trophy"></i> Melhor Mês</div>
+            <div class="kpi-label"><i class="fas fa-trophy"></i> <span data-i18n="dash_fat.best_month">Melhor Mês</span></div>
             <div class="kpi-value" style="color: var(--warning-color);">{{ kpis.melhor_mes.nome }}</div>
             <div class="kpi-subtitle">
                 R$ {{ "{:,.0f}".format(kpis.melhor_mes.valor/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k 
-                ({{ "%.0f"|format(kpis.melhor_mes.atingimento) }}% da meta)
+                ({{ "%.0f"|format(kpis.melhor_mes.atingimento) }}% <span data-i18n="dash_fat.of_target">da meta</span>)
             </div>
         </div>
 
         <!-- KPI 4: Média Mensal -->
         <div class="kpi-card skeleton" id="kpi4">
-            <div class="kpi-label"><i class="fas fa-chart-bar"></i> Média Mensal</div>
+            <div class="kpi-label"><i class="fas fa-chart-bar"></i> <span data-i18n="dash_fat.monthly_avg">Média Mensal</span></div>
             <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(kpis.media_mensal/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             <div class="kpi-subtitle">
-                {{ kpis.meses_acima_meta }} de {{ kpis.total_meses_com_dados }} meses acima da meta
+                <span data-i18n="dash_fat.months_above_target_1"></span>{{ kpis.meses_acima_meta }} <span data-i18n="dash_fat.months_above_target_2">de</span> {{ kpis.total_meses_com_dados }} <span data-i18n="dash_fat.months_above_target_3">meses acima da meta</span>
             </div>
         </div>
     </div>
@@ -80,7 +80,7 @@
     <div class="grid-2 mb-4">
         <!-- Gráfico de Performance Mensal -->
         <div class="card">
-            <h2 class="card-header"><i class="fas fa-chart-bar"></i> Performance Mensal - Meta vs. Realizado</h2>
+            <h2 class="card-header"><i class="fas fa-chart-bar"></i> <span data-i18n="dash_fat.performance_monthly">Performance Mensal - Meta vs. Realizado</span></h2>
             <div class="chart-container skeleton-chart" id="chartPerformance">
                 <canvas id="performanceChart"></canvas>
             </div>
@@ -88,14 +88,14 @@
 
         <!-- Mini Tabela de Top Meses -->
         <div class="card skeleton" id="cardTopMeses">
-            <h2 class="card-header"><i class="fas fa-trophy"></i> Melhores Meses (2025)</h2>
+            <h2 class="card-header"><i class="fas fa-trophy"></i> <span data-i18n="dash_fat.top_months">Melhores Meses</span> (2025)</h2>
             <div class="table-responsive">
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Mês</th>
-                            <th style="text-align: right;">Realizado</th>
-                            <th style="text-align: center;">% Meta</th>
+                            <th data-i18n="dash_fat.month">Mês</th>
+                            <th style="text-align: right;" data-i18n="dash_fat.realized">Realizado</th>
+                            <th style="text-align: center;" data-i18n="dash_fat.percent_target">% Meta</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -121,14 +121,14 @@
     <!-- Gráficos Secundários -->
     <div class="grid-2 mb-4">
         <div class="card">
-            <h2 class="card-header"><i class="fas fa-pie-chart"></i> Composição da Receita</h2>
+            <h2 class="card-header"><i class="fas fa-pie-chart"></i> <span data-i18n="dash_fat.revenue_composition">Composição da Receita</span></h2>
             <div class="chart-container">
                 <canvas id="composicaoChart"></canvas>
             </div>
         </div>
 
         <div class="card">
-            <h2 class="card-header"><i class="fas fa-chart-area"></i> Tendência de Crescimento</h2>
+            <h2 class="card-header"><i class="fas fa-chart-area"></i> <span data-i18n="dash_fat.growth_trend">Tendência de Crescimento</span></h2>
             <div class="chart-container">
                 <canvas id="tendenciaChart"></canvas>
             </div>
@@ -137,7 +137,7 @@
 
     <!-- Novo Gráfico: Faturamento Mensal por Tipo de Serviço (Ocupa 2 colunas) -->
     <div class="card mb-4">
-        <h2 class="card-header"><i class="fas fa-chart-line"></i> Evolução Mensal por Tipo de Serviço (Top 5)</h2>
+        <h2 class="card-header"><i class="fas fa-chart-line"></i> <span data-i18n="dash_fat.monthly_evolution_services">Evolução Mensal por Tipo de Serviço (Top 5)</span></h2>
         <div class="chart-container">
             <canvas id="servicosMensalChart"></canvas>
         </div>
@@ -145,17 +145,17 @@
 
     <!-- Tabela Detalhada -->
     <div class="card mb-4">
-        <h2 class="card-header"><i class="fas fa-table"></i> Detalhamento Mensal Completo</h2>
+        <h2 class="card-header"><i class="fas fa-table"></i> <span data-i18n="dash_fat.detailed_monthly">Detalhamento Mensal Completo</span></h2>
         <div class="table-responsive">
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Mês</th>
-                        <th style="text-align: right;">Meta (R$)</th>
-                        <th style="text-align: right;">Realizado (R$)</th>
-                        <th style="text-align: right;">Diferença (R$)</th>
-                        <th style="text-align: center;">% Atingido</th>
-                        <th style="text-align: center;">Status</th>
+                        <th data-i18n="dash_fat.month">Mês</th>
+                        <th style="text-align: right;" data-i18n="dash_fat.target_amount">Meta (R$)</th>
+                        <th style="text-align: right;" data-i18n="dash_fat.realized_amount">Realizado (R$)</th>
+                        <th style="text-align: right;" data-i18n="dash_fat.difference">Diferença (R$)</th>
+                        <th style="text-align: center;" data-i18n="dash_fat.percent_achieved">% Atingido</th>
+                        <th style="text-align: center;" data-i18n="dash_fat.status">Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -178,11 +178,11 @@
                         </td>
                         <td style="text-align: center;">
                             {% if percentual >= 100 %}
-                            <span class="badge badge-success"><i class="fas fa-check-circle"></i> Meta atingida</span>
+                            <span class="badge badge-success"><i class="fas fa-check-circle"></i> <span data-i18n="dash_fat.target_met">Meta atingida</span></span>
                             {% elif percentual >= 90 %}
-                            <span class="badge badge-warning"><i class="fas fa-exclamation-circle"></i> Próximo</span>
+                            <span class="badge badge-warning"><i class="fas fa-exclamation-circle"></i> <span data-i18n="dash_fat.close">Próximo</span></span>
                             {% else %}
-                            <span class="badge badge-danger"><i class="fas fa-times-circle"></i> Abaixo</span>
+                            <span class="badge badge-danger"><i class="fas fa-times-circle"></i> <span data-i18n="dash_fat.below">Abaixo</span></span>
                             {% endif %}
                         </td>
                     </tr>
@@ -190,7 +190,7 @@
                 </tbody>
                 <tfoot>
                     <tr>
-                        <th>TOTAL</th>
+                        <th data-i18n="dash_fat.total">TOTAL</th>
                         <th style="text-align: right;">R$ {{ "{:,.0f}".format(metas.meta_anual).replace(',', 'X').replace('.', ',').replace('X', '.') }}</th>
                         <th style="text-align: right;">R$ {{ "{:,.0f}".format(metas.realizado_anual).replace(',', 'X').replace('.', ',').replace('X', '.') }}</th>
                         <th style="text-align: right; color: {% if (metas.realizado_anual - metas.meta_anual) >= 0 %}#28a745{% else %}#dc3545{% endif %};">

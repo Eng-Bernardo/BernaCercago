@@ -246,10 +246,10 @@
     <div class="page-header">
         <div>
             <h1>
-                <i class="fas fa-download"></i> Exportar Bases
-                <span class="dev-badge"><i class="fas fa-wrench"></i> Em Desenvolvimento</span>
+                <i class="fas fa-download"></i> <span data-i18n="dash_export.title">Exportar Bases</span>
+                <span class="dev-badge"><i class="fas fa-wrench"></i> <span data-i18n="dash_export.in_development">Em Desenvolvimento</span></span>
             </h1>
-            <p class="subtitle">Exporte dados financeiros em diversos formatos para análise e compartilhamento</p>
+            <p class="subtitle" data-i18n="dash_export.subtitle">Exporte dados financeiros em diversos formatos para análise e compartilhamento</p>
         </div>
     </div>
 
@@ -257,18 +257,18 @@
     <div class="dev-container">
         <div class="dev-header">
             <i class="fas fa-tools"></i>
-            <h2 class="dev-title">Esta seção está em desenvolvimento!</h2>
+            <h2 class="dev-title" data-i18n="dash_export.dev_title">Esta seção está em desenvolvimento!</h2>
         </div>
         <p class="dev-subtitle">
-            <strong>Funcionalidades planejadas:</strong>
+            <strong data-i18n="dash_export.dev_planned">Funcionalidades planejadas:</strong>
         </p>
         <ul class="dev-list">
-            <li><strong>Exportação em múltiplos formatos:</strong> Excel, CSV, PDF, JSON</li>
-            <li><strong>Seleção de períodos:</strong> Por mês, trimestre, semestre ou ano</li>
-            <li><strong>Filtros avançados:</strong> Por cliente, fornecedor, categoria, status</li>
-            <li><strong>Bases disponíveis:</strong> Contas a Receber, Contas a Pagar, DRE, Fluxo de Caixa, Faturamento, Metas</li>
-            <li><strong>Agendamento de exportações:</strong> Agende exportações automáticas</li>
-            <li><strong>Histórico de exportações:</strong> Rastreie todas as exportações realizadas</li>
+            <li><strong data-i18n="dash_export.dev_format">Exportação em múltiplos formatos:</strong> <span data-i18n="dash_export.dev_format_desc">Excel, CSV, PDF, JSON</span></li>
+            <li><strong data-i18n="dash_export.dev_period">Seleção de períodos:</strong> <span data-i18n="dash_export.dev_period_desc">Por mês, trimestre, semestre ou ano</span></li>
+            <li><strong data-i18n="dash_export.dev_filter">Filtros avançados:</strong> <span data-i18n="dash_export.dev_filter_desc">Por cliente, fornecedor, categoria, status</span></li>
+            <li><strong data-i18n="dash_export.dev_bases">Bases disponíveis:</strong> <span data-i18n="dash_export.dev_bases_desc">Contas a Receber, Contas a Pagar, DRE, Fluxo de Caixa, Faturamento, Metas</span></li>
+            <li><strong data-i18n="dash_export.dev_schedule">Agendamento de exportações:</strong> <span data-i18n="dash_export.dev_schedule_desc">Agende exportações automáticas</span></li>
+            <li><strong data-i18n="dash_export.dev_history">Histórico de exportações:</strong> <span data-i18n="dash_export.dev_history_desc">Rastreie todas as exportações realizadas</span></li>
         </ul>
     </div>
 
@@ -280,10 +280,10 @@
                 <i class="fas fa-inbox"></i>
             </div>
             <div class="export-card-title">
-                Contas a Receber
-                <span class="coming-soon-badge">Em breve</span>
+                <span data-i18n="dash_export.contas_receber">Contas a Receber</span>
+                <span class="coming-soon-badge" data-i18n="dash_export.coming_soon">Em breve</span>
             </div>
-            <p class="export-card-desc">
+            <p class="export-card-desc" data-i18n="dash_export.desc_receber">
                 Exporte dados de títulos a receber com detalhes de clientes, vencimentos e status de pagamento.
             </p>
             <div class="export-formats">
@@ -292,7 +292,7 @@
                 <span class="format-badge">PDF</span>
             </div>
             <button class="btn-export" disabled>
-                <i class="fas fa-download"></i> Exportar
+                <i class="fas fa-download"></i> <span data-i18n="dash_export.export_btn">Exportar</span>
             </button>
         </div>
 
@@ -302,10 +302,10 @@
                 <i class="fas fa-file-invoice-dollar"></i>
             </div>
             <div class="export-card-title">
-                Contas a Pagar
-                <span class="coming-soon-badge">Em breve</span>
+                <span data-i18n="dash_export.contas_pagar">Contas a Pagar</span>
+                <span class="coming-soon-badge" data-i18n="dash_export.coming_soon">Em breve</span>
             </div>
-            <p class="export-card-desc">
+            <p class="export-card-desc" data-i18n="dash_export.desc_pagar">
                 Exporte dados de contas a pagar com informações de fornecedores, vencimentos e histórico.
             </p>
             <div class="export-formats">
@@ -314,7 +314,7 @@
                 <span class="format-badge">PDF</span>
             </div>
             <button class="btn-export" disabled>
-                <i class="fas fa-download"></i> Exportar
+                <i class="fas fa-download"></i> <span data-i18n="dash_export.export_btn">Exportar</span>
             </button>
         </div>
 
@@ -324,10 +324,10 @@
                 <i class="fas fa-chart-bar"></i>
             </div>
             <div class="export-card-title">
-                Demonstrativo de Resultado (DRE)
-                <span class="coming-soon-badge">Em breve</span>
+                <span data-i18n="dash_export.dre_title">Demonstrativo de Resultado (DRE)</span>
+                <span class="coming-soon-badge" data-i18n="dash_export.coming_soon">Em breve</span>
             </div>
-            <p class="export-card-desc">
+            <p class="export-card-desc" data-i18n="dash_export.desc_dre">
                 Exporte a Demonstração de Resultado do Exercício com receitas, despesas e resultado líquido.
             </p>
             <div class="export-formats">
@@ -336,7 +336,7 @@
                 <span class="format-badge">JSON</span>
             </div>
             <button class="btn-export" disabled>
-                <i class="fas fa-download"></i> Exportar
+                <i class="fas fa-download"></i> <span data-i18n="dash_export.export_btn">Exportar</span>
             </button>
         </div>
 
@@ -346,10 +346,10 @@
                 <i class="fas fa-water"></i>
             </div>
             <div class="export-card-title">
-                Fluxo de Caixa
-                <span class="coming-soon-badge">Em breve</span>
+                <span data-i18n="dash_export.fluxo_caixa">Fluxo de Caixa</span>
+                <span class="coming-soon-badge" data-i18n="dash_export.coming_soon">Em breve</span>
             </div>
-            <p class="export-card-desc">
+            <p class="export-card-desc" data-i18n="dash_export.desc_fluxo">
                 Exporte dados de fluxo de caixa com entradas, saídas, saldos e projeções.
             </p>
             <div class="export-formats">
@@ -358,7 +358,7 @@
                 <span class="format-badge">PDF</span>
             </div>
             <button class="btn-export" disabled>
-                <i class="fas fa-download"></i> Exportar
+                <i class="fas fa-download"></i> <span data-i18n="dash_export.export_btn">Exportar</span>
             </button>
         </div>
 
@@ -368,10 +368,10 @@
                 <i class="fas fa-receipt"></i>
             </div>
             <div class="export-card-title">
-                Faturamento
-                <span class="coming-soon-badge">Em breve</span>
+                <span data-i18n="dash_export.faturamento">Faturamento</span>
+                <span class="coming-soon-badge" data-i18n="dash_export.coming_soon">Em breve</span>
             </div>
-            <p class="export-card-desc">
+            <p class="export-card-desc" data-i18n="dash_export.desc_fat">
                 Exporte dados de faturamento com análise de receitas, metas e performance comercial.
             </p>
             <div class="export-formats">
@@ -380,7 +380,7 @@
                 <span class="format-badge">PDF</span>
             </div>
             <button class="btn-export" disabled>
-                <i class="fas fa-download"></i> Exportar
+                <i class="fas fa-download"></i> <span data-i18n="dash_export.export_btn">Exportar</span>
             </button>
         </div>
 
@@ -390,10 +390,10 @@
                 <i class="fas fa-bullseye"></i>
             </div>
             <div class="export-card-title">
-                Metas
-                <span class="coming-soon-badge">Em breve</span>
+                <span data-i18n="dash_export.metas">Metas</span>
+                <span class="coming-soon-badge" data-i18n="dash_export.coming_soon">Em breve</span>
             </div>
-            <p class="export-card-desc">
+            <p class="export-card-desc" data-i18n="dash_export.desc_metas">
                 Exporte dados de metas com comparativo entre realizado e planejado.
             </p>
             <div class="export-formats">
@@ -402,7 +402,7 @@
                 <span class="format-badge">JSON</span>
             </div>
             <button class="btn-export" disabled>
-                <i class="fas fa-download"></i> Exportar
+                <i class="fas fa-download"></i> <span data-i18n="dash_export.export_btn">Exportar</span>
             </button>
         </div>
     </div>
@@ -410,46 +410,46 @@
     <!-- Timeline de Desenvolvimento -->
     <div class="timeline">
         <h3 class="timeline-title">
-            <i class="fas fa-tasks"></i> Cronograma de Desenvolvimento
+            <i class="fas fa-tasks"></i> <span data-i18n="dash_export.timeline_title">Cronograma de Desenvolvimento</span>
         </h3>
 
         <div class="timeline-item">
             <div class="timeline-marker">1</div>
             <div class="timeline-content">
-                <h4>Fase 1: Implementação de Exportação Básica</h4>
-                <p>Excel e CSV para todas as 6 bases de dados. Interface de seleção e filtros simples.</p>
+                <h4 data-i18n="dash_export.phase_1">Fase 1: Implementação de Exportação Básica</h4>
+                <p data-i18n="dash_export.phase_1_desc">Excel e CSV para todas as 6 bases de dados. Interface de seleção e filtros simples.</p>
             </div>
         </div>
 
         <div class="timeline-item">
             <div class="timeline-marker">2</div>
             <div class="timeline-content">
-                <h4>Fase 2: Exportação em PDF e JSON</h4>
-                <p>Adicionar formatos PDF com relatórios formatados e JSON para integração com outros sistemas.</p>
+                <h4 data-i18n="dash_export.phase_2">Fase 2: Exportação em PDF e JSON</h4>
+                <p data-i18n="dash_export.phase_2_desc">Adicionar formatos PDF com relatórios formatados e JSON para integração com outros sistemas.</p>
             </div>
         </div>
 
         <div class="timeline-item">
             <div class="timeline-marker">3</div>
             <div class="timeline-content">
-                <h4>Fase 3: Filtros Avançados e Período</h4>
-                <p>Seleção de períodos (mês, trimestre, semestre, ano) e filtros por cliente, fornecedor, categoria.</p>
+                <h4 data-i18n="dash_export.phase_3">Fase 3: Filtros Avançados e Período</h4>
+                <p data-i18n="dash_export.phase_3_desc">Seleção de períodos (mês, trimestre, semestre, ano) e filtros por cliente, fornecedor, categoria.</p>
             </div>
         </div>
 
         <div class="timeline-item">
             <div class="timeline-marker">4</div>
             <div class="timeline-content">
-                <h4>Fase 4: Agendamento de Exportações</h4>
-                <p>Agende exportações automáticas para serem enviadas por e-mail em dias e horários específicos.</p>
+                <h4 data-i18n="dash_export.phase_4">Fase 4: Agendamento de Exportações</h4>
+                <p data-i18n="dash_export.phase_4_desc">Agende exportações automáticas para serem enviadas por e-mail em dias e horários específicos.</p>
             </div>
         </div>
 
         <div class="timeline-item">
             <div class="timeline-marker">5</div>
             <div class="timeline-content">
-                <h4>Fase 5: Histórico e Auditoria</h4>
-                <p>Rastreie todas as exportações realizadas, quem exportou, quando e em qual formato.</p>
+                <h4 data-i18n="dash_export.phase_5">Fase 5: Histórico e Auditoria</h4>
+                <p data-i18n="dash_export.phase_5_desc">Rastreie todas as exportações realizadas, quem exportou, quando e em qual formato.</p>
             </div>
         </div>
     </div>

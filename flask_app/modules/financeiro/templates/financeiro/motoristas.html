@@ -1,4 +1,4 @@
-﻿{% extends "base_portal.html" %}
+{% extends "base_portal.html" %}
 
 {% block title %}Análise de Motoristas - Portal Cercargo{% endblock %}
 
@@ -301,11 +301,11 @@
     <!-- Título e Botão de Filtro -->
     <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
-            <h1><i class="fas fa-truck-moving"></i> Análise de Motoristas</h1>
-            <p class="subtitle">Performance operacional e rentabilidade por motorista - {{ dados.periodo }}</p>
+            <h1><i class="fas fa-truck-moving"></i> <span data-i18n="dash_motoristas.title">Análise de Motoristas</span></h1>
+            <p class="subtitle"><span data-i18n="dash_motoristas.subtitle">Performance operacional e rentabilidade por motorista - </span>{{ dados.periodo }}</p>
         </div>
         <button id="btnOpenFilters" class="btn-open-filters">
-            <i class="fas fa-filter"></i> Filtros
+            <i class="fas fa-filter"></i> <span data-i18n="dash_dre.filters">Filtros</span>
             <span id="filterBadge" class="filter-badge" style="display: none;">0</span>
         </button>
     </div>
@@ -313,54 +313,54 @@
     <!-- KPIs Principais -->
     <div class="grid-4 mb-4">
         <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-route"></i> Total de Viagens</div>
+            <div class="kpi-label"><i class="fas fa-route"></i> <span data-i18n="dash_motoristas.total_trips">Total de Viagens</span></div>
             <div class="kpi-value text-info">{{ dados.total_viagens }}</div>
-            <div class="kpi-subtitle">Fretes realizados</div>
+            <div class="kpi-subtitle" data-i18n="dash_motoristas.freights_done">Fretes realizados</div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-dollar-sign"></i> Faturamento Total</div>
+            <div class="kpi-label"><i class="fas fa-dollar-sign"></i> <span data-i18n="dash_motoristas.total_revenue">Faturamento Total</span></div>
             <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(dados.total_faturado/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Receita consolidada no período</div>
+            <div class="kpi-subtitle" data-i18n="dash_motoristas.revenue_desc">Receita consolidada no período</div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-money-bill-wave"></i> Custo Total (Agregados)</div>
+            <div class="kpi-label"><i class="fas fa-money-bill-wave"></i> <span data-i18n="dash_motoristas.total_cost_agregados">Custo Total (Agregados)</span></div>
             <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(dados.total_custo_agregados/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Pagamentos realizados aos agregados</div>
+            <div class="kpi-subtitle" data-i18n="dash_motoristas.cost_desc">Pagamentos realizados aos agregados</div>
         </div>
         <div class="kpi-card" style="background: linear-gradient(135deg, rgba(0, 107, 63, 0.08) 0%, rgba(0, 148, 95, 0.18) 100%); border: 2px solid #00945F;">
-            <div class="kpi-label"><i class="fas fa-hand-holding-usd"></i> Margem Bruta</div>
+            <div class="kpi-label"><i class="fas fa-hand-holding-usd"></i> <span data-i18n="dash_motoristas.gross_margin">Margem Bruta</span></div>
             <div class="kpi-value" style="color: #006B3F;">R$ {{ "{:,.0f}".format(dados.margem_total/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Receita - custo agregado</div>
+            <div class="kpi-subtitle" data-i18n="dash_motoristas.margin_desc">Receita - custo agregado</div>
         </div>
     </div>
 
     <div class="grid-3 mb-4">
         <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-chart-line"></i> Margem Média</div>
+            <div class="kpi-label"><i class="fas fa-chart-line"></i> <span data-i18n="dash_motoristas.avg_margin">Margem Média</span></div>
             <div class="kpi-value text-primary">{{ "{:.1f}".format(dados.margem_media_percentual) }}%</div>
-            <div class="kpi-subtitle">Entre motoristas agregados</div>
+            <div class="kpi-subtitle" data-i18n="dash_motoristas.avg_margin_desc">Entre motoristas agregados</div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-ticket-alt"></i> Ticket Médio</div>
+            <div class="kpi-label"><i class="fas fa-ticket-alt"></i> <span data-i18n="dash_motoristas.avg_ticket">Ticket Médio</span></div>
             <div class="kpi-value text-info">R$ {{ "{:,.2f}".format(dados.ticket_medio_global).replace(',', 'X').replace('.', ',').replace('X', '.') }}</div>
-            <div class="kpi-subtitle">Receita média por viagem</div>
+            <div class="kpi-subtitle" data-i18n="dash_motoristas.avg_ticket_desc">Receita média por viagem</div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-label"><i class="fas fa-truck-loading"></i> Custo Médio Viagem</div>
+            <div class="kpi-label"><i class="fas fa-truck-loading"></i> <span data-i18n="dash_motoristas.avg_cost">Custo Médio Viagem</span></div>
             <div class="kpi-value text-danger">
                 {% if dados.custo_medio_viagem is not none %}
                 R$ {{ "{:,.2f}".format(dados.custo_medio_viagem).replace(',', 'X').replace('.', ',').replace('X', '.') }}
                 {% else %}
-                N/A
+                <span data-i18n="dash_motoristas.na">N/A</span>
                 {% endif %}
             </div>
-            <div class="kpi-subtitle">Somente agregados com custo registrado</div>
+            <div class="kpi-subtitle" data-i18n="dash_motoristas.avg_cost_desc">Somente agregados com custo registrado</div>
         </div>
     </div>
 
     <!-- Evolução Mensal (Largura Completa) - Altura aumentada em 25% -->
     <div class="card mb-4">
-        <h2 class="card-header"><i class="fas fa-chart-line"></i> Evolução Mensal da Frota</h2>
+        <h2 class="card-header"><i class="fas fa-chart-line"></i> <span data-i18n="dash_motoristas.fleet_evolution">Evolução Mensal da Frota</span></h2>
         <div style="padding: 20px; height: 440px;">
             <canvas id="evolucaoChart"></canvas>
         </div>
@@ -370,7 +370,7 @@
     <div class="grid-3 mb-4">
         <!-- Top 10 Faturamento -->
         <div class="card">
-            <h2 class="card-header"><i class="fas fa-chart-bar"></i> Top 10 Faturamento</h2>
+            <h2 class="card-header"><i class="fas fa-chart-bar"></i> <span data-i18n="dash_motoristas.top_10_revenue">Top 10 Faturamento</span></h2>
             <div style="padding: 15px; height: 440px;">
                 <canvas id="faturamentoChart"></canvas>
             </div>
@@ -379,16 +379,16 @@
         <!-- Margem por Motorista -->
         <div class="card">
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid var(--border-color);">
-                <h2 class="card-header" style="margin: 0;"><i class="fas fa-percent"></i> Margem por Motorista</h2>
+                <h2 class="card-header" style="margin: 0;"><i class="fas fa-percent"></i> <span data-i18n="dash_motoristas.margin_by_driver">Margem por Motorista</span></h2>
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 0.85rem; color: var(--text-secondary);">Positivos</span>
+                    <span style="font-size: 0.85rem; color: var(--text-secondary);" data-i18n="dash_motoristas.positives">Positivos</span>
                     <label style="position: relative; display: inline-block; width: 50px; height: 24px;">
                         <input type="checkbox" id="toggleMargemNegativa" style="opacity: 0; width: 0; height: 0;">
                         <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--gray-300); border-radius: 24px; transition: 0.3s; display: flex; align-items: center;">
                             <span style="content: ''; position: absolute; height: 20px; width: 20px; left: 2px; bottom: 2px; background-color: white; border-radius: 50%; transition: 0.3s;"></span>
                         </span>
                     </label>
-                    <span style="font-size: 0.85rem; color: var(--text-secondary);">Negativos</span>
+                    <span style="font-size: 0.85rem; color: var(--text-secondary);" data-i18n="dash_motoristas.negatives">Negativos</span>
                 </div>
             </div>
             <div style="padding: 15px; height: 440px;">
@@ -398,7 +398,7 @@
 
         <!-- Top 5 Rotas - Agora horizontal -->
         <div class="card">
-            <h2 class="card-header"><i class="fas fa-route"></i> Top 5 Rotas Mais Rentáveis</h2>
+            <h2 class="card-header"><i class="fas fa-route"></i> <span data-i18n="dash_motoristas.top_5_routes">Top 5 Rotas Mais Rentáveis</span></h2>
             <div style="padding: 15px; height: 440px;">
                 <canvas id="rotasChart"></canvas>
             </div>
@@ -409,7 +409,7 @@
     <div class="grid-2 mb-4">
         <!-- Distribuição Agregados vs Frota -->
         <div class="card">
-            <h2 class="card-header"><i class="fas fa-chart-pie"></i> Distribuição: Agregados vs Frota Própria</h2>
+            <h2 class="card-header"><i class="fas fa-chart-pie"></i> <span data-i18n="dash_motoristas.distribution">Distribuição: Agregados vs Frota Própria</span></h2>
             <div style="padding: 20px;">
                 <canvas id="distribuicaoChart" style="max-height: 300px;"></canvas>
             </div>
@@ -417,16 +417,16 @@
 
         <!-- Ticket Médio por Tipo - Tabela -->
         <div class="card">
-            <h2 class="card-header"><i class="fas fa-ticket-alt"></i> Ticket Médio por Tipo de Motorista</h2>
+            <h2 class="card-header"><i class="fas fa-ticket-alt"></i> <span data-i18n="dash_motoristas.ticket_by_type">Ticket Médio por Tipo de Motorista</span></h2>
             <div style="padding: 20px;">
                 <table class="ticket-medio-table" id="ticketMedioTable">
                     <thead>
                         <tr>
                             <th style="width: 50px;"></th>
-                            <th>Tipo de Motorista</th>
-                            <th style="text-align: right;">Quantidade</th>
-                            <th style="text-align: right;">Ticket Médio</th>
-                            <th style="text-align: right;">Total Faturado</th>
+                            <th data-i18n="dash_motoristas.driver_type">Tipo de Motorista</th>
+                            <th style="text-align: right;" data-i18n="dash_motoristas.quantity">Quantidade</th>
+                            <th style="text-align: right;" data-i18n="dash_motoristas.avg_ticket">Ticket Médio</th>
+                            <th style="text-align: right;" data-i18n="dash_motoristas.total_invoiced">Total Faturado</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -439,19 +439,19 @@
 
     <!-- Ranking de Motoristas (Movido para o Final) -->
     <div class="card mb-4">
-        <h2 class="card-header"><i class="fas fa-ranking-star"></i> Ranking Completo de Motoristas</h2>
+        <h2 class="card-header"><i class="fas fa-ranking-star"></i> <span data-i18n="dash_motoristas.ranking_title">Ranking Completo de Motoristas</span></h2>
         <div style="padding: 15px; max-height: 600px; overflow-y: auto;">
             <div class="table-responsive">
                 <table class="data-table ranking-table">
                     <thead>
                         <tr>
                             <th style="width: 60px;">#</th>
-                            <th>Motorista</th>
-                            <th style="text-align: right;">Qtd. Viagens</th>
-                            <th style="text-align: right;">Total Faturado (R$)</th>
-                            <th style="text-align: right;">Custo Total (R$)</th>
-                            <th style="text-align: right;">Margem (R$)</th>
-                            <th style="text-align: right;">Margem (%)</th>
+                            <th data-i18n="dash_motoristas.driver">Motorista</th>
+                            <th style="text-align: right;" data-i18n="dash_motoristas.qty_trips">Qtd. Viagens</th>
+                            <th style="text-align: right;" data-i18n="dash_motoristas.table_total_revenue">Total Faturado (R$)</th>
+                            <th style="text-align: right;" data-i18n="dash_motoristas.table_total_cost">Custo Total (R$)</th>
+                            <th style="text-align: right;" data-i18n="dash_motoristas.table_margin_r">Margem (R$)</th>
+                            <th style="text-align: right;" data-i18n="dash_motoristas.table_margin_perc">Margem (%)</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -470,7 +470,7 @@
                                             <span class="badge-motorista {% if motorista.tipo == 'Agregado' %}agregado{% else %}frota{% endif %}">
                                                 {{ motorista.tipo }}
                                             </span>
-                                            <span><i class="fas fa-ticket-alt"></i> R$ {{ "{:,.2f}".format(motorista.ticket_medio).replace(',', 'X').replace('.', ',').replace('X', '.') }}/viagem</span>
+                                            <span><i class="fas fa-ticket-alt"></i> R$ {{ "{:,.2f}".format(motorista.ticket_medio).replace(',', 'X').replace('.', ',').replace('X', '.') }}<span data-i18n="dash_motoristas.per_trip">/viagem</span></span>
                                         </span>
                                     </div>
                                 </td>
@@ -494,7 +494,7 @@
                                     {% if motorista.margem_percentual is not none %}
                                         {{ "{:.1f}".format(motorista.margem_percentual) }}%
                                     {% else %}
-                                        <span class="badge-na">N/A</span>
+                                        <span class="badge-na" data-i18n="dash_motoristas.na">N/A</span>
                                     {% endif %}
                                 </td>
                             </tr>
@@ -504,10 +504,10 @@
                                     <div style="padding: 16px 20px; border-left: 4px solid var(--primary-color); border-radius: 6px; background: white;">
                                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                                             <div style="font-weight: 600; color: var(--text-primary);">
-                                                <i class="fas fa-list-ul"></i> Viagens de {{ motorista.nome }}
+                                                <i class="fas fa-list-ul"></i> <span data-i18n="dash_motoristas.trips_of">Viagens de </span> {{ motorista.nome }}
                                             </div>
                                             {% if not motorista.tem_margem %}
-                                            <span style="font-size: 0.8rem; color: var(--text-secondary);">
+                                            <span style="font-size: 0.8rem; color: var(--text-secondary);" data-i18n="dash_motoristas.no_cost_margin">
                                                 Custo e margem indisponíveis para frota própria (dados centralizados em DRE).
                                             </span>
                                             {% endif %}
@@ -517,14 +517,14 @@
                                             <table class="data-table" style="font-size: 0.85rem;">
                                                 <thead>
                                                     <tr>
-                                                        <th style="width: 140px;">Nº Processo</th>
-                                                        <th style="width: 110px;">Data</th>
-                                                        <th>Cliente</th>
-                                                        <th>Origem</th>
-                                                        <th>Destino</th>
-                                                        <th style="text-align: right;">Receita (R$)</th>
-                                                        <th style="text-align: right;">Custo (R$)</th>
-                                                        <th style="text-align: right;">Margem (R$)</th>
+                                                        <th style="width: 140px;" data-i18n="dash_motoristas.process_no">Nº Processo</th>
+                                                        <th style="width: 110px;" data-i18n="dash_motoristas.date">Data</th>
+                                                        <th data-i18n="dash_motoristas.customer">Cliente</th>
+                                                        <th data-i18n="dash_motoristas.origin">Origem</th>
+                                                        <th data-i18n="dash_motoristas.destination">Destino</th>
+                                                        <th style="text-align: right;" data-i18n="dash_motoristas.revenue_rs">Receita (R$)</th>
+                                                        <th style="text-align: right;" data-i18n="dash_motoristas.cost_rs">Custo (R$)</th>
+                                                        <th style="text-align: right;" data-i18n="dash_motoristas.margin_rs">Margem (R$)</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -542,14 +542,14 @@
                                                             {% if viagem.custo is not none %}
                                                                 R$ {{ "{:,.2f}".format(viagem.custo).replace(',', 'X').replace('.', ',').replace('X', '.') }}
                                                             {% else %}
-                                                                <span class="badge-na">N/A</span>
+                                                                <span class="badge-na" data-i18n="dash_motoristas.na">N/A</span>
                                                             {% endif %}
                                                         </td>
                                                         <td style="text-align: right;">
                                                             {% if viagem.margem is not none %}
                                                                 <span style="color: #006B3F; font-weight: 600;">R$ {{ "{:,.2f}".format(viagem.margem).replace(',', 'X').replace('.', ',').replace('X', '.') }}</span>
                                                             {% else %}
-                                                                <span class="badge-na">N/A</span>
+                                                                <span class="badge-na" data-i18n="dash_motoristas.na">N/A</span>
                                                             {% endif %}
                                                         </td>
                                                     </tr>
@@ -557,7 +557,7 @@
                                                 </tbody>
                                             </table>
                                             {% else %}
-                                            <div style="padding: 12px 0; color: var(--text-secondary); font-size: 0.9rem;">
+                                            <div style="padding: 12px 0; color: var(--text-secondary); font-size: 0.9rem;" data-i18n="dash_motoristas.no_trips_found">
                                                 Nenhuma viagem encontrada para o período selecionado.
                                             </div>
                                             {% endif %}
@@ -568,7 +568,7 @@
                             {% endfor %}
                             {% else %}
                             <tr>
-                                <td colspan="7" style="text-align: center; padding: 32px; color: var(--text-secondary);">
+                                <td colspan="7" style="text-align: center; padding: 32px; color: var(--text-secondary);" data-i18n="dash_motoristas.no_drivers_found">
                                     Nenhum motorista com dados para o período selecionado.
                                 </td>
                             </tr>
@@ -585,7 +585,7 @@
     <div id="filterSidebar" class="filter-sidebar">
         <div class="filter-sidebar-header">
             <h3 class="filter-sidebar-title">
-                <i class="fas fa-filter"></i> Filtros Avançados
+                <i class="fas fa-filter"></i> <span data-i18n="dash_dre.advanced_filters">Filtros Avançados</span>
             </h3>
             <button id="btnCloseFilters" class="filter-sidebar-close">
                 <i class="fas fa-times"></i>
@@ -597,10 +597,10 @@
                 <!-- Grupo: Período -->
                 <div class="filter-group">
                     <h4 class="filter-group-title">
-                        <i class="fas fa-calendar-alt"></i> Período
+                        <i class="fas fa-calendar-alt"></i> <span data-i18n="dash_fluxo.period">Período</span>
                     </h4>
                     <div class="filter-field">
-                        <label class="filter-label">Ano</label>
+                        <label class="filter-label" data-i18n="dash_fluxo.year">Ano</label>
                         <select class="filter-select" name="ano" id="filtroAno">
                             {% for ano in anos_disponiveis %}
                             <option value="{{ ano }}" {% if ano == ano_filtro %}selected{% endif %}>{{ ano }}</option>
@@ -608,18 +608,18 @@
                         </select>
                     </div>
                     <div class="filter-field">
-                        <label class="filter-label">Mês Inicial</label>
+                        <label class="filter-label" data-i18n="dash_fluxo.start_month">Mês Inicial</label>
                         <select class="filter-select" name="mes_inicial" id="filtroMesInicial">
-                            <option value="">Todos os meses</option>
+                            <option value="" data-i18n="dash_despesas.all_months">Todos os meses</option>
                             {% for mes in range(1, 13) %}
                             <option value="{{ mes }}" {% if mes_inicial_filtro and mes == mes_inicial_filtro %}selected{% endif %}>{{ meses_pt[mes] }}</option>
                             {% endfor %}
                         </select>
                     </div>
                     <div class="filter-field">
-                        <label class="filter-label">Mês Final</label>
+                        <label class="filter-label" data-i18n="dash_fluxo.end_month">Mês Final</label>
                         <select class="filter-select" name="mes_final" id="filtroMesFinal">
-                            <option value="">Todos os meses</option>
+                            <option value="" data-i18n="dash_despesas.all_months">Todos os meses</option>
                             {% for mes in range(1, 13) %}
                             <option value="{{ mes }}" {% if mes_final_filtro and mes == mes_final_filtro %}selected{% endif %}>{{ meses_pt[mes] }}</option>
                             {% endfor %}
@@ -632,10 +632,10 @@
                 <!-- Grupo: Motoristas -->
                 <div class="filter-group">
                     <h4 class="filter-group-title">
-                        <i class="fas fa-user"></i> Motoristas
+                        <i class="fas fa-user"></i> <span data-i18n="dash_motoristas.drivers_filter">Motoristas</span>
                     </h4>
                     <div class="filter-field">
-                        <label class="filter-label">Pesquisar Motoristas</label>
+                        <label class="filter-label" data-i18n="dash_motoristas.search_drivers">Pesquisar Motoristas</label>
                         <div class="motorista-search-wrapper">
                             <input 
                                 type="text" 
@@ -647,10 +647,10 @@
                             <div id="motoristaDropdown" class="motorista-dropdown" style="display: none;">
                                 <div class="motorista-dropdown-header">
                                     <button type="button" class="motorista-select-all" id="selectAllMotoristas">
-                                        <i class="fas fa-check-double"></i> Selecionar Todos
+                                        <i class="fas fa-check-double"></i> <span data-i18n="dash_motoristas.select_all">Selecionar Todos</span>
                                     </button>
                                     <button type="button" class="motorista-clear-all" id="clearAllMotoristas">
-                                        <i class="fas fa-times"></i> Limpar
+                                        <i class="fas fa-times"></i> <span data-i18n="dash_motoristas.clear">Limpar</span>
                                     </button>
                                 </div>
                                 <div class="motorista-dropdown-list" id="motoristaList">
@@ -684,16 +684,16 @@
                 <!-- Grupo: Tipo de Motorista -->
                 <div class="filter-group">
                     <h4 class="filter-group-title">
-                        <i class="fas fa-user-tag"></i> Tipo de Motorista
+                        <i class="fas fa-user-tag"></i> <span data-i18n="dash_motoristas.driver_type">Tipo de Motorista</span>
                     </h4>
                     <div class="filter-checkbox-group">
                         <label class="filter-checkbox">
                             <input type="checkbox" name="tipo" value="agregado" checked>
-                            <span>Agregados</span>
+                            <span data-i18n="dash_motoristas.agregados">Agregados</span>
                         </label>
                         <label class="filter-checkbox">
                             <input type="checkbox" name="tipo" value="frota" checked>
-                            <span>Frota Própria</span>
+                            <span data-i18n="dash_motoristas.own_fleet">Frota Própria</span>
                         </label>
                     </div>
                 </div>
@@ -703,20 +703,20 @@
                 <!-- Grupo: Visualização -->
                 <div class="filter-group">
                     <h4 class="filter-group-title">
-                        <i class="fas fa-eye"></i> Visualização
+                        <i class="fas fa-eye"></i> <span data-i18n="dash_motoristas.view">Visualização</span>
                     </h4>
                     <div class="filter-radio-group">
                         <label class="filter-radio">
                             <input type="radio" name="exibir" value="todos" checked>
-                            <span>Todos os Motoristas</span>
+                            <span data-i18n="dash_motoristas.all_drivers">Todos os Motoristas</span>
                         </label>
                         <label class="filter-radio">
                             <input type="radio" name="exibir" value="top10">
-                            <span>Top 10</span>
+                            <span data-i18n="dash_motoristas.top_10">Top 10</span>
                         </label>
                         <label class="filter-radio">
                             <input type="radio" name="exibir" value="top20">
-                            <span>Top 20</span>
+                            <span data-i18n="dash_motoristas.top_20">Top 20</span>
                         </label>
                     </div>
                 </div>
@@ -726,10 +726,10 @@
         <div class="filter-sidebar-footer">
             <div class="filter-actions">
                 <button id="btnClearFilters" class="btn btn-secondary">
-                    <i class="fas fa-eraser"></i> Limpar
+                    <i class="fas fa-eraser"></i> <span data-i18n="dash_motoristas.clear">Limpar</span>
                 </button>
                 <button id="btnApplyFilters" class="btn btn-primary">
-                    <i class="fas fa-check"></i> Aplicar Filtros
+                    <i class="fas fa-check"></i> <span data-i18n="dash_dre.apply_filters">Aplicar Filtros</span>
                 </button>
             </div>
         </div>
@@ -1309,11 +1309,11 @@
                     </div>
                 </td>
                 <td>
-                    <div class="ticket-medio-tipo">Agregados</div>
-                    <div style="font-size: 0.85rem; color: var(--text-secondary);">Motoristas com margem registrada</div>
+                    <div class="ticket-medio-tipo" data-i18n="dash_motoristas.agregados">Agregados</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);" data-i18n="dash_motoristas.avg_margin_desc">Motoristas com margem registrada</div>
                 </td>
                 <td style="text-align: right;">
-                    <strong>${agregados.length}</strong> motoristas
+                    <strong>${agregados.length}</strong> <span data-i18n="dash_motoristas.drivers_filter">motoristas</span>
                 </td>
                 <td style="text-align: right;">
                     <div class="ticket-medio-valor">R$ ${ticketAgregados.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
@@ -1329,11 +1329,11 @@
                     </div>
                 </td>
                 <td>
-                    <div class="ticket-medio-tipo">Frota Própria</div>
-                    <div style="font-size: 0.85rem; color: var(--text-secondary);">Veículos da empresa</div>
+                    <div class="ticket-medio-tipo" data-i18n="dash_motoristas.own_fleet">Frota Própria</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);" data-i18n="dash_motoristas.own_fleet_desc">Veículos da empresa</div>
                 </td>
                 <td style="text-align: right;">
-                    <strong>${frotaPropria.length}</strong> motoristas
+                    <strong>${frotaPropria.length}</strong> <span data-i18n="dash_motoristas.drivers_filter">motoristas</span>
                 </td>
                 <td style="text-align: right;">
                     <div class="ticket-medio-valor">R$ ${ticketFrota.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>

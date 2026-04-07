@@ -13,17 +13,17 @@
     <!-- Título e Botões de Controle -->
     <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
-            <h1><i class="fas fa-coins"></i> Despesas & Custos</h1>
-            <p class="subtitle">Análise consolidada do período {{ analytics.periodo_label }}</p>
+            <h1><i class="fas fa-coins"></i> <span data-i18n="dash_despesas.title">Despesas & Custos</span></h1>
+            <p class="subtitle"><span data-i18n="dash_despesas.subtitle">Análise consolidada do período</span> {{ analytics.periodo_label }}</p>
         </div>
         <div style="display: flex; gap: 0.75rem; align-items: center;">
             {% if filtro_ativo %}
-            <button id="btnResetFilters" class="btn-reset-filters" title="Limpar filtros e voltar ao padrão">
-                <i class="fas fa-redo"></i> Resetar
+            <button id="btnResetFilters" class="btn-reset-filters" title="Limpar filtros e voltar ao padrão" data-i18n="dash_despesas.reset_filters_title">
+                <i class="fas fa-redo"></i> <span data-i18n="dash_despesas.reset_filters">Resetar</span>
             </button>
             {% endif %}
             <button id="btnOpenFilters" class="btn-open-filters">
-                <i class="fas fa-filter"></i> Filtros
+                <i class="fas fa-filter"></i> <span data-i18n="dash_dre.filters">Filtros</span>
                 {% if filtro_ativo %}
                 <span id="filterBadge" class="filter-badge">{{ qtd_filtros }}</span>
                 {% else %}
@@ -37,32 +37,32 @@
     <div class="grid-4 mb-4">
         <!-- KPI 1: Custos Operacionais -->
         <div class="kpi-card skeleton">
-            <div class="kpi-label"><i class="fas fa-box"></i> Custos Operacionais</div>
+            <div class="kpi-label"><i class="fas fa-box"></i> <span data-i18n="dash_despesas.operational_costs">Custos Operacionais</span></div>
             <div class="kpi-value text-warning">R$ {{ "{:,.0f}".format(analytics.custos_operacionais/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">{{ "%.1f"|format(analytics.resumo_tipos.custos.percentual) }}% do Total</div>
+            <div class="kpi-subtitle">{{ "%.1f"|format(analytics.resumo_tipos.custos.percentual) }}<span data-i18n="dash_despesas.perc_of_total">% do Total</span></div>
         </div>
 
         <!-- KPI 2: Despesas Operacionais -->
         <div class="kpi-card skeleton">
-            <div class="kpi-label"><i class="fas fa-money-bill-wave"></i> Despesas Operacionais</div>
+            <div class="kpi-label"><i class="fas fa-money-bill-wave"></i> <span data-i18n="dash_despesas.operational_expenses">Despesas Operacionais</span></div>
             <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(analytics.despesas_operacionais/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">{{ "%.1f"|format(analytics.resumo_tipos.despesas.percentual) }}% do Total</div>
+            <div class="kpi-subtitle">{{ "%.1f"|format(analytics.resumo_tipos.despesas.percentual) }}<span data-i18n="dash_despesas.perc_of_total">% do Total</span></div>
         </div>
 
         <!-- KPI 3: Total de Gastos -->
         <div class="kpi-card skeleton">
-            <div class="kpi-label"><i class="fas fa-calculator"></i> Total de Gastos</div>
+            <div class="kpi-label"><i class="fas fa-calculator"></i> <span data-i18n="dash_despesas.total_spend">Total de Gastos</span></div>
             <div class="kpi-value" style="color: #6c757d;">R$ {{ "{:,.0f}".format(analytics.total_gastos/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Custos + Despesas</div>
+            <div class="kpi-subtitle" data-i18n="dash_despesas.costs_plus_expenses">Custos + Despesas</div>
         </div>
 
         <!-- KPI 4: Percentual sobre Receita -->
         <div class="kpi-card skeleton" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(37, 99, 235, 0.1) 100%); border: 2px solid var(--primary-color);">
-            <div class="kpi-label"><i class="fas fa-percentage"></i> % sobre Receita</div>
+            <div class="kpi-label"><i class="fas fa-percentage"></i> <span data-i18n="dash_despesas.perc_over_revenue">% sobre Receita</span></div>
             <div class="kpi-value" style="color: {% if analytics.perc_sobre_receita < 70 %}var(--success-color){% elif analytics.perc_sobre_receita < 80 %}var(--warning-color){% else %}var(--danger-color){% endif %};">
                 {{ "%.1f"|format(analytics.perc_sobre_receita) }}%
             </div>
-            <div class="kpi-subtitle">Margem: {{ "%.1f"|format(analytics.margem_percentual) }}%</div>
+            <div class="kpi-subtitle"><span data-i18n="dash_despesas.margin_perc">Margem:</span> {{ "%.1f"|format(analytics.margem_percentual) }}%</div>
         </div>
     </div>
 
@@ -70,23 +70,23 @@
     <div class="grid-2 mb-4">
         <!-- Gastos Fixos -->
         <div class="kpi-card skeleton">
-            <div class="kpi-label"><i class="fas fa-lock"></i> Gastos Fixos</div>
+            <div class="kpi-label"><i class="fas fa-lock"></i> <span data-i18n="dash_despesas.fixed_spend">Gastos Fixos</span></div>
             <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(analytics.natureza_resumo.fixos.valor/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">{{ "%.1f"|format(analytics.natureza_resumo.fixos.percentual) }}% do Total</div>
+            <div class="kpi-subtitle">{{ "%.1f"|format(analytics.natureza_resumo.fixos.percentual) }}<span data-i18n="dash_despesas.perc_of_total">% do Total</span></div>
         </div>
 
         <!-- Gastos Variáveis -->
         <div class="kpi-card skeleton">
-            <div class="kpi-label"><i class="fas fa-chart-line"></i> Gastos Variáveis</div>
+            <div class="kpi-label"><i class="fas fa-chart-line"></i> <span data-i18n="dash_despesas.variable_spend">Gastos Variáveis</span></div>
             <div class="kpi-value text-secondary">R$ {{ "{:,.0f}".format(analytics.natureza_resumo.variaveis.valor/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">{{ "%.1f"|format(analytics.natureza_resumo.variaveis.percentual) }}% do Total</div>
+            <div class="kpi-subtitle">{{ "%.1f"|format(analytics.natureza_resumo.variaveis.percentual) }}<span data-i18n="dash_despesas.perc_of_total">% do Total</span></div>
         </div>
     </div>
 
     <!-- Evolução Mensal (Largura Completa - Primeiro) -->
     {% if analytics.series_mensais %}
     <div class="card skeleton mb-4">
-        <h2 class="card-header"><i class="fas fa-chart-line"></i> Evolução Mensal de Custos e Despesas</h2>
+        <h2 class="card-header"><i class="fas fa-chart-line"></i> <span data-i18n="dash_despesas.monthly_evolution">Evolução Mensal de Custos e Despesas</span></h2>
         <div style="padding: 20px;">
             <canvas id="evolucaoChart" style="max-height: 455px;"></canvas>
         </div>
@@ -97,7 +97,7 @@
     <div class="grid-2 mb-4">
         <!-- Top 10 Categorias -->
         <div class="card skeleton">
-            <h2 class="card-header"><i class="fas fa-trophy"></i> Top 10 Categorias</h2>
+            <h2 class="card-header"><i class="fas fa-trophy"></i> <span data-i18n="dash_despesas.top_10_categories">Top 10 Categorias</span></h2>
             <div style="padding: 20px;">
                 {% if analytics.top_categorias %}
                 {% set max_valor = analytics.top_categorias[0].valor %}
@@ -125,19 +125,19 @@
                 </div>
                 {% endfor %}
                 {% else %}
-                <p style="text-align: center; color: var(--text-secondary); padding: 2rem; font-size: 0.9rem;">Nenhum dado disponível</p>
+                <p style="text-align: center; color: var(--text-secondary); padding: 2rem; font-size: 0.9rem;" data-i18n="dash_despesas.no_data">Nenhum dado disponível</p>
                 {% endif %}
             </div>
         </div>
 
         <!-- Proporção Fixo vs Variável -->
         <div class="card skeleton">
-            <h2 class="card-header"><i class="fas fa-chart-pie"></i> Fixo vs Variável</h2>
+            <h2 class="card-header"><i class="fas fa-chart-pie"></i> <span data-i18n="dash_despesas.fixed_vs_variable">Fixo vs Variável</span></h2>
             <div style="padding: 20px;">
                 <canvas id="fixoVariavelChart" style="max-height: 280px;"></canvas>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;">
                     <div style="text-align: center; padding: 16px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05)); border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.2);">
-                        <div style="font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; font-weight: 600;">Fixos</div>
+                        <div style="font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; font-weight: 600;" data-i18n="dash_despesas.fixed">Fixos</div>
                         <div style="font-size: 1.5rem; font-weight: 700; color: var(--info-color); margin-bottom: 4px;">
                             {{ "%.1f"|format(analytics.natureza_resumo.fixos.percentual) }}%
                         </div>
@@ -146,7 +146,7 @@
                         </div>
                     </div>
                     <div style="text-align: center; padding: 16px; background: linear-gradient(135deg, rgba(107, 114, 128, 0.1), rgba(107, 114, 128, 0.05)); border-radius: 8px; border: 1px solid rgba(107, 114, 128, 0.2);">
-                        <div style="font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; font-weight: 600;">Variáveis</div>
+                        <div style="font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; font-weight: 600;" data-i18n="dash_despesas.variable">Variáveis</div>
                         <div style="font-size: 1.5rem; font-weight: 700; color: var(--secondary-color); margin-bottom: 4px;">
                             {{ "%.1f"|format(analytics.natureza_resumo.variaveis.percentual) }}%
                         </div>
@@ -163,7 +163,7 @@
     <div class="grid-2 mb-4">
         <!-- Composição de Custos - TABELA -->
         <div class="card skeleton">
-            <h2 class="card-header"><i class="fas fa-box"></i> Composição de Custos</h2>
+            <h2 class="card-header"><i class="fas fa-box"></i> <span data-i18n="dash_despesas.costs_composition">Composição de Custos</span></h2>
             <div style="padding: 20px;">
                 {% if analytics.custos_pizza %}
                 <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -196,7 +196,7 @@
                     {% endfor %}
                 </div>
                 {% else %}
-                <p style="text-align: center; color: var(--text-secondary); padding: 2rem;">Nenhum dado</p>
+                <p style="text-align: center; color: var(--text-secondary); padding: 2rem;" data-i18n="dash_despesas.no_data_short">Nenhum dado</p>
                 {% endif %}
             </div>
         </div>
@@ -204,7 +204,7 @@
         <!-- Por Centro de Custo - TABELA -->
         {% if analytics.por_centro_custo %}
         <div class="card skeleton">
-            <h2 class="card-header"><i class="fas fa-building"></i> Por Centro de Custo</h2>
+            <h2 class="card-header"><i class="fas fa-building"></i> <span data-i18n="dash_despesas.by_cost_center">Por Centro de Custo</span></h2>
             <div style="padding: 20px;">
                 <div style="display: flex; flex-direction: column; gap: 12px;">
                     {% for item in analytics.por_centro_custo %}
@@ -242,7 +242,7 @@
 
     <!-- Composição de Despesas (Barras Horizontais) -->
     <div class="card skeleton mb-4">
-        <h2 class="card-header"><i class="fas fa-chart-bar"></i> Composição de Despesas por Categoria</h2>
+        <h2 class="card-header"><i class="fas fa-chart-bar"></i> <span data-i18n="dash_despesas.expenses_composition_by_category">Composição de Despesas por Categoria</span></h2>
         <div style="padding: 20px;">
             <canvas id="despesasChart" style="max-height: 520px;"></canvas>
         </div>
@@ -251,7 +251,7 @@
     <!-- Insight e Análise -->
     {% if analytics.insight %}
     <div class="card skeleton mb-4">
-        <h2 class="card-header"><i class="fas fa-lightbulb"></i> Análise e Insights</h2>
+        <h2 class="card-header"><i class="fas fa-lightbulb"></i> <span data-i18n="dash_despesas.analysis_insights">Análise e Insights</span></h2>
         <div style="padding: 20px;">
             <p style="color: var(--text-secondary); line-height: 1.6; font-size: 0.95rem;">
                 {{ analytics.insight }}
@@ -265,7 +265,7 @@
     <div id="filterSidebar" class="filter-sidebar">
         <div class="filter-sidebar-header">
             <h3 class="filter-sidebar-title">
-                <i class="fas fa-filter"></i> Filtros Avançados
+                <i class="fas fa-filter"></i> <span data-i18n="dash_dre.advanced_filters">Filtros Avançados</span>
             </h3>
             <button id="btnCloseFilters" class="filter-sidebar-close">
                 <i class="fas fa-times"></i>
@@ -277,10 +277,10 @@
                 <!-- Grupo: Período -->
                 <div class="filter-group">
                     <h4 class="filter-group-title">
-                        <i class="fas fa-calendar-alt"></i> Período
+                        <i class="fas fa-calendar-alt"></i> <span data-i18n="dash_fluxo.period">Período</span>
                     </h4>
                     <div class="filter-field">
-                        <label class="filter-label">Ano</label>
+                        <label class="filter-label" data-i18n="dash_fluxo.year">Ano</label>
                         <select class="filter-select" name="ano" id="filtroAno">
                             {% for ano in anos_disponiveis %}
                             <option value="{{ ano }}" {% if ano == ano_filtro %}selected{% endif %}>{{ ano }}</option>
@@ -288,9 +288,9 @@
                         </select>
                     </div>
                     <div class="filter-field">
-                        <label class="filter-label">Mês Inicial</label>
+                        <label class="filter-label" data-i18n="dash_fluxo.start_month">Mês Inicial</label>
                         <select class="filter-select" name="mes_inicial" id="filtroMesInicial">
-                            <option value="">Todos os meses</option>
+                            <option value="" data-i18n="dash_despesas.all_months">Todos os meses</option>
                             {% for mes in range(1, 13) %}
                             <option value="{{ mes }}" {% if mes == mes_inicial_filtro %}selected{% endif %}>
                                 {{ ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"][mes-1] }}
@@ -299,9 +299,9 @@
                         </select>
                     </div>
                     <div class="filter-field">
-                        <label class="filter-label">Mês Final</label>
+                        <label class="filter-label" data-i18n="dash_fluxo.end_month">Mês Final</label>
                         <select class="filter-select" name="mes_final" id="filtroMesFinal">
-                            <option value="">Todos os meses</option>
+                            <option value="" data-i18n="dash_despesas.all_months">Todos os meses</option>
                             {% for mes in range(1, 13) %}
                             <option value="{{ mes }}" {% if mes == mes_final_filtro %}selected{% endif %}>
                                 {{ ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"][mes-1] }}
@@ -316,16 +316,16 @@
                 <!-- Grupo: Tipo de Gasto -->
                 <div class="filter-group">
                     <h4 class="filter-group-title">
-                        <i class="fas fa-tags"></i> Tipo de Gasto
+                        <i class="fas fa-tags"></i> <span data-i18n="dash_despesas.spend_type">Tipo de Gasto</span>
                     </h4>
                     <div class="filter-checkbox-group">
                         <label class="filter-checkbox">
                             <input type="checkbox" name="tipo_gasto" value="custos" {% if 'custos' in tipos_selecionados %}checked{% endif %}>
-                            <span>Custos Operacionais</span>
+                            <span data-i18n="dash_despesas.operational_costs">Custos Operacionais</span>
                         </label>
                         <label class="filter-checkbox">
                             <input type="checkbox" name="tipo_gasto" value="despesas" {% if 'despesas' in tipos_selecionados %}checked{% endif %}>
-                            <span>Despesas Operacionais</span>
+                            <span data-i18n="dash_despesas.operational_expenses">Despesas Operacionais</span>
                         </label>
                     </div>
                 </div>
@@ -335,16 +335,16 @@
                 <!-- Grupo: Natureza do Gasto -->
                 <div class="filter-group">
                     <h4 class="filter-group-title">
-                        <i class="fas fa-sliders-h"></i> Natureza do Gasto
+                        <i class="fas fa-sliders-h"></i> <span data-i18n="dash_despesas.nature_of_spend">Natureza do Gasto</span>
                     </h4>
                     <div class="filter-checkbox-group">
                         <label class="filter-checkbox">
                             <input type="checkbox" name="natureza_gasto" value="fixos" {% if 'fixos' in naturezas_selecionadas %}checked{% endif %}>
-                            <span>Gastos Fixos</span>
+                            <span data-i18n="dash_despesas.fixed_spend">Gastos Fixos</span>
                         </label>
                         <label class="filter-checkbox">
                             <input type="checkbox" name="natureza_gasto" value="variaveis" {% if 'variaveis' in naturezas_selecionadas %}checked{% endif %}>
-                            <span>Gastos Variáveis</span>
+                            <span data-i18n="dash_despesas.variable_spend">Gastos Variáveis</span>
                         </label>
                     </div>
                 </div>
@@ -354,24 +354,24 @@
                 <!-- Grupo: Centro de Custo -->
                 <div class="filter-group">
                     <h4 class="filter-group-title">
-                        <i class="fas fa-building"></i> Centro de Custo
+                        <i class="fas fa-building"></i> <span data-i18n="dash_despesas.cost_center">Centro de Custo</span>
                     </h4>
                     <div class="filter-checkbox-group">
                         <label class="filter-checkbox">
                             <input type="checkbox" name="centro_custo" value="operacional" {% if 'operacional' in centros_selecionados %}checked{% endif %}>
-                            <span>Operacional</span>
+                            <span data-i18n="dash_despesas.filter_operational">Operacional</span>
                         </label>
                         <label class="filter-checkbox">
                             <input type="checkbox" name="centro_custo" value="administrativo" {% if 'administrativo' in centros_selecionados %}checked{% endif %}>
-                            <span>Administrativo</span>
+                            <span data-i18n="dash_despesas.filter_administrative">Administrativo</span>
                         </label>
                         <label class="filter-checkbox">
                             <input type="checkbox" name="centro_custo" value="comercial" {% if 'comercial' in centros_selecionados %}checked{% endif %}>
-                            <span>Comercial</span>
+                            <span data-i18n="dash_despesas.filter_commercial">Comercial</span>
                         </label>
                         <label class="filter-checkbox">
                             <input type="checkbox" name="centro_custo" value="manutencao" {% if 'manutencao' in centros_selecionados %}checked{% endif %}>
-                            <span>Manutenção</span>
+                            <span data-i18n="dash_despesas.filter_maintenance">Manutenção</span>
                         </label>
                     </div>
                 </div>
@@ -381,14 +381,14 @@
                 <!-- Grupo: Faixa de Valor -->
                 <div class="filter-group">
                     <h4 class="filter-group-title">
-                        <i class="fas fa-dollar-sign"></i> Faixa de Valor
+                        <i class="fas fa-dollar-sign"></i> <span data-i18n="dash_despesas.value_range">Faixa de Valor</span>
                     </h4>
                     <div class="filter-field">
-                        <label class="filter-label">Valor Mínimo (R$)</label>
+                        <label class="filter-label" data-i18n="dash_despesas.min_value">Valor Mínimo (R$)</label>
                         <input type="number" class="filter-input" name="valor_min" id="filtroValorMin" placeholder="0,00" step="0.01" value="{{ valor_min_filtro if valor_min_filtro else '' }}">
                     </div>
                     <div class="filter-field">
-                        <label class="filter-label">Valor Máximo (R$)</label>
+                        <label class="filter-label" data-i18n="dash_despesas.max_value">Valor Máximo (R$)</label>
                         <input type="number" class="filter-input" name="valor_max" id="filtroValorMax" placeholder="100.000,00" step="0.01" value="{{ valor_max_filtro if valor_max_filtro else '' }}">
                     </div>
                 </div>
@@ -398,10 +398,10 @@
         <div class="filter-sidebar-footer">
             <div class="filter-actions">
                 <button id="btnClearFilters" class="btn btn-secondary">
-                    <i class="fas fa-eraser"></i> Limpar
+                    <i class="fas fa-eraser"></i> <span data-i18n="dash_fluxo.clear">Limpar</span>
                 </button>
                 <button id="btnApplyFilters" class="btn btn-primary">
-                    <i class="fas fa-check"></i> Aplicar Filtros
+                    <i class="fas fa-check"></i> <span data-i18n="dash_dre.apply_filters">Aplicar Filtros</span>
                 </button>
             </div>
         </div>

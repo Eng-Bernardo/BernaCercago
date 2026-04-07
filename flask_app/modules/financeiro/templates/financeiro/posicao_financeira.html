@@ -12,8 +12,8 @@
     <!-- Título -->
     <div class="page-header">
         <div>
-            <h1><i class="fas fa-balance-scale"></i> Posição Financeira</h1>
-            <p class="subtitle">Foto instantânea da saúde financeira - Atualizado em tempo real</p>
+            <h1><i class="fas fa-balance-scale"></i> <span data-i18n="dash_posicao.title">Posição Financeira</span></h1>
+            <p class="subtitle"><span data-i18n="dash_posicao.subtitle">Foto instantânea da saúde financeira - Atualizado em tempo real</span></p>
         </div>
     </div>
 
@@ -21,34 +21,34 @@
     <div class="grid-4 mb-4">
         <!-- KPI 1: Saldo das Contas -->
         <div class="kpi-card skeleton" id="kpiSaldoContas">
-            <div class="kpi-label"><i class="fas fa-university"></i> Saldo das Contas</div>
+            <div class="kpi-label"><i class="fas fa-university"></i> <span data-i18n="dash_posicao.balances">Saldo das Contas</span></div>
             <div class="kpi-value text-primary">R$ {{ "{:,.0f}".format(posicao.saldo_contas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Saldos bancários</div>
+            <div class="kpi-subtitle" data-i18n="dash_posicao.bank_balances">Saldos bancários</div>
         </div>
 
         <!-- KPI 2: Total a Receber -->
         <div class="kpi-card skeleton" id="kpiReceber">
-            <div class="kpi-label"><i class="fas fa-arrow-down"></i> Total a Receber</div>
+            <div class="kpi-label"><i class="fas fa-arrow-down"></i> <span data-i18n="dash_posicao.total_to_receive">Total a Receber</span></div>
             <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(posicao.total_receber/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             <div class="kpi-subtitle">
-                Vencido: R$ {{ "{:,.0f}".format(posicao.total_receber_vencido/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                <span data-i18n="dash_posicao.overdue">Vencido:</span> R$ {{ "{:,.0f}".format(posicao.total_receber_vencido/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
             </div>
         </div>
 
         <!-- KPI 3: Total a Pagar -->
         <div class="kpi-card skeleton" id="kpiPagar">
-            <div class="kpi-label"><i class="fas fa-arrow-up"></i> Total a Pagar</div>
+            <div class="kpi-label"><i class="fas fa-arrow-up"></i> <span data-i18n="dash_posicao.total_to_pay">Total a Pagar</span></div>
             <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(posicao.total_pagar/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             <div class="kpi-subtitle">
-                Vencido: R$ {{ "{:,.0f}".format(posicao.total_pagar_vencido/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
+                <span data-i18n="dash_posicao.overdue">Vencido:</span> R$ {{ "{:,.0f}".format(posicao.total_pagar_vencido/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
             </div>
         </div>
 
         <!-- KPI 4: Saldo Cercargo -->
         <div class="kpi-card skeleton" id="kpiSaldoCercargo" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(37, 99, 235, 0.1) 100%); border: 2px solid var(--primary-color);">
-            <div class="kpi-label"><i class="fas fa-calculator"></i> Saldo Cercargo</div>
+            <div class="kpi-label"><i class="fas fa-calculator"></i> <span data-i18n="dash_posicao.cercargo_balance">Saldo Cercargo</span></div>
             <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(posicao.saldo_cercargo/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Caixa + A Receber</div>
+            <div class="kpi-subtitle" data-i18n="dash_posicao.cash_plus_receive">Caixa + A Receber</div>
         </div>
     </div>
 
@@ -56,32 +56,32 @@
     <div class="grid-3 mb-4">
         <!-- Indicador de Inadimplência -->
         <div class="kpi-card skeleton" id="kpiInadimplencia">
-            <div class="kpi-label"><i class="fas fa-exclamation-triangle"></i> Taxa de Inadimplência</div>
+            <div class="kpi-label"><i class="fas fa-exclamation-triangle"></i> <span data-i18n="dash_posicao.default_rate">Taxa de Inadimplência</span></div>
             <div class="kpi-value" style="color: {% if posicao.inadimplencia_perc > 10 %}var(--danger-color){% elif posicao.inadimplencia_perc > 5 %}var(--warning-color){% else %}var(--success-color){% endif %};">
                 {{ "%.1f"|format(posicao.inadimplencia_perc) }}%
             </div>
-            <div class="kpi-subtitle">Títulos vencidos / Total a receber</div>
+            <div class="kpi-subtitle" data-i18n="dash_posicao.default_rate_desc">Títulos vencidos / Total a receber</div>
         </div>
 
         <!-- PMR - Prazo Médio de Recebimento -->
         <div class="kpi-card skeleton" id="kpiPMR">
-            <div class="kpi-label"><i class="fas fa-calendar-check"></i> PMR</div>
-            <div class="kpi-value text-info">{{ posicao.pmr }} dias</div>
-            <div class="kpi-subtitle">Prazo Médio de Recebimento</div>
+            <div class="kpi-label"><i class="fas fa-calendar-check"></i> <span data-i18n="dash_posicao.pmr">PMR</span></div>
+            <div class="kpi-value text-info">{{ posicao.pmr }} <span data-i18n="dash_fluxo.days">dias</span></div>
+            <div class="kpi-subtitle" data-i18n="dash_posicao.pmr_desc">Prazo Médio de Recebimento</div>
         </div>
 
         <!-- PMP - Prazo Médio de Pagamento -->
         <div class="kpi-card skeleton" id="kpiPMP">
-            <div class="kpi-label"><i class="fas fa-calendar-times"></i> PMP</div>
-            <div class="kpi-value text-warning">{{ posicao.pmp }} dias</div>
-            <div class="kpi-subtitle">Prazo Médio de Pagamento</div>
+            <div class="kpi-label"><i class="fas fa-calendar-times"></i> <span data-i18n="dash_posicao.pmp">PMP</span></div>
+            <div class="kpi-value text-warning">{{ posicao.pmp }} <span data-i18n="dash_fluxo.days">dias</span></div>
+            <div class="kpi-subtitle" data-i18n="dash_posicao.pmp_desc">Prazo Médio de Pagamento</div>
         </div>
     </div>
 
     <!-- Aging List - Contas a Receber -->
     <div class="card mb-4 skeleton" id="cardAging">
         <h2 class="card-header">
-            <i class="fas fa-hourglass-half"></i> Aging List - Contas a Receber por Faixa de Atraso
+            <i class="fas fa-hourglass-half"></i> <span data-i18n="dash_posicao.aging_title">Aging List - Contas a Receber por Faixa de Atraso</span>
         </h2>
         <div class="chart-container" style="height: 350px;">
             <canvas id="agingChart"></canvas>
@@ -93,14 +93,14 @@
         <!-- Top 5 Inadimplentes -->
         <div class="card skeleton" id="cardInadimplentes">
             <h2 class="card-header">
-                <i class="fas fa-users"></i> Top 5 Maiores Inadimplentes
+                <i class="fas fa-users"></i> <span data-i18n="dash_posicao.top_defaulters">Top 5 Maiores Inadimplentes</span>
             </h2>
             <div class="table-responsive">
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Cliente</th>
-                            <th style="text-align: right;">Valor em Atraso</th>
+                            <th data-i18n="dash_posicao.client">Cliente</th>
+                            <th style="text-align: right;" data-i18n="dash_posicao.overdue_value">Valor em Atraso</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -120,16 +120,16 @@
         <!-- Contas a Receber Vencidas -->
         <div class="card skeleton" id="cardReceberVencidas">
             <h2 class="card-header">
-                <i class="fas fa-exclamation-circle"></i> Contas a Receber Vencidas ({{ posicao.qtd_receber_vencido }})
+                <i class="fas fa-exclamation-circle"></i> <span data-i18n="dash_posicao.overdue_receivables">Contas a Receber Vencidas</span> ({{ posicao.qtd_receber_vencido }})
             </h2>
             <div class="table-responsive">
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Cliente</th>
-                            <th style="text-align: right;">Valor</th>
-                            <th style="text-align: center;">Vencimento</th>
-                            <th style="text-align: center;">Atraso</th>
+                            <th data-i18n="dash_posicao.client">Cliente</th>
+                            <th style="text-align: right;" data-i18n="dash_fluxo.value">Valor</th>
+                            <th style="text-align: center;" data-i18n="dash_posicao.due_date">Vencimento</th>
+                            <th style="text-align: center;" data-i18n="dash_posicao.delay">Atraso</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -141,7 +141,7 @@
                             </td>
                             <td style="text-align: center;">{{ titulo.vencimento }}</td>
                             <td style="text-align: center;">
-                                <span class="badge badge-danger">{{ titulo.dias_atraso }} dias</span>
+                                <span class="badge badge-danger">{{ titulo.dias_atraso }} <span data-i18n="dash_fluxo.days">dias</span></span>
                             </td>
                         </tr>
                         {% endfor %}
@@ -154,17 +154,17 @@
     <!-- Contas a Pagar - Próximos Vencimentos -->
     <div class="card mb-4 skeleton" id="cardPagarProximos">
         <h2 class="card-header">
-            <i class="fas fa-calendar-alt"></i> Contas a Pagar - Próximos 30 Dias ({{ posicao.qtd_pagar_proximo }})
+            <i class="fas fa-calendar-alt"></i> <span data-i18n="dash_posicao.payable_next">Contas a Pagar - Próximos 30 Dias</span> ({{ posicao.qtd_pagar_proximo }})
         </h2>
         <div class="table-responsive">
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Fornecedor</th>
-                        <th>Documento</th>
-                        <th style="text-align: right;">Valor</th>
-                        <th style="text-align: center;">Vencimento</th>
-                        <th style="text-align: center;">Status</th>
+                        <th data-i18n="dash_posicao.supplier">Fornecedor</th>
+                        <th data-i18n="dash_posicao.document">Documento</th>
+                        <th style="text-align: right;" data-i18n="dash_fluxo.value">Valor</th>
+                        <th style="text-align: center;" data-i18n="dash_posicao.due_date">Vencimento</th>
+                        <th style="text-align: center;" data-i18n="dash_fluxo.status">Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -193,23 +193,23 @@
         <!-- Projeção 30 dias -->
         <div class="card skeleton" id="cardFluxo30d">
             <h2 class="card-header">
-                <i class="fas fa-chart-line"></i> Fluxo Projetado - 30 Dias
+                <i class="fas fa-chart-line"></i> <span data-i18n="dash_posicao.projected_flow_30">Fluxo Projetado - 30 Dias</span>
             </h2>
             <div style="padding: 1.5rem;">
                 <div class="kpi-card" style="border-left: 4px solid var(--success-color); margin-bottom: 1rem;">
-                    <div class="kpi-label">Entradas Previstas</div>
+                    <div class="kpi-label" data-i18n="dash_posicao.planned_inflows">Entradas Previstas</div>
                     <div class="kpi-value text-success">
                         R$ {{ "{:,.0f}".format(fluxo_30d.total_entradas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
                     </div>
                 </div>
                 <div class="kpi-card" style="border-left: 4px solid var(--danger-color); margin-bottom: 1rem;">
-                    <div class="kpi-label">Saídas Previstas</div>
+                    <div class="kpi-label" data-i18n="dash_posicao.planned_outflows">Saídas Previstas</div>
                     <div class="kpi-value text-danger">
                         R$ {{ "{:,.0f}".format(fluxo_30d.total_saidas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
                     </div>
                 </div>
                 <div class="kpi-card" style="border-left: 4px solid var(--primary-color); background: rgba(37, 99, 235, 0.05);">
-                    <div class="kpi-label">Saldo Projetado</div>
+                    <div class="kpi-label" data-i18n="dash_posicao.projected_balance">Saldo Projetado</div>
                     <div class="kpi-value {% if fluxo_30d.saldo_projetado >= 0 %}text-success{% else %}text-danger{% endif %}">
                         R$ {{ "{:,.0f}".format(fluxo_30d.saldo_projetado/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
                     </div>
@@ -220,23 +220,23 @@
         <!-- Projeção 60 dias -->
         <div class="card skeleton" id="cardFluxo60d">
             <h2 class="card-header">
-                <i class="fas fa-chart-line"></i> Fluxo Projetado - 60 Dias
+                <i class="fas fa-chart-line"></i> <span data-i18n="dash_posicao.projected_flow_60">Fluxo Projetado - 60 Dias</span>
             </h2>
             <div style="padding: 1.5rem;">
                 <div class="kpi-card" style="border-left: 4px solid var(--success-color); margin-bottom: 1rem;">
-                    <div class="kpi-label">Entradas Previstas</div>
+                    <div class="kpi-label" data-i18n="dash_posicao.planned_inflows">Entradas Previstas</div>
                     <div class="kpi-value text-success">
                         R$ {{ "{:,.0f}".format(fluxo_60d.total_entradas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
                     </div>
                 </div>
                 <div class="kpi-card" style="border-left: 4px solid var(--danger-color); margin-bottom: 1rem;">
-                    <div class="kpi-label">Saídas Previstas</div>
+                    <div class="kpi-label" data-i18n="dash_posicao.planned_outflows">Saídas Previstas</div>
                     <div class="kpi-value text-danger">
                         R$ {{ "{:,.0f}".format(fluxo_60d.total_saidas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
                     </div>
                 </div>
                 <div class="kpi-card" style="border-left: 4px solid var(--primary-color); background: rgba(37, 99, 235, 0.05);">
-                    <div class="kpi-label">Saldo Projetado</div>
+                    <div class="kpi-label" data-i18n="dash_posicao.projected_balance">Saldo Projetado</div>
                     <div class="kpi-value {% if fluxo_60d.saldo_projetado >= 0 %}text-success{% else %}text-danger{% endif %}">
                         R$ {{ "{:,.0f}".format(fluxo_60d.saldo_projetado/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
                     </div>

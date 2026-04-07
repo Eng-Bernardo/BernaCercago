@@ -13,17 +13,17 @@
     <!-- Título e Botão de Filtro -->
     <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
         <div>
-            <h1><i class="fas fa-money-bill-wave"></i> Fluxo de Caixa</h1>
-            <p class="subtitle">Análise de entradas, saídas e projeções financeiras - {{ ano_filtro }}</p>
+            <h1><i class="fas fa-money-bill-wave"></i> <span data-i18n="dash_fluxo.title">Fluxo de Caixa</span></h1>
+            <p class="subtitle"><span data-i18n="dash_fluxo.subtitle">Análise de entradas, saídas e projeções financeiras</span> - {{ ano_filtro }}</p>
         </div>
         <div style="display: flex; gap: 0.75rem; align-items: center;">
             {% if mes_inicial_filtro or mes_final_filtro %}
             <button id="btnResetFilters" class="btn-reset-filters" title="Limpar filtros e voltar ao padrão">
-                <i class="fas fa-redo"></i> Resetar
+                <i class="fas fa-redo"></i> <span data-i18n="dash_fluxo.reset_filters">Resetar</span>
             </button>
             {% endif %}
             <button id="btnOpenFilters" class="btn-open-filters">
-                <i class="fas fa-filter"></i> Filtros
+                <i class="fas fa-filter"></i> <span data-i18n="dash_fluxo.filters">Filtros</span>
                 {% if mes_inicial_filtro or mes_final_filtro %}
                 <span id="filterBadge" class="filter-badge">1</span>
                 {% else %}
@@ -37,9 +37,9 @@
     <div class="grid-3 mb-4">
         <!-- KPI 1: Total Entradas -->
         <div class="kpi-card skeleton" id="kpiEntradas">
-            <div class="kpi-label"><i class="fas fa-arrow-circle-down"></i> Total Entradas</div>
+            <div class="kpi-label"><i class="fas fa-arrow-circle-down"></i> <span data-i18n="dash_fluxo.total_inflows">Total Entradas</span></div>
             <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(fluxo.total_receitas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Recebimentos do período</div>
+            <div class="kpi-subtitle" data-i18n="dash_fluxo.receipts_period">Recebimentos do período</div>
             <!-- Mini Gráfico Sparkline -->
             <div class="kpi-sparkline">
                 <canvas id="sparklineEntradas"></canvas>
@@ -48,9 +48,9 @@
 
         <!-- KPI 2: Total Saídas -->
         <div class="kpi-card skeleton" id="kpiSaidas">
-            <div class="kpi-label"><i class="fas fa-arrow-circle-up"></i> Total Saídas</div>
+            <div class="kpi-label"><i class="fas fa-arrow-circle-up"></i> <span data-i18n="dash_fluxo.total_outflows">Total Saídas</span></div>
             <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(fluxo.total_despesas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
-            <div class="kpi-subtitle">Pagamentos do período</div>
+            <div class="kpi-subtitle" data-i18n="dash_fluxo.payments_period">Pagamentos do período</div>
             <!-- Mini Gráfico Sparkline -->
             <div class="kpi-sparkline">
                 <canvas id="sparklineSaidas"></canvas>
@@ -59,11 +59,11 @@
 
         <!-- KPI 3: Geração de Caixa -->
         <div class="kpi-card skeleton" id="kpiGeracao">
-            <div class="kpi-label"><i class="fas fa-chart-line"></i> Geração de Caixa</div>
+            <div class="kpi-label"><i class="fas fa-chart-line"></i> <span data-i18n="dash_fluxo.cash_generation">Geração de Caixa</span></div>
             <div class="kpi-value {% if fluxo.geracao_caixa >= 0 %}text-success{% else %}text-danger{% endif %}">
                 R$ {{ "{:,.0f}".format(fluxo.geracao_caixa/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
             </div>
-            <div class="kpi-subtitle">Entradas - Saídas do período</div>
+            <div class="kpi-subtitle" data-i18n="dash_fluxo.inflows_outflows">Entradas - Saídas do período</div>
             <!-- Mini Gráfico Sparkline -->
             <div class="kpi-sparkline">
                 <canvas id="sparklineSaldo"></canvas>
@@ -75,23 +75,23 @@
     {% set projecao_30d = fluxo.geracao_caixa + receber.totais.a_vencer - pagar.totais.a_vencer %}
     <div class="card mb-4">
         <h2 class="card-header">
-            <i class="fas fa-crystal-ball"></i> Projeção de Caixa (Próximos 30 Dias)
+            <i class="fas fa-crystal-ball"></i> <span data-i18n="dash_fluxo.cash_projection">Projeção de Caixa (Próximos 30 Dias)</span>
         </h2>
         <div class="grid-4">
             <div class="kpi-card">
-                <div class="kpi-label"><i class="fas fa-wallet"></i> Saldo Atual</div>
+                <div class="kpi-label"><i class="fas fa-wallet"></i> <span data-i18n="dash_fluxo.current_balance">Saldo Atual</span></div>
                 <div class="kpi-value text-info">R$ {{ "{:,.0f}".format(fluxo.saldo_atual/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label"><i class="fas fa-arrow-down"></i> + A Receber</div>
+                <div class="kpi-label"><i class="fas fa-arrow-down"></i> <span data-i18n="dash_fluxo.to_receive">+ A Receber</span></div>
                 <div class="kpi-value text-success">R$ {{ "{:,.0f}".format(receber.totais.a_vencer/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label"><i class="fas fa-arrow-up"></i> - A Pagar</div>
+                <div class="kpi-label"><i class="fas fa-arrow-up"></i> <span data-i18n="dash_fluxo.to_pay">- A Pagar</span></div>
                 <div class="kpi-value text-danger">R$ {{ "{:,.0f}".format(pagar.totais.a_vencer/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k</div>
             </div>
             <div class="kpi-card" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(37, 99, 235, 0.1) 100%); border: 2px solid var(--primary-color);">
-                <div class="kpi-label"><i class="fas fa-equals"></i> Projeção</div>
+                <div class="kpi-label"><i class="fas fa-equals"></i> <span data-i18n="dash_fluxo.projection">Projeção</span></div>
                 <div class="kpi-value" style="color: {% if projecao_30d > fluxo.saldo_atual %}var(--success-color){% else %}var(--warning-color){% endif %};">
                     R$ {{ "{:,.0f}".format(projecao_30d/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
                 </div>
@@ -102,7 +102,7 @@
     <!-- Gráfico de Cascata - Lucro Operacional Mensal -->
     <div class="card mb-4 skeleton" id="cardWaterfall">
         <h2 class="card-header">
-            <i class="fas fa-chart-waterfall"></i> Lucro Operacional Mensal (Cascata)
+            <i class="fas fa-chart-waterfall"></i> <span data-i18n="dash_fluxo.operating_profit_waterfall">Lucro Operacional Mensal (Cascata)</span>
         </h2>
         <div class="chart-container skeleton-chart" style="height: 420px;">
             <canvas id="waterfallChart"></canvas>
@@ -112,13 +112,13 @@
     <!-- Tabela Detalhada - Lucro por Mês -->
     <div class="card mb-4 skeleton" id="cardTabelaLucro">
         <h2 class="card-header">
-            <i class="fas fa-table"></i> Análise Detalhada de Lucro por Mês
+            <i class="fas fa-table"></i> <span data-i18n="dash_fluxo.detailed_profit_analysis">Análise Detalhada de Lucro por Mês</span>
         </h2>
         <div class="table-responsive">
             <table class="data-table" style="table-layout: fixed; width: 100%;">
                 <thead>
                     <tr>
-                        <th style="width: 200px;">Métrica</th>
+                        <th style="width: 200px;" data-i18n="dash_fluxo.metric">Métrica</th>
                         {% for mes_data in meses_dados %}
                         <th style="text-align: right; width: 100px; white-space: nowrap;">
                             {% set mes_num = mes_data.mes_numero %}
@@ -137,13 +137,13 @@
                             {% endif %}/{{ ano_filtro % 100 }}
                         </th>
                         {% endfor %}
-                        <th style="text-align: right; width: 100px; background: var(--gray-200); white-space: nowrap;">Total</th>
+                        <th style="text-align: right; width: 100px; background: var(--gray-200); white-space: nowrap;" data-i18n="dash_fluxo.total">Total</th>
                     </tr>
                 </thead>
                 <tbody>
                     <!-- Linha 1: Receita Operacional -->
                     <tr>
-                        <td><strong>Receita Operacional</strong></td>
+                        <td><strong data-i18n="dash_fluxo.operating_revenue">Receita Operacional</strong></td>
                         {% for mes_data in meses_dados %}
                         <td style="text-align: right; white-space: nowrap;">
                             {{ "{:,.0f}".format(mes_data.receita_operacional/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
@@ -156,7 +156,7 @@
                     
                     <!-- Linha 2: (-) Custo Variável / Deduções -->
                     <tr>
-                        <td>(-) <strong>Custo Variável / Deduções</strong></td>
+                        <td><strong data-i18n="dash_fluxo.variable_cost">(-) Custo Variável / Deduções</strong></td>
                         {% for mes_data in meses_dados %}
                         <td style="text-align: right; color: var(--danger-color); white-space: nowrap;">
                             ({{ "{:,.0f}".format(mes_data.custo_variavel/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k)
@@ -169,7 +169,7 @@
                     
                     <!-- Linha 3: Margem Contribuição -->
                     <tr style="background: var(--gray-50);">
-                        <td><strong>= Margem Contribuição</strong></td>
+                        <td><strong data-i18n="dash_fluxo.contribution_margin">= Margem Contribuição</strong></td>
                         {% for mes_data in meses_dados %}
                         <td style="text-align: right; font-weight: 600; color: var(--info-color); white-space: nowrap;">
                             {{ "{:,.0f}".format(mes_data.margem_contribuicao/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
@@ -182,7 +182,7 @@
                     
                     <!-- Linha 4: (-) Despesas Fixas -->
                     <tr>
-                        <td>(-) <strong>Despesas Fixas</strong></td>
+                        <td><strong data-i18n="dash_fluxo.fixed_expenses">(-) Despesas Fixas</strong></td>
                         {% for mes_data in meses_dados %}
                         <td style="text-align: right; color: var(--danger-color); white-space: nowrap;">
                             ({{ "{:,.0f}".format(mes_data.despesas_fixas/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k)
@@ -195,7 +195,7 @@
                     
                     <!-- Linha 5: Lucro Operacional -->
                     <tr style="background: var(--gray-100); border-top: 2px solid var(--border-color);">
-                        <td><strong>= Lucro Operacional</strong></td>
+                        <td><strong data-i18n="dash_fluxo.operating_profit">= Lucro Operacional</strong></td>
                         {% for mes_data in meses_dados %}
                         <td style="text-align: right; font-weight: 700; white-space: nowrap;" class="{% if mes_data.lucro_operacional >= 0 %}text-success{% else %}text-danger{% endif %}">
                             {{ "{:,.0f}".format(mes_data.lucro_operacional/1000).replace(',', 'X').replace('.', ',').replace('X', '.') }}k
@@ -209,7 +209,7 @@
                     
                     <!-- Linha 6: % Lucro -->
                     <tr style="background: var(--gray-50);">
-                        <td><strong>% Lucro</strong></td>
+                        <td><strong data-i18n="dash_fluxo.profit_percent">% Lucro</strong></td>
                         {% for mes_data in meses_dados %}
                         <td style="text-align: right; font-weight: 600; white-space: nowrap;" class="{% if mes_data.percentual_lucro >= 0 %}text-success{% else %}text-danger{% endif %}">
                             {{ "{:.1f}".format(mes_data.percentual_lucro) }}%
@@ -233,7 +233,7 @@
         <!-- Gráfico de Geração de Caixa -->
         <div class="card">
             <h2 class="card-header">
-                <i class="fas fa-chart-bar"></i> Resumo de Receitas vs Despesas
+                <i class="fas fa-chart-bar"></i> <span data-i18n="dash_fluxo.revenue_vs_expenses">Resumo de Receitas vs Despesas</span>
             </h2>
             <div class="chart-container" style="max-height: 400px;">
                 <canvas id="geracaoCaixaChart"></canvas>
@@ -243,7 +243,7 @@
         <!-- Movimentações Detalhadas -->
         <div class="card">
             <h2 class="card-header">
-                <i class="fas fa-exchange-alt"></i> Movimentações Detalhadas
+                <i class="fas fa-exchange-alt"></i> <span data-i18n="dash_fluxo.detailed_movements">Movimentações Detalhadas</span>
                 <span style="font-size: 0.875rem; font-weight: 400; color: var(--text-muted);">
                     {{ fluxo.periodo }}
                 </span>
@@ -252,10 +252,10 @@
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Data</th>
-                            <th>Descrição</th>
-                            <th>Tipo</th>
-                            <th style="text-align: right;">Valor</th>
+                            <th data-i18n="dash_fluxo.date">Data</th>
+                            <th data-i18n="dash_fluxo.description">Descrição</th>
+                            <th data-i18n="dash_fluxo.type">Tipo</th>
+                            <th style="text-align: right;" data-i18n="dash_fluxo.value">Valor</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -266,11 +266,11 @@
                             <td>
                                 {% if mov.tipo == "Receita" %}
                                 <span class="badge badge-success">
-                                    <i class="fas fa-arrow-up"></i> {{ mov.tipo }}
+                                    <i class="fas fa-arrow-up"></i> <span data-i18n="dash_fluxo.revenues">Receita</span>
                                 </span>
                                 {% else %}
                                 <span class="badge badge-danger">
-                                    <i class="fas fa-arrow-down"></i> {{ mov.tipo }}
+                                    <i class="fas fa-arrow-down"></i> <span data-i18n="dash_fluxo.expenses">Despesa</span>
                                 </span>
                                 {% endif %}
                             </td>
@@ -282,7 +282,7 @@
                     </tbody>
                     <tfoot>
                         <tr style="background: var(--gray-100); font-weight: 700; border-top: 2px solid var(--border-color);">
-                            <td colspan="3">RESULTADO DO PERÍODO</td>
+                            <td colspan="3" data-i18n="dash_fluxo.period_result">RESULTADO DO PERÍODO</td>
                             <td style="text-align: right;" class="{% if fluxo.total_receitas - fluxo.total_despesas >= 0 %}text-success{% else %}text-danger{% endif %}">
                                 R$ {{ "{:,.2f}".format(fluxo.total_receitas - fluxo.total_despesas).replace(',', 'X').replace('.', ',').replace('X', '.') }}
                             </td>
@@ -296,7 +296,7 @@
     <!-- Análise e Comentários -->
     <div class="chart-container">
         <h2 class="section-header">
-            <i class="fas fa-comment-dots"></i> Análise do Período
+            <i class="fas fa-comment-dots"></i> <span data-i18n="dash_fluxo.period_analysis">Análise do Período</span>
         </h2>
         <div style="padding: 1rem; background: var(--gray-50); border-radius: var(--border-radius-sm); border-left: 4px solid #007bff;">
             <p style="margin: 0; line-height: 1.6;">
@@ -311,29 +311,29 @@
             
             <div style="background: white; padding: 1rem; border-radius: var(--border-radius); border: 1px solid #dee2e6;">
                 <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
-                    <i class="fas fa-fire"></i> Burn Rate (Taxa de Queima)
+                    <i class="fas fa-fire"></i> <span data-i18n="dash_fluxo.burn_rate">Burn Rate (Taxa de Queima)</span>
                 </div>
                 <div style="font-size: 1.5rem; font-weight: 700; color: {% if burn_rate > 0 %}#dc3545{% else %}#28a745{% endif %};">
                     {% if burn_rate > 0 %}
-                    R$ {{ "{:,.0f}".format(burn_rate).replace(',', 'X').replace('.', ',').replace('X', '.') }}/dia
+                    R$ {{ "{:,.0f}".format(burn_rate).replace(',', 'X').replace('.', ',').replace('X', '.') }}<span data-i18n="dash_fluxo.per_day">/dia</span>
                     {% else %}
-                    Positivo
+                    <span data-i18n="dash_fluxo.positive">Positivo</span>
                     {% endif %}
                 </div>
             </div>
 
             <div style="background: white; padding: 1rem; border-radius: var(--border-radius); border: 1px solid #dee2e6;">
                 <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
-                    <i class="fas fa-calendar-day"></i> Dias de Caixa
+                    <i class="fas fa-calendar-day"></i> <span data-i18n="dash_fluxo.cash_days">Dias de Caixa</span>
                 </div>
                 <div style="font-size: 1.5rem; font-weight: 700; color: {% if dias_caixa < 30 %}#dc3545{% elif dias_caixa < 60 %}#ffc107{% else %}#28a745{% endif %};">
-                    {{ "%.0f"|format(dias_caixa) }} dias
+                    {{ "%.0f"|format(dias_caixa) }} <span data-i18n="dash_fluxo.days">dias</span>
                 </div>
             </div>
 
             <div style="background: white; padding: 1rem; border-radius: var(--border-radius); border: 1px solid #dee2e6;">
                 <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
-                    <i class="fas fa-percent"></i> Variação do Caixa
+                    <i class="fas fa-percent"></i> <span data-i18n="dash_fluxo.cash_variation">Variação do Caixa</span>
                 </div>
                 {% set variacao_perc = ((fluxo.saldo_atual - fluxo.saldo_anterior) / fluxo.saldo_anterior * 100) if fluxo.saldo_anterior > 0 else 0 %}
                 <div style="font-size: 1.5rem; font-weight: 700; color: {% if variacao_perc >= 0 %}#28a745{% else %}#dc3545{% endif %};">
@@ -349,7 +349,7 @@
 <div id="filterSidebar" class="filter-sidebar">
     <div class="filter-sidebar-header">
         <h3 class="filter-sidebar-title">
-            <i class="fas fa-filter"></i> Filtros Avançados
+            <i class="fas fa-filter"></i> <span data-i18n="dash_fluxo.advanced_filters">Filtros Avançados</span>
         </h3>
         <button id="btnCloseFilters" class="filter-sidebar-close">
             <i class="fas fa-times"></i>
@@ -361,10 +361,10 @@
             <!-- Filtros de Período -->
             <div class="filter-group">
                 <h4 class="filter-group-title">
-                    <i class="fas fa-calendar-alt"></i> Período
+                    <i class="fas fa-calendar-alt"></i> <span data-i18n="dash_fluxo.period">Período</span>
                 </h4>
                 <div class="filter-field">
-                    <label class="filter-label">Ano</label>
+                    <label class="filter-label" data-i18n="dash_fluxo.year">Ano</label>
                     <select id="filtroAno" name="ano" class="filter-select">
                         {% for year in range(2020, ano_atual + 2) %}
                         <option value="{{ year }}" {% if year == ano_filtro %}selected{% endif %}>{{ year }}</option>
@@ -372,39 +372,39 @@
                     </select>
                 </div>
                 <div class="filter-field">
-                    <label class="filter-label">Mês Inicial</label>
+                    <label class="filter-label" data-i18n="dash_fluxo.start_month">Mês Inicial</label>
                     <select id="filtroMesInicial" name="mes_inicial" class="filter-select">
-                        <option value="">Todos</option>
-                        <option value="1" {% if mes_inicial_filtro == 1 %}selected{% endif %}>Janeiro</option>
-                        <option value="2" {% if mes_inicial_filtro == 2 %}selected{% endif %}>Fevereiro</option>
-                        <option value="3" {% if mes_inicial_filtro == 3 %}selected{% endif %}>Março</option>
-                        <option value="4" {% if mes_inicial_filtro == 4 %}selected{% endif %}>Abril</option>
-                        <option value="5" {% if mes_inicial_filtro == 5 %}selected{% endif %}>Maio</option>
-                        <option value="6" {% if mes_inicial_filtro == 6 %}selected{% endif %}>Junho</option>
-                        <option value="7" {% if mes_inicial_filtro == 7 %}selected{% endif %}>Julho</option>
-                        <option value="8" {% if mes_inicial_filtro == 8 %}selected{% endif %}>Agosto</option>
-                        <option value="9" {% if mes_inicial_filtro == 9 %}selected{% endif %}>Setembro</option>
-                        <option value="10" {% if mes_inicial_filtro == 10 %}selected{% endif %}>Outubro</option>
-                        <option value="11" {% if mes_inicial_filtro == 11 %}selected{% endif %}>Novembro</option>
-                        <option value="12" {% if mes_inicial_filtro == 12 %}selected{% endif %}>Dezembro</option>
+                        <option value="" data-i18n="dash_fluxo.all_months">Todos</option>
+                        <option value="1" {% if mes_inicial_filtro == 1 %}selected{% endif %} data-i18n="dash_fluxo.months.jan">Janeiro</option>
+                        <option value="2" {% if mes_inicial_filtro == 2 %}selected{% endif %} data-i18n="dash_fluxo.months.feb">Fevereiro</option>
+                        <option value="3" {% if mes_inicial_filtro == 3 %}selected{% endif %} data-i18n="dash_fluxo.months.mar">Março</option>
+                        <option value="4" {% if mes_inicial_filtro == 4 %}selected{% endif %} data-i18n="dash_fluxo.months.apr">Abril</option>
+                        <option value="5" {% if mes_inicial_filtro == 5 %}selected{% endif %} data-i18n="dash_fluxo.months.may">Maio</option>
+                        <option value="6" {% if mes_inicial_filtro == 6 %}selected{% endif %} data-i18n="dash_fluxo.months.jun">Junho</option>
+                        <option value="7" {% if mes_inicial_filtro == 7 %}selected{% endif %} data-i18n="dash_fluxo.months.jul">Julho</option>
+                        <option value="8" {% if mes_inicial_filtro == 8 %}selected{% endif %} data-i18n="dash_fluxo.months.aug">Agosto</option>
+                        <option value="9" {% if mes_inicial_filtro == 9 %}selected{% endif %} data-i18n="dash_fluxo.months.sep">Setembro</option>
+                        <option value="10" {% if mes_inicial_filtro == 10 %}selected{% endif %} data-i18n="dash_fluxo.months.oct">Outubro</option>
+                        <option value="11" {% if mes_inicial_filtro == 11 %}selected{% endif %} data-i18n="dash_fluxo.months.nov">Novembro</option>
+                        <option value="12" {% if mes_inicial_filtro == 12 %}selected{% endif %} data-i18n="dash_fluxo.months.dec">Dezembro</option>
                     </select>
                 </div>
                 <div class="filter-field">
-                    <label class="filter-label">Mês Final</label>
+                    <label class="filter-label" data-i18n="dash_fluxo.end_month">Mês Final</label>
                     <select id="filtroMesFinal" name="mes_final" class="filter-select">
-                        <option value="">Todos</option>
-                        <option value="1" {% if mes_final_filtro == 1 %}selected{% endif %}>Janeiro</option>
-                        <option value="2" {% if mes_final_filtro == 2 %}selected{% endif %}>Fevereiro</option>
-                        <option value="3" {% if mes_final_filtro == 3 %}selected{% endif %}>Março</option>
-                        <option value="4" {% if mes_final_filtro == 4 %}selected{% endif %}>Abril</option>
-                        <option value="5" {% if mes_final_filtro == 5 %}selected{% endif %}>Maio</option>
-                        <option value="6" {% if mes_final_filtro == 6 %}selected{% endif %}>Junho</option>
-                        <option value="7" {% if mes_final_filtro == 7 %}selected{% endif %}>Julho</option>
-                        <option value="8" {% if mes_final_filtro == 8 %}selected{% endif %}>Agosto</option>
-                        <option value="9" {% if mes_final_filtro == 9 %}selected{% endif %}>Setembro</option>
-                        <option value="10" {% if mes_final_filtro == 10 %}selected{% endif %}>Outubro</option>
-                        <option value="11" {% if mes_final_filtro == 11 %}selected{% endif %}>Novembro</option>
-                        <option value="12" {% if mes_final_filtro == 12 %}selected{% endif %}>Dezembro</option>
+                        <option value="" data-i18n="dash_fluxo.all_months">Todos</option>
+                        <option value="1" {% if mes_final_filtro == 1 %}selected{% endif %} data-i18n="dash_fluxo.months.jan">Janeiro</option>
+                        <option value="2" {% if mes_final_filtro == 2 %}selected{% endif %} data-i18n="dash_fluxo.months.feb">Fevereiro</option>
+                        <option value="3" {% if mes_final_filtro == 3 %}selected{% endif %} data-i18n="dash_fluxo.months.mar">Março</option>
+                        <option value="4" {% if mes_final_filtro == 4 %}selected{% endif %} data-i18n="dash_fluxo.months.apr">Abril</option>
+                        <option value="5" {% if mes_final_filtro == 5 %}selected{% endif %} data-i18n="dash_fluxo.months.may">Maio</option>
+                        <option value="6" {% if mes_final_filtro == 6 %}selected{% endif %} data-i18n="dash_fluxo.months.jun">Junho</option>
+                        <option value="7" {% if mes_final_filtro == 7 %}selected{% endif %} data-i18n="dash_fluxo.months.jul">Julho</option>
+                        <option value="8" {% if mes_final_filtro == 8 %}selected{% endif %} data-i18n="dash_fluxo.months.aug">Agosto</option>
+                        <option value="9" {% if mes_final_filtro == 9 %}selected{% endif %} data-i18n="dash_fluxo.months.sep">Setembro</option>
+                        <option value="10" {% if mes_final_filtro == 10 %}selected{% endif %} data-i18n="dash_fluxo.months.oct">Outubro</option>
+                        <option value="11" {% if mes_final_filtro == 11 %}selected{% endif %} data-i18n="dash_fluxo.months.nov">Novembro</option>
+                        <option value="12" {% if mes_final_filtro == 12 %}selected{% endif %} data-i18n="dash_fluxo.months.dec">Dezembro</option>
                     </select>
                 </div>
             </div>
@@ -414,16 +414,16 @@
             <!-- Filtros de Tipo de Movimentação -->
             <div class="filter-group">
                 <h4 class="filter-group-title">
-                    <i class="fas fa-exchange-alt"></i> Tipo de Movimentação
+                    <i class="fas fa-exchange-alt"></i> <span data-i18n="dash_fluxo.movement_type">Tipo de Movimentação</span>
                 </h4>
                 <div class="filter-checkbox-group">
                     <label class="filter-checkbox">
                         <input type="checkbox" name="tipo_mov" value="receita" checked>
-                        <span>Receitas</span>
+                        <span data-i18n="dash_fluxo.revenues">Receitas</span>
                     </label>
                     <label class="filter-checkbox">
                         <input type="checkbox" name="tipo_mov" value="despesa" checked>
-                        <span>Despesas</span>
+                        <span data-i18n="dash_fluxo.expenses">Despesas</span>
                     </label>
                 </div>
             </div>
@@ -433,20 +433,20 @@
             <!-- Filtros de Banco -->
             <div class="filter-group">
                 <h4 class="filter-group-title">
-                    <i class="fas fa-university"></i> Bancos
+                    <i class="fas fa-university"></i> <span data-i18n="dash_fluxo.banks">Bancos</span>
                 </h4>
                 <div class="filter-checkbox-group">
                     <label class="filter-checkbox">
                         <input type="checkbox" name="banco" value="todos" checked>
-                        <span>Todos os Bancos</span>
+                        <span data-i18n="dash_fluxo.all_banks">Todos os Bancos</span>
                     </label>
                     <label class="filter-checkbox">
                         <input type="checkbox" name="banco" value="banco1">
-                        <span>Banco Principal</span>
+                        <span data-i18n="dash_fluxo.main_bank">Banco Principal</span>
                     </label>
                     <label class="filter-checkbox">
                         <input type="checkbox" name="banco" value="banco2">
-                        <span>Banco Secundário</span>
+                        <span data-i18n="dash_fluxo.secondary_bank">Banco Secundário</span>
                     </label>
                 </div>
             </div>
@@ -456,20 +456,20 @@
             <!-- Filtros de Status -->
             <div class="filter-group">
                 <h4 class="filter-group-title">
-                    <i class="fas fa-check-circle"></i> Status
+                    <i class="fas fa-check-circle"></i> <span data-i18n="dash_fluxo.status">Status</span>
                 </h4>
                 <div class="filter-radio-group">
                     <label class="filter-radio">
                         <input type="radio" name="status" value="todos" checked>
-                        <span>Todos</span>
+                        <span data-i18n="dash_fluxo.all_months">Todos</span>
                     </label>
                     <label class="filter-radio">
                         <input type="radio" name="status" value="realizado">
-                        <span>Realizado</span>
+                        <span data-i18n="dash_fluxo.realized">Realizado</span>
                     </label>
                     <label class="filter-radio">
                         <input type="radio" name="status" value="previsto">
-                        <span>Previsto</span>
+                        <span data-i18n="dash_fluxo.planned">Previsto</span>
                     </label>
                 </div>
             </div>
@@ -479,14 +479,14 @@
             <!-- Filtros de Valores -->
             <div class="filter-group">
                 <h4 class="filter-group-title">
-                    <i class="fas fa-dollar-sign"></i> Faixa de Valores
+                    <i class="fas fa-dollar-sign"></i> <span data-i18n="dash_fluxo.value_range">Faixa de Valores</span>
                 </h4>
                 <div class="filter-field">
-                    <label class="filter-label">Valor Mínimo (R$)</label>
+                    <label class="filter-label" data-i18n="dash_fluxo.min_value">Valor Mínimo (R$)</label>
                     <input type="number" name="valor_min" class="filter-input" placeholder="0,00" step="0.01">
                 </div>
                 <div class="filter-field">
-                    <label class="filter-label">Valor Máximo (R$)</label>
+                    <label class="filter-label" data-i18n="dash_fluxo.max_value">Valor Máximo (R$)</label>
                     <input type="number" name="valor_max" class="filter-input" placeholder="0,00" step="0.01">
                 </div>
             </div>
@@ -496,10 +496,10 @@
     <div class="filter-sidebar-footer">
         <div class="filter-actions">
             <button id="btnClearFilters" class="btn btn-secondary">
-                <i class="fas fa-eraser"></i> Limpar
+                <i class="fas fa-eraser"></i> <span data-i18n="dash_fluxo.clear">Limpar</span>
             </button>
             <button id="btnApplyFilters" class="btn btn-primary">
-                <i class="fas fa-check"></i> Aplicar
+                <i class="fas fa-check"></i> <span data-i18n="dash_fluxo.apply">Aplicar</span>
             </button>
         </div>
     </div>
